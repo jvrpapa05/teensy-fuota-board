@@ -1,0 +1,46 @@
+---
+icon: lucide/life-buoy
+---
+
+# Troubleshooting
+
+??? failure "Upload does not find the board"
+
+    Press the button on the Teensy once, with the Teensy Loader window open.
+
+??? failure "Windows or an antivirus blocks `fuota.exe`"
+
+    It is the program that signs your sketch, and no known publisher has signed it. Ask whoever gave you the package before
+    you allow it.
+
+??? failure "The examples are not in the menu"
+
+    Choose the **Teensy 4.1 (FUOTA)** board first. They are under **File > Examples > 01.FUOTA**.
+
+??? failure "`smpmgr` cannot open the port"
+
+    Close the Serial Monitor. Check the port under **Tools > Port**: its number can change.
+
+??? failure "`smpmgr` is not recognized"
+
+    Open a new terminal after `pip install smpmgr`. If it is still not found, Python's `Scripts` folder is not in `PATH`:
+    install Python again with **Add to PATH** ticked.
+
+??? failure "`smpmgr` gets no answer"
+
+    The sketch must call `smp.poll()` often, without long delays, and must not read from the same port.
+
+??? failure "The update arrived, but the old version is back"
+
+    Either of these:
+
+    - The update was signed with another key. Check **Tools > Signing key**.
+    - The new version did not confirm in time, or restarted before it did.
+
+??? failure "`confirm this version first`"
+
+    The running version is still on trial. Until it is confirmed, slot1 holds the version to go back to.
+
+??? failure "The board does nothing at all"
+
+    Press its button and **Upload** again. That always works over USB.

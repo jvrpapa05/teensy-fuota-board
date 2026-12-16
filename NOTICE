@@ -1,6 +1,8 @@
 This package contains or is made from:
 
   MCUboot, with zcbor          Apache-2.0   https://github.com/mcu-tools/mcuboot
+  TinyCrypt, from MCUboot      its own terms, in libraries/FUOTA/src/tinycrypt/LICENSE
+  Tracegale's message code     Apache-2.0   PHITES
   Zephyr, inside mcuboot.hex   Apache-2.0   https://github.com/zephyrproject-rtos/zephyr
   Teensyduino: boards.txt and the linker script, changed
                                its own terms   https://github.com/PaulStoffregen/cores

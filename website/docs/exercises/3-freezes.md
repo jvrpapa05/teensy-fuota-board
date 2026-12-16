@@ -1,0 +1,16 @@
+---
+icon: lucide/snowflake
+---
+
+# 3. An update that freezes
+
+1. Open **Examples > 01.FUOTA > 04_freezes** and [send it](index.md). Do not Upload it.
+2. Wait 5 minutes.
+
+!!! success "You see"
+
+    The LED stays on and the Serial Monitor is silent. After 5 minutes `version 2.0.0` is back.
+
+??? question "Why?"
+
+    The watchdog is started before any code of the new version runs, so even a sketch that hangs at once is replaced.

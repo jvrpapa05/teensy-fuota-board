@@ -1,0 +1,18 @@
+[data-md-color-scheme="default"] {
+  --md-primary-fg-color: #12664f;
+  --md-primary-fg-color--light: #2f8a70;
+  --md-primary-fg-color--dark: #0c4a39;
+  --md-accent-fg-color: #0c4a39;
+  --md-typeset-a-color: #12664f;
+}
+[data-md-color-scheme="slate"] {
+  --md-primary-fg-color: #12231d;
+  --md-primary-fg-color--light: #1a322a;
+  --md-primary-fg-color--dark: #0c1814;
+  --md-accent-fg-color: #9be3c8;
+  --md-typeset-a-color: #6fcfae;
+}
+@media screen and (min-width: 60em) {
+  .md-typeset .grid.cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.md-typeset .hero-lead { font-size: 1.1rem; max-width: 46rem; }
