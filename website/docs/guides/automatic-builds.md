@@ -1,0 +1,51 @@
+---
+icon: lucide/workflow
+---
+
+# Automatic builds
+
+Push your sketch to GitHub, and GitHub builds it and signs it with your key. You download the finished update.
+
+## Set it up once
+
+1. Make a **private** repository on GitHub with your sketch's folder in it.
+2. Copy `.github` and `.gitignore` from the `starter` folder of `fuota-board-VERSION.zip` into the repository. The names
+   start with a dot, so your PC may hide them.
+3. Put `fuota-board-VERSION.zip` itself into `.github/fuota/`.
+4. In `.github/workflows/firmware.yml`, set your sketch and its libraries:
+
+    ``` yaml
+    env:
+      SKETCH: MySketch
+      LIBRARIES: "ArduinoJson@7.4.2"
+    ```
+
+5. On GitHub, under **Settings > Secrets and variables > Actions**, make these secrets:
+
+| Secret | Contents |
+| --- | --- |
+| `FUOTA_SIGNING_KEY` | All of [`fuota-signing-key.pem`](signing-key.md), the key your boards have |
+| `TRACEGALE_CONF_H` | Only for [updates over 4G](tracegale.md): all of your `tracegale_conf.h` |
+
+!!! danger "Never put these two files into Git"
+
+    They stay in Git's history, even after you delete them.
+
+## Every release
+
+1. Raise `FUOTA_VERSION` and push to `main`.
+2. Open the build under **Actions** and download **firmware**.
+
+| File | For |
+| --- | --- |
+| `SKETCH-VERSION.update.bin` | The update, for `smpmgr` or Tracegale |
+| `SKETCH-VERSION.hex` | A new board, over USB with the Teensy Loader |
+| `SKETCH-VERSION.elf` | Keep it: it says where in the code a crash happened |
+
+Nothing is sent to your boards by itself.
+
+## Good to know
+
+- Everyone who can change the repository can make it sign a sketch, and so make updates for your boards.
+- With Tracegale, all three files contain the enrollment token. Do not share them.
+- A pull request is only compiled. It does not get your key, and its files are not kept.

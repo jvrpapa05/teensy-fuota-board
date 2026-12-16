@@ -33,13 +33,30 @@ The first build with **My own key** makes the file in your home folder:
     /home/YOU/fuota-signing-key.pem
     ```
 
-The environment variable `FUOTA_KEY` can name another place.
+### Or in the sketch's folder
+
+If `fuota-signing-key.pem` is next to your `.ino`, **My own key** uses that one instead. This helps when you have a key for
+each product. A new key is never made there: copy it from your home folder.
+
+!!! warning "The key then goes wherever the folder goes"
+
+    Also when you use **Save As**, zip the folder, or put it in Git. Delete the key from the folder before you share it. The
+    output of every build reminds you.
+
+### Which one is used
+
+1. The file that the environment variable `FUOTA_KEY` names
+2. The one in the sketch's folder
+3. The one in your home folder
+
+The output says which: `signed with your own key, C:\Users\YOU\fuota-signing-key.pem`. **All versions for a board need the
+same key.**
 
 ## Looking after it
 
 - [ ] A copy in a safe place, such as a password manager
 - [ ] The same file on every PC that builds for these boards
-- [ ] Not in Git, not in the sketch folder, not in an email
+- [ ] Not in Git, not in an email, and not in a sketch folder that you share
 
 !!! danger "If it is lost"
 

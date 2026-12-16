@@ -27,6 +27,7 @@ nav = [
   { "Guides" = [
     "guides/index.md",
     "guides/signing-key.md",
+    "guides/automatic-builds.md",
     "guides/tracegale.md",
     "guides/share-the-modem.md",
   ] },

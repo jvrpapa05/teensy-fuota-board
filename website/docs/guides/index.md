@@ -12,6 +12,12 @@ icon: lucide/book-open
 
     Make it, back it up, and what happens if it is lost.
 
+-   :lucide-workflow:{ .lg .middle } **[Automatic builds](automatic-builds.md)**
+
+    ---
+
+    GitHub builds and signs every version that you push.
+
 -   :lucide-radio-tower:{ .lg .middle } **[Updates over 4G](tracegale.md)**
 
     ---
