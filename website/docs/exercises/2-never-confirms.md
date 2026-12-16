@@ -4,7 +4,8 @@ icon: lucide/undo-2
 
 # 2. An update that never confirms
 
-1. Open **Examples > 01.FUOTA > 03_never_confirms** and [send it](index.md). Do not Upload it.
+1. Open **Examples > 01.FUOTA > 2_Exercises_that_fail > exercise_2_never_confirms** and
+   [send it as an update](index.md).
 2. Watch the Serial Monitor for 5 minutes, or unplug the board and plug it in again.
 
 !!! success "You see"

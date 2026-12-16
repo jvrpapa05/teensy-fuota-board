@@ -10,7 +10,7 @@ icon: lucide/upload
 
 1. Connect the Teensy, and choose **Tools > Board > Teensy with FUOTA > Teensy 4.1 (FUOTA)**.
 2. Choose it under **Tools > Port**.
-3. Open **File > Examples > 01.FUOTA > 02_serial_update**.
+3. Open **File > Examples > 01.FUOTA > 1_Start_here > 02_serial_update**.
 4. Press **Upload** (++ctrl+u++).
 
 !!! success "It worked if"
@@ -23,6 +23,16 @@ The output also says that the sketch was signed with the **development key**. Th
 ??? failure "The upload does not start"
 
     Press the button on the Teensy once. More under [Troubleshooting](../reference/troubleshooting.md).
+
+## The examples
+
+| Under **Examples > 01.FUOTA** | |
+| --- | --- |
+| **1_Start_here** | **Build your product on one of these** |
+| `01_blink` | The smallest sketch: no updates, only Upload |
+| `02_serial_update` | Updates over USB |
+| `03_tracegale_sim7600` | [Updates over 4G](../guides/tracegale.md), with a SIM7600G and Tracegale |
+| **2_Exercises_that_fail** | **Only for the [exercises](../exercises/index.md)**: they fail on purpose |
 
 ## The sketch
 

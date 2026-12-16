@@ -4,7 +4,7 @@ icon: lucide/circle-check
 
 # 1. An update that works
 
-1. Open **Examples > 01.FUOTA > 02_serial_update**, save it as your own, and **Upload** it.
+1. Open **Examples > 01.FUOTA > 1_Start_here > 02_serial_update**, save it as your own, and **Upload** it.
 2. Change `FUOTA_VERSION` to `"2.0.0"` and the number after `BLINK_MS` to `100`.
 3. [Send the update](index.md).
 

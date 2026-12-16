@@ -4,7 +4,8 @@ icon: lucide/snowflake
 
 # 3. An update that freezes
 
-1. Open **Examples > 01.FUOTA > 04_freezes** and [send it](index.md). Do not Upload it.
+1. Open **Examples > 01.FUOTA > 2_Exercises_that_fail > exercise_3_freezes** and
+   [send it as an update](index.md).
 2. Wait 5 minutes.
 
 !!! success "You see"

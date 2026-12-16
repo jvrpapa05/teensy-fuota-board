@@ -39,7 +39,7 @@ sequenceDiagram
 
 ## The sketch
 
-1. Open **Examples > 01.FUOTA > 05_tracegale** and save it as your own.
+1. Open **Examples > 01.FUOTA > 1_Start_here > 03_tracegale_sim7600** and save it as your own.
 2. In its tab `tracegale_conf.h`, paste the whole `tracegale.conf`, and the token.
 3. **Upload** it.
 

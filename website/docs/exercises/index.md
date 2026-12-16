@@ -22,4 +22,11 @@ They show what happens when an update works, and when it does not. Do them in or
     3. In the sketch's `build/fuota.avr.teensy41` folder: `smpmgr --port COM5 upgrade SKETCH.ino.update.bin`
     4. After some seconds the board is back. Open the Serial Monitor again.
 
+!!! warning "Do not use the Upload button for `2_Exercises_that_fail`"
+
+    These two sketches fail on purpose. Upload erases the board, so there would be no old version to come back. Sent as an
+    update, the old one waits next to it.
+
+    If you did press Upload, nothing is damaged: Upload `02_serial_update` again, with the button on the Teensy if needed.
+
 For exercises 1 to 5, **Tools > Signing key** stays on the development key.
