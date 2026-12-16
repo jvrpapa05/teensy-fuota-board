@@ -39,7 +39,7 @@ You need a **Teensy 4.1**, a USB cable, and **Arduino IDE 2**.
         ~/Arduino/
         ```
 
-3. Restart Arduino IDE.
+3. Close **all** Arduino IDE windows and start it again. Otherwise the examples are missing from the menu.
 
 !!! success "It worked if"
 

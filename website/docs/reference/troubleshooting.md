@@ -2,7 +2,7 @@
 icon: lucide/life-buoy
 ---
 
-# Troubleshooting
+# FAQ and troubleshooting
 
 ??? failure "Upload does not find the board"
 
@@ -13,9 +13,19 @@ icon: lucide/life-buoy
     It is the program that signs your sketch, and no known publisher has signed it. Ask whoever gave you the package before
     you allow it.
 
-??? failure "The examples are not in the menu"
+??? failure "The examples are not in the menu, or still the old ones after an update"
 
-    Choose the **Teensy 4.1 (FUOTA)** board first. They are under **File > Examples > 01.FUOTA**.
+    1. Close **all** Arduino IDE windows and start it again. The IDE does not reload this menu when a board is installed or
+       updated.
+    2. Choose the **Teensy 4.1 (FUOTA)** board.
+    3. Open **File > Examples**. **01.FUOTA** is the first one under "Examples for Teensy 4.1 (FUOTA)".
+
+    A sketch that was already open is still your old copy. Open the example again.
+
+??? question "Why can I not Upload the exercises that fail?"
+
+    You send them as an update instead, so that the old version is there to come back. See
+    [Exercises](../exercises/index.md).
 
 ??? failure "`smpmgr` cannot open the port"
 
