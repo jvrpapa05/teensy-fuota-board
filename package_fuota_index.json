@@ -1,0 +1,32 @@
+{
+  "packages": [
+    {
+      "name": "fuota",
+      "maintainer": "PHITES",
+      "websiteURL": "https://raw.githubusercontent.com/jvrpapa05/teensy-fuota-board/main",
+      "email": "",
+      "help": {
+        "online": "https://raw.githubusercontent.com/jvrpapa05/teensy-fuota-board/main"
+      },
+      "platforms": [
+        {
+          "name": "Teensy with FUOTA",
+          "architecture": "avr",
+          "version": "0.2.0",
+          "category": "Contributed",
+          "url": "https://raw.githubusercontent.com/jvrpapa05/teensy-fuota-board/main/fuota-0.2.0.zip",
+          "archiveFileName": "fuota-0.2.0.zip",
+          "checksum": "SHA-256:c6ebcac90bc243123913ba70d3a6ee3de15b6e69626c321fae76c69434e77e9f",
+          "size": "4982133",
+          "boards": [
+            {
+              "name": "Teensy 4.1 (FUOTA)"
+            }
+          ],
+          "toolsDependencies": []
+        }
+      ],
+      "tools": []
+    }
+  ]
+}
