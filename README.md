@@ -14,7 +14,7 @@ Upload, and a new version that does not work is rolled back.
    ```
 2. **Boards Manager**: install **Teensy**, then **Teensy with FUOTA**.
 3. **Tools > Board > Teensy with FUOTA > Teensy 4.1 (FUOTA)**.
-4. **File > Examples > FUOTA > 02_serial_update**, then **Upload**. This erases the board.
+4. **File > Examples > 01.FUOTA > 02_serial_update**, then **Upload**. This erases the board.
 
 If `Documents/Arduino/libraries/FUOTA` or `Documents/Arduino/hardware/fuota` exists from
 before, delete it first.
