@@ -6,6 +6,8 @@ Upload, over USB or 4G, and a new version that does not work is rolled back.
 
 ## Documentation
 
+From version 0.3.0 it is in the zip: open `docs/index.html`.
+
 Installation, exercises, guides and reference are in [website/](website/docs/index.md), made
 for reading in a browser. With Python 3 on Linux:
 
