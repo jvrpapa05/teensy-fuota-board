@@ -3,10 +3,10 @@
     {
       "name": "fuota",
       "maintainer": "PHITES",
-      "websiteURL": "https://raw.githubusercontent.com/jvrpapa05/teensy-fuota-board/main",
+      "websiteURL": "https://github.com/jvrpapa05/teensy-fuota-board",
       "email": "",
       "help": {
-        "online": "https://raw.githubusercontent.com/jvrpapa05/teensy-fuota-board/main"
+        "online": "https://github.com/jvrpapa05/teensy-fuota-board"
       },
       "platforms": [
         {
