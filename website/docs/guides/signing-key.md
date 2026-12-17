@@ -9,11 +9,12 @@ Every sketch is signed, and a board only installs updates signed with the key it
 | Tools > Signing key | For | Who can make updates |
 | --- | --- | --- |
 | Development key | Trying things out | **Anyone.** The key is public |
-| My own key | Products | Whoever has the key file |
+| Production key | Products | Whoever has the key file |
 
 ## Where it is
 
-The first build with **My own key** makes the file in your home folder:
+The production key is yours: nobody gives it to you. The first build with **Production key** makes the file in your home
+folder:
 
 === ":fontawesome-brands-windows: Windows"
 
@@ -35,7 +36,7 @@ The first build with **My own key** makes the file in your home folder:
 
 ### Or in the sketch's folder
 
-If `fuota-signing-key.pem` is next to your `.ino`, **My own key** uses that one instead. This helps when you have a key for
+If `fuota-signing-key.pem` is next to your `.ino`, **Production key** uses that one instead. This helps when you have a key for
 each product. A new key is never made there: copy it from your home folder.
 
 !!! warning "The key then goes wherever the folder goes"
@@ -49,7 +50,7 @@ each product. A new key is never made there: copy it from your home folder.
 2. The one in the sketch's folder
 3. The one in your home folder
 
-The output says which: `signed with your own key, C:\Users\YOU\fuota-signing-key.pem`. **All versions for a board need the
+The output says which: `signed with your production key, C:\Users\YOU\fuota-signing-key.pem`. **All versions for a board need the
 same key.**
 
 ## Looking after it
@@ -65,3 +66,7 @@ same key.**
 !!! danger "If somebody else gets it"
 
     They can make updates that your boards install. Make a new key, and Upload to every board.
+
+!!! note "Up to version 0.3.2 it was called “My own key”"
+
+    Only the name in the menu is new. Your key file and your boards stay as they are.

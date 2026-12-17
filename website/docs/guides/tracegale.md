@@ -6,9 +6,10 @@ icon: lucide/radio-tower
 
 The board asks your [Tracegale](https://jvrpapa05.github.io/tracegale-firmware/) server for updates, through a SIM7600.
 
-!!! warning "Tested in simulation only"
+!!! success "Tested on a board"
 
-    An update through a real modem and a real server has not been tried yet.
+    With a SIM7600G (firmware `LE20B04SIM7600G`) on 4G and a real Tracegale server: 76 KB downloaded and installed in half a
+    minute.
 
 ``` mermaid
 sequenceDiagram
@@ -27,7 +28,7 @@ sequenceDiagram
 
 ## Once, for all boards
 
-1. Set up [your own signing key](signing-key.md).
+1. Set up [your production key](signing-key.md).
 2. Register its **public** half in the web app, under **Updates > Signing keys**. To print it:
 
     ``` sh
@@ -40,7 +41,13 @@ sequenceDiagram
 ## The sketch
 
 1. Open **Examples > 01.FUOTA > 1_Start_here > 03_tracegale_sim7600** and save it as your own.
-2. In its tab `tracegale_conf.h`, paste the whole `tracegale.conf`, and the token.
+2. Put two files into its folder, next to the `.ino`. **Sketch > Show Sketch Folder** opens it.
+
+    | File | What is in it |
+    | --- | --- |
+    | `tracegale.conf` | As downloaded |
+    | `tracegale-token.conf` | One line, with your token: `CONFIG_TRACEGALE_ENROLL_TOKEN="tge_..."` |
+
 3. **Upload** it.
 
 !!! success "It worked if"
@@ -50,7 +57,8 @@ sequenceDiagram
 
 !!! danger "The token is a secret"
 
-    It is also inside every file you build from that sketch. Do not put them in Git or send them around.
+    It is in `tracegale-token.conf` and in every file you build from that sketch. Do not put them in Git or send them
+    around. `tracegale.conf` has no secret.
 
 ## An update
 
@@ -65,3 +73,13 @@ minutes, or after 5 if the sketch hangs.
 
     **Upload** erases the board, and with it its identity. Approve it in the web app, under **Devices > Waiting for
     approval**. An update does not do this.
+
+??? question "Is it using my files?"
+
+    Every build says so: `Tracegale server tracegale.example.com, from tracegale-token.conf and tracegale.conf.` The IDE
+    does not show the two files as tabs.
+
+??? question "My sketch has a `tracegale_conf.h` tab"
+
+    That is how it was before version 0.4.0. It still works, and then the two files are not used. To change over, delete the
+    tab.

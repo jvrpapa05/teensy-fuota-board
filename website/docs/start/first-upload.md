@@ -18,7 +18,7 @@ icon: lucide/upload
     The LED changes every half second, and the Serial Monitor shows `version 1.0.0` every 2 seconds.
 
 The output also says that the sketch was signed with the **development key**. That is fine for now, and
-[exercise 6](../exercises/6-own-key.md) changes it.
+[exercise 6](../exercises/6-production-key.md) changes it.
 
 ??? failure "The upload does not start"
 
