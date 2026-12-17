@@ -24,6 +24,12 @@ icon: lucide/book-open
 
     From your Tracegale server, through a SIM7600.
 
+-   :lucide-bug:{ .lg .middle } **[Logs and crashes](logs-and-crashes.md)**
+
+    ---
+
+    What your boards report, and the line where one crashed.
+
 -   :lucide-arrow-left-right:{ .lg .middle } **[Share the modem](share-the-modem.md)**
 
     ---

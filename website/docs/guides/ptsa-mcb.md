@@ -6,8 +6,8 @@ icon: lucide/circuit-board
 
 An example for one board: updates over 4G, with the board's own buttons, LEDs, modem power and screen.
 
-**Start from Examples > 01.FUOTA > 3_Board_specific > PTSA_MCB_Rev_AB.** Set it up like
-[03_tracegale_sim7600](tracegale.md).
+**Start from Examples > 01.FUOTA > 3_Board_specific > PTSA_MCB_Rev_AB.** Choose
+**File > Save As**, then set it up like [03_tracegale_sim7600](tracegale.md#the-sketch).
 
 ## What it does
 
@@ -15,10 +15,8 @@ An example for one board: updates over 4G, with the board's own buttons, LEDs, m
 | --- | --- | --- | --- |
 | Button | 2 | `BUTTON_0` | Checks for an update now |
 | Button | 3 | `BUTTON_1` | Yours: it counts the presses |
-| LED | 13 | `LED_STATUS` | Blinks while the sketch runs |
-| LED | 33 | `LED_MODE` | Blinks fast during a download |
-| LED | 36 | `LED_RTC_BSN` | On when the last check-in worked |
-| LED | 37 | `LED_RTC_GPS` | On when the modem answers |
+| LED | 33 | `LED_MODE` | Blinks while the sketch runs |
+| LED | 37 | `LED_RTC_GPS` | One blink for each check-in, and blinks on during a download |
 | Modem | 28, 29 | `SIM_UART_RX7`, `SIM_UART_TX7` | `Serial7` |
 | Modem power | 23 | `SIM_PWR` | LOW for 5 seconds when the modem hangs |
 | Screen, SH1106 | 18, 19 | `SDA`, `SCL` | Firmware version, serial number, status and download. May be missing |
@@ -31,7 +29,7 @@ An example for one board: updates over 4G, with the board's own buttons, LEDs, m
 ## Make it yours
 
 - **Pins:** all in one block at the top of the sketch. What else the board has is [below](#not-used-by-the-example).
-- **Your code:** in `loop()`, where the comment says so. What must also go on during a check-in belongs in `serviceBoard()`, which
+- **Your code:** in `loop()`, where the comment says so. What must also go on during a check-in belongs in `runBackgroundTasks()`, which
   must be quick and must not use the modem.
 - **The screen:** `screenPrint(4, "%.1f mm", rain)` sets one of 8 lines of 21 characters. The code is in the tab `screen.h`.
 
@@ -40,6 +38,7 @@ An example for one board: updates over 4G, with the board's own buttons, LEDs, m
 | Net | Teensy pin |
 | --- | --- |
 | `BUTTON_2`, `BUTTON_3` | 4, 5 |
+| `LED_STATUS`, `LED_RTC_BSN` | 13, 36 |
 | `SWITCH_MODE`, `SWITCH_DOOR` | 32, 40 |
 | `RESET_PIN` | 6 |
 | `RAINFALL_PIN` | 41 |

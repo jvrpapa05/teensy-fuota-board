@@ -30,6 +30,7 @@ Set them in `setup()`.
 | `intervalSeconds` | `3600` | Time between check-ins |
 | `hardware` | `"teensy41"` | Must be the release's **Hardware** in the web app |
 | `confirmWhenOnline` | `true` | Set to `false` to call `FUOTA.confirm()` yourself |
+| `logLevel` | `LOG_LEVEL_INF` | Which [log messages](../guides/logs-and-crashes.md) are sent: `LOG_LEVEL_ERR`, `_WRN`, `_INF`, `_DBG` or `_NONE` |
 | `log` | none | Where to report each step: `&Serial` |
 | `whileWaiting` | none | A function to call meanwhile |
 | `restartModem` | none | A function that restarts the modem |

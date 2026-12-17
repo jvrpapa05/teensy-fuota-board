@@ -29,6 +29,7 @@ nav = [
     "guides/signing-key.md",
     "guides/automatic-builds.md",
     "guides/tracegale.md",
+    "guides/logs-and-crashes.md",
     "guides/share-the-modem.md",
     "guides/ptsa-mcb.md",
   ] },

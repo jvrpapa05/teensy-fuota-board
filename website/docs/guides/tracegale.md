@@ -43,7 +43,8 @@ sequenceDiagram
 
 ## The sketch
 
-1. Open **Examples > 01.FUOTA > 1_Start_here > 03_tracegale_sim7600** and save it as your own.
+1. Open **Examples > 01.FUOTA > 1_Start_here > 03_tracegale_sim7600**, and choose **File > Save As**. Until then it is
+   only a temporary copy.
 2. Put `tracegale.conf` into its folder, next to the `.ino`. **Sketch > Show Sketch Folder** opens it.
 3. In the tab `tracegale_token.h`, paste the token between the quotes:
 
