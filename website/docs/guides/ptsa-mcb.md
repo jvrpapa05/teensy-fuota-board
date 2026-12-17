@@ -32,6 +32,8 @@ An example for one board: updates over 4G, with the board's own buttons, LEDs, m
 - **Your code:** in `loop()`, where the comment says so. What must also go on during a check-in belongs in `runBackgroundTasks()`, which
   must be quick and must not use the modem.
 - **The screen:** `screenPrint(4, "%.1f mm", rain)` sets one of 8 lines of 21 characters. The code is in the tab `screen.h`.
+- **Testing crash reports:** with `#define CRASH_TEST 1`, the 10th press of your button crashes the board, like
+  [exercise 8](../exercises/8-crash.md). Set it back to `0` for a real version: then that code is not in the firmware.
 
 ## Not used by the example
 

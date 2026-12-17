@@ -34,7 +34,7 @@ Push your sketch to GitHub, and GitHub builds it and signs it with your key. You
 
 ## Every release
 
-1. Raise `FUOTA_VERSION` and push to `main`.
+1. Push to `main`. With `FUOTA_VERSION "1.2"`, the third number [comes from the build](version.md#automatic-builds). Otherwise raise it first.
 2. Open the build under **Actions** and download **firmware**.
 
 | File | For |

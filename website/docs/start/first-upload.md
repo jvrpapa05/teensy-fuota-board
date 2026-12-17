@@ -57,7 +57,7 @@ void loop() {
 }
 ```
 
-1.  The version of this sketch. Raise it for every update.
+1.  The version of this sketch. Raise it for every update, or write `"1.0"` and let [each build count](../guides/version.md).
 2.  Takes updates over USB.
 3.  Never waits, so your sketch keeps running. Call it often.
 4.  "This version works, keep it." Without this, the old version comes back.

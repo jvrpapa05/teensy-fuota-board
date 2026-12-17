@@ -71,7 +71,7 @@ sequenceDiagram
 
 ## An update
 
-1. Raise `FUOTA_VERSION`, and choose **Sketch > Export Compiled Binary**.
+1. Choose **Sketch > Export Compiled Binary**.
 2. In the web app, under **Updates**, upload `SKETCH.ino.update.bin` with the hardware name `teensy41`.
 3. Start a rollout.
 

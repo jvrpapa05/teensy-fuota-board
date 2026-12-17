@@ -7,7 +7,8 @@ icon: lucide/library
 `#include <FUOTA.h>` makes the object `FUOTA`. It puts updates into flash, whatever way they arrive.
 
 The version
-:   `#define FUOTA_VERSION "1.2.3"` in the sketch. Without it, the version is 1.0.0.
+:   `#define FUOTA_VERSION "1.2"` in the sketch, and [each build counts up](../guides/version.md) the third number. `"1.2.3"` is exactly that
+    version. Without it, the version is 1.0.0.
 
 ## Every sketch
 
