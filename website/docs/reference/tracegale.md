@@ -30,10 +30,42 @@ Set them in `setup()`.
 | `intervalSeconds` | `3600` | Time between check-ins |
 | `hardware` | `"teensy41"` | Must be the release's **Hardware** in the web app |
 | `confirmWhenOnline` | `true` | Set to `false` to call `FUOTA.confirm()` yourself |
+| `log` | none | Where to report each step: `&Serial` |
 | `whileWaiting` | none | A function to call meanwhile |
 | `restartModem` | none | A function that restarts the modem |
 
 After a failure it tries again in 1 minute, then 2, 4 and so on, up to `intervalSeconds`. On trial it tries every minute.
+
+## Messages
+
+With `tracegale.log = &Serial;` in `setup()`, the Serial Monitor shows each step:
+
+``` text
+Tracegale: checking in
+Tracegale: connected as dev-05d3..., with version 1.0.0
+Tracegale: downloading an update of 83 KB
+Tracegale: 10%
+Tracegale: 20%
+...
+Tracegale: 100%
+Tracegale: version 2.0.0 is complete, and is installed at the next restart
+```
+
+and after the restart:
+
+``` text
+Tracegale: checking in
+Tracegale: connected as dev-05d3..., with version 2.0.0
+Tracegale: the update is installed
+Tracegale: no update
+```
+
+| If it says | |
+| --- | --- |
+| the update is signed with another key than this board has | It was built on a PC with another key, or the board got its sketch with another one. Use the same [key file](../guides/signing-key.md) for all, and **Upload** to the board over USB once |
+| the update was not installed | Without the line above: it was damaged, or the power was cut. It is tried again, 3 times at most |
+| the new version did not work, so the old one is back | It restarted, or did not reach the server in time |
+| it has the same number as this version | Raise `FUOTA_VERSION`, or you cannot tell the two apart |
 
 ## Errors
 

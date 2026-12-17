@@ -30,7 +30,28 @@ An example for one board: updates over 4G, with the board's own buttons, LEDs, m
 
 ## Make it yours
 
-- **Pins:** all in one block at the top of the sketch, with a list of what else the board has.
+- **Pins:** all in one block at the top of the sketch. What else the board has is [below](#not-used-by-the-example).
 - **Your code:** in `loop()`, where the comment says so. What must also go on during a check-in belongs in `serviceBoard()`, which
   must be quick and must not use the modem.
-- **The screen:** `screen.setLine(3, "%.1f mm", rain)` sets one of 8 lines of 21 characters. The code is in the tab `screen.h`.
+- **The screen:** `screenPrint(4, "%.1f mm", rain)` sets one of 8 lines of 21 characters. The code is in the tab `screen.h`.
+
+## Not used by the example
+
+| Net | Teensy pin |
+| --- | --- |
+| `BUTTON_2`, `BUTTON_3` | 4, 5 |
+| `SWITCH_MODE`, `SWITCH_DOOR` | 32, 40 |
+| `RESET_PIN` | 6 |
+| `RAINFALL_PIN` | 41 |
+| `FREQ_COUNTER_CH1`, `FREQ_COUNTER_CH2` | 9, 22 |
+| `RELAY_WARNING_POST` | 11 |
+| SDI-12: `SDI_TX1`, `SDI_RX1` | 0, 1 |
+| ESP, `Serial2` (RX, TX) | 7, 8 |
+| CB, `Serial3` (RX, TX) | 30, 31 |
+| RS485, `Serial4` (RX, TX) | 16, 17 |
+| RS232, `Serial5` (RX, TX) | 21, 20 |
+| `UART_RX6`, `UART_TX6`, `Serial6` | 25, 24 |
+| VHF, `Serial8` (RX, TX) | 34, 35 |
+| `SPI1` (MOSI, CLK, CS, MISO) | 26, 27, 38, 39 |
+| `MQS_WP_RIGHT`, `MQS_WP_LEFT` | 10, 12 |
+| S/PDIF (out, in) | 14, 15 |

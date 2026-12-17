@@ -68,7 +68,7 @@ icon: lucide/life-buoy
 
     Either of these:
 
-    - The update was signed with another key. Check **Tools > Signing key**.
+    - The update was signed with another key, such as on another PC. See [Your signing key](../guides/signing-key.md).
     - The new version did not confirm in time, or restarted before it did.
 
 ??? failure "`confirm this version first`"

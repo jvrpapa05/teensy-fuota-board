@@ -21,7 +21,7 @@ nav = [
     "exercises/3-freezes.md",
     "exercises/4-wrong-key.md",
     "exercises/5-power-cut.md",
-    "exercises/6-production-key.md",
+    "exercises/6-back-up-your-key.md",
     "exercises/7-own-sketch.md",
   ] },
   { "Guides" = [

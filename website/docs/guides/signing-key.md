@@ -6,16 +6,16 @@ icon: lucide/key-round
 
 Every sketch is signed, and a board only installs updates signed with the key it got at its last **Upload**.
 
-| Tools > Signing key | For | Who can make updates |
-| --- | --- | --- |
-| Development key | Trying things out | **Anyone.** The key is public |
-| Production key | Products | Whoever has the key file |
-| Production key, and show its public key | The same key. Every build also prints the public half, for a server such as [Tracegale](tracegale.md) | Whoever has the key file |
+That key is yours, and nobody else has it. The first build makes it.
+
+| Tools > Signing key | |
+| --- | --- |
+| Your key | Signs with your key |
+| Your key, and show its public key | The same, and prints [the public half](#the-public-half) |
 
 ## Where it is
 
-The production key is yours: nobody gives it to you. The first build with **Production key** makes the file in your home
-folder:
+In your home folder:
 
 === ":fontawesome-brands-windows: Windows"
 
@@ -37,7 +37,7 @@ folder:
 
 ### Or in the sketch's folder
 
-If `fuota-signing-key.pem` is next to your `.ino`, **Production key** uses that one instead. This helps when you have a key for
+If `fuota-signing-key.pem` is next to your `.ino`, that one is used instead. This helps when you have a key for
 each product. A new key is never made there: copy it from your home folder.
 
 !!! warning "The key then goes wherever the folder goes"
@@ -51,7 +51,7 @@ each product. A new key is never made there: copy it from your home folder.
 2. The one in the sketch's folder
 3. The one in your home folder
 
-The output says which: `signed with your production key, C:\Users\YOU\fuota-signing-key.pem`. **All versions for a board need the
+The output says which: `signed with your key, C:\Users\YOU\fuota-signing-key.pem`. **All versions for a board need the
 same key.**
 
 ## The public half
@@ -59,7 +59,7 @@ same key.**
 A server checks updates with the public half of your key. It is no secret, and no updates can be made with it. Never send the
 file `fuota-signing-key.pem` itself: that is the private half.
 
-Choose **Tools > Signing key > Production key, and show its public key**, press **Verify**, and copy the 4 lines from
+Choose **Tools > Signing key > Your key, and show its public key**, press **Verify**, and copy the 4 lines from
 `BEGIN PUBLIC KEY` to `END PUBLIC KEY`.
 
 ## Looking after it
@@ -76,6 +76,9 @@ Choose **Tools > Signing key > Production key, and show its public key**, press 
 
     They can make updates that your boards install. Make a new key, and Upload to every board.
 
-!!! note "Up to version 0.3.2 it was called “My own key”"
+## Boards from before version 0.7.0
 
-    Only the name in the menu is new. Your key file and your boards stay as they are.
+Until then, **Tools > Signing key** also offered a development key that everybody has. A board that got its sketch with that key
+refuses updates signed with yours: **Upload** to it over USB once.
+
+If the IDE reports an invalid option `fuotakey`, choose the board again under **Tools > Board**.

@@ -4,9 +4,13 @@ icon: lucide/shield-x
 
 # 4. An update from somebody else
 
-1. Open your sketch from exercise 1 and change the version to `"5.0.0"`.
-2. Choose **Tools > Signing key > Production key**, and [send the update](index.md).
-3. Set the key back to the development key.
+1. Download [update-from-somebody-else.bin](update-from-somebody-else.bin). It is `02_serial_update`, version 5.0.0, signed with
+   another key.
+2. Send it:
+
+    ``` sh
+    smpmgr --port COM5 upgrade update-from-somebody-else.bin
+    ```
 
 !!! success "You see"
 
@@ -14,8 +18,4 @@ icon: lucide/shield-x
 
 ??? question "Why?"
 
-    MCUboot checks the signature before it installs, and this board only trusts the development key.
-
-!!! note
-
-    The first build with **Production key** made `fuota-signing-key.pem` in your home folder. Keep it for exercise 6.
+    MCUboot checks the signature before it installs, and this board only trusts your key.

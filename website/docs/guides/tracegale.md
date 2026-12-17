@@ -28,9 +28,9 @@ sequenceDiagram
 
 ## Once, for all boards
 
-1. Set up [your production key](signing-key.md).
+1. Back up [your signing key](signing-key.md).
 2. Register its **public** half in the web app, under **Updates > Signing keys**. To see it, choose **Tools > Signing key >
-   Production key, and show its public key**, and press **Verify**. Copy these 4 lines from the output:
+   Your key, and show its public key**, and press **Verify**. Copy these 4 lines from the output:
 
     ``` text
     -----BEGIN PUBLIC KEY-----
@@ -55,7 +55,7 @@ sequenceDiagram
 
 !!! success "It worked if"
 
-    Within a minute the Serial Monitor shows `checked in: dev-...`, and the web app lists the board as `teensy-` and its
+    Within a minute the Serial Monitor shows `Tracegale: connected as dev-...`, and the web app lists the board as `teensy-` and its
     serial number.
 
 !!! danger "The token is a secret"
@@ -74,7 +74,8 @@ sequenceDiagram
 2. In the web app, under **Updates**, upload `SKETCH.ino.update.bin` with the hardware name `teensy41`.
 3. Start a rollout.
 
-Each board gets it at its next check-in. A download goes on where it was after a lost connection or a power cut. If the new version cannot reach the server, the old one is back after 15 to 20
+Each board gets it at its next check-in, and the Serial Monitor shows
+[the progress](../reference/tracegale.md#messages). A download goes on where it was after a lost connection or a power cut. If the new version cannot reach the server, the old one is back after 15 to 20
 minutes, or after 5 if the sketch hangs.
 
 ??? question "The board waits for approval again after an Upload"

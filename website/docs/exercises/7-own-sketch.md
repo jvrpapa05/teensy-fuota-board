@@ -34,7 +34,7 @@ Serial input
 :   It belongs to `smp`. If your sketch reads commands from `Serial`, use another port for one of them. Printing is fine.
 
 Long delays
-:   They make `smpmgr` give up. Use `elapsedMillis`, as the examples do.
+:   They make `smpmgr` give up. Compare `millis()` instead, as the examples do.
 
 Size
 :   The sketch may use up to 1984 KB of flash.

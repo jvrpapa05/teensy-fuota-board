@@ -17,8 +17,10 @@ icon: lucide/upload
 
     The LED changes every half second, and the Serial Monitor shows `version 1.0.0` every 2 seconds.
 
-The output also says that the sketch was signed with the **development key**. That is fine for now, and
-[exercise 6](../exercises/6-production-key.md) changes it.
+!!! danger "Back up your key now"
+
+    The first Upload makes your signing key, `fuota-signing-key.pem`, in your home folder. The board takes only updates signed
+    with it. [Keep a copy](../guides/signing-key.md#looking-after-it): without it, your boards can only be updated over USB.
 
 ??? failure "The upload does not start"
 

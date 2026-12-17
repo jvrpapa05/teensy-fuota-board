@@ -12,7 +12,7 @@ They show what happens when an update works, and when it does not. Do them in or
 - [ ] [3. An update that freezes](3-freezes.md)
 - [ ] [4. An update from somebody else](4-wrong-key.md)
 - [ ] [5. A power cut](5-power-cut.md)
-- [ ] [6. The production key](6-production-key.md)
+- [ ] [6. Back up your key](6-back-up-your-key.md)
 - [ ] [7. Your own sketch](7-own-sketch.md)
 
 !!! info "What “send the update” always means"
@@ -28,5 +28,3 @@ They show what happens when an update works, and when it does not. Do them in or
     update, the old one waits next to it.
 
     If you did press Upload, nothing is damaged: Upload `02_serial_update` again, with the button on the Teensy if needed.
-
-For exercises 1 to 5, **Tools > Signing key** stays on the development key.
