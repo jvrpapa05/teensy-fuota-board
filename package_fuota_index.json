@@ -136,6 +136,22 @@
             }
           ],
           "toolsDependencies": []
+        },
+        {
+          "name": "Teensy with FUOTA",
+          "architecture": "avr",
+          "version": "0.5.1",
+          "category": "Contributed",
+          "url": "https://raw.githubusercontent.com/jvrpapa05/teensy-fuota-board/main/fuota-0.5.1.zip",
+          "archiveFileName": "fuota-0.5.1.zip",
+          "checksum": "SHA-256:e526ddd3eb2855fefd85a4ec69b7b2d7b9b6f5c2a122d9cca429457be2590fc8",
+          "size": "5291030",
+          "boards": [
+            {
+              "name": "Teensy 4.1 (FUOTA)"
+            }
+          ],
+          "toolsDependencies": []
         }
       ],
       "tools": []

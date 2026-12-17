@@ -29,11 +29,14 @@ sequenceDiagram
 ## Once, for all boards
 
 1. Set up [your production key](signing-key.md).
-2. Register its **public** half in the web app, under **Updates > Signing keys**. To print it:
+2. Register its **public** half in the web app, under **Updates > Signing keys**. To see it, choose **Tools > Signing key >
+   Production key, and show its public key**, and press **Verify**. Copy these 4 lines from the output:
 
-    ``` sh
-    pip install imgtool
-    imgtool getpub -k fuota-signing-key.pem -e pem
+    ``` text
+    -----BEGIN PUBLIC KEY-----
+    ...
+    ...
+    -----END PUBLIC KEY-----
     ```
 
 3. Under **Devices > Enrollment keys**, choose **New enrollment key**. Copy the token, and download `tracegale.conf`.
@@ -41,20 +44,14 @@ sequenceDiagram
 ## The sketch
 
 1. Open **Examples > 01.FUOTA > 1_Start_here > 03_tracegale_sim7600** and save it as your own.
-2. Put two files into its folder, next to the `.ino`. **Sketch > Show Sketch Folder** opens it.
+2. Put `tracegale.conf` into its folder, next to the `.ino`. **Sketch > Show Sketch Folder** opens it.
+3. In the tab `tracegale_token.h`, paste the token between the quotes:
 
-    | File | What is in it |
-    | --- | --- |
-    | `tracegale.conf` | As downloaded from the web app |
-    | `tracegale-token.conf` | **You make this one**, see below. One line, with your token |
+    ``` cpp
+    #define TRACEGALE_ENROLL_TOKEN "tge_..."
+    ```
 
-    The web app has no download for the second file. Make it with Notepad or any text editor:
-
-    1. Copy the line `CONFIG_TRACEGALE_ENROLL_TOKEN="tge_..."` from the web app into an empty file. It is on the page that
-       appears when you make the key, under **Give each device the token**.
-    2. Save it in the sketch's folder as `tracegale-token.conf`. If Notepad makes it `tracegale-token.conf.txt`, that works too.
-
-3. **Upload** it.
+4. **Upload** it.
 
 !!! success "It worked if"
 
@@ -63,8 +60,13 @@ sequenceDiagram
 
 !!! danger "The token is a secret"
 
-    It is in `tracegale-token.conf` and in every file you build from that sketch. Do not put them in Git or send them
+    It is in `tracegale_token.h` and in every file you build from that sketch. Do not put them in Git or send them
     around. `tracegale.conf` has no secret.
+
+??? question "My sketch has no tab `tracegale_token.h`"
+
+    Make it with the **...** button at the right of the tabs, **New Tab**, and put the line above into it. A file
+    `tracegale-token.conf` with the line `CONFIG_TRACEGALE_ENROLL_TOKEN="tge_..."` works as well.
 
 ## An update
 
@@ -82,7 +84,7 @@ minutes, or after 5 if the sketch hangs.
 
 ??? question "Is it using my files?"
 
-    Every build says so: `Tracegale server tracegale.example.com, from tracegale-token.conf and tracegale.conf.` The IDE
+    Every build says so: `Tracegale server tracegale.example.com, from tracegale.conf and tracegale_token.h.` The IDE
     does not show the two files as tabs.
 
 ??? question "My sketch has a `tracegale_conf.h` tab"

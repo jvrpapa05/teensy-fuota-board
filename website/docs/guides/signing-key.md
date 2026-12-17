@@ -10,6 +10,7 @@ Every sketch is signed, and a board only installs updates signed with the key it
 | --- | --- | --- |
 | Development key | Trying things out | **Anyone.** The key is public |
 | Production key | Products | Whoever has the key file |
+| Production key, and show its public key | The same key. Every build also prints the public half, for a server such as [Tracegale](tracegale.md) | Whoever has the key file |
 
 ## Where it is
 
@@ -52,6 +53,14 @@ each product. A new key is never made there: copy it from your home folder.
 
 The output says which: `signed with your production key, C:\Users\YOU\fuota-signing-key.pem`. **All versions for a board need the
 same key.**
+
+## The public half
+
+A server checks updates with the public half of your key. It is no secret, and no updates can be made with it. Never send the
+file `fuota-signing-key.pem` itself: that is the private half.
+
+Choose **Tools > Signing key > Production key, and show its public key**, press **Verify**, and copy the 4 lines from
+`BEGIN PUBLIC KEY` to `END PUBLIC KEY`.
 
 ## Looking after it
 
