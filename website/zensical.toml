@@ -30,6 +30,7 @@ nav = [
     "guides/automatic-builds.md",
     "guides/tracegale.md",
     "guides/share-the-modem.md",
+    "guides/ptsa-mcb.md",
   ] },
   { "How it works" = [
     "concepts/overview.md",

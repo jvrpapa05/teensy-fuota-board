@@ -30,4 +30,10 @@ icon: lucide/book-open
 
     When your sketch uses the SIM7600 too.
 
+-   :lucide-circuit-board:{ .lg .middle } **[PTSA MCB Rev A/B](ptsa-mcb.md)**
+
+    ---
+
+    An example for this board's buttons, LEDs, screen and modem power.
+
 </div>

@@ -34,6 +34,8 @@ The output also says that the sketch was signed with the **development key**. Th
 | `03_tracegale_sim7600` | [Updates over 4G](../guides/tracegale.md), with a SIM7600G and Tracegale |
 | `04_shared_modem` | The same, when [your own code uses the modem too](../guides/share-the-modem.md) |
 | **2_Exercises_that_fail** | **Only for the [exercises](../exercises/index.md)**: they fail on purpose |
+| **3_Board_specific** | **For one board, with its wiring** |
+| `PTSA_MCB_Rev_AB` | Updates over 4G on the [PTSA MCB](../guides/ptsa-mcb.md), with its buttons, LEDs and screen |
 
 ## The sketch
 
