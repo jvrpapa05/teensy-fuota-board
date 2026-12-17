@@ -25,6 +25,17 @@ The end of the build says which one it is: `FUOTA: version 3.4.2`. A build that 
 
 A crash report finds its `.elf` by the code, not by the version. If only the number changed, the one you uploaded still fits.
 
+## The exported files
+
+They are in the sketch's `build/fuota.avr.teensy41` folder. For a release, you need the two with the version in their names:
+
+| File | For |
+| --- | --- |
+| `SKETCH.ino.3.4.2.update.bin` | The update |
+| `SKETCH.ino.3.4.2.elf` | Looking up crashes, under **Symbol files** in Tracegale |
+
+Those of earlier exports stay. The files without a version are always of the last export.
+
 ## Where it counts
 
 In `fuota_version.txt`, in the sketch's folder. Keep it with the sketch, and in Git if you use it: without it, the count starts

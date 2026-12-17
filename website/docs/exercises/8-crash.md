@@ -9,8 +9,8 @@ You need a board with [Tracegale](../guides/tracegale.md) and a button.
 1. Open **Examples > 01.FUOTA > 2_Exercises_that_fail > exercise_8_crash**, and choose **File > Save As**. Put your `tracegale.conf`
    into its folder, and your token into the tab `tracegale_token.h`.
 2. Choose **Sketch > Export Compiled Binary**. The next two files are in the sketch's `build/fuota.avr.teensy41` folder.
-3. In the web app, under **Symbol files**, upload `SKETCH.ino.elf`.
-4. Under **Updates**, upload `SKETCH.ino.update.bin`, and roll it out.
+3. In the web app, under **Symbol files**, upload `exercise_8_crash.ino.8.0.0.elf`.
+4. Under **Updates**, upload `exercise_8_crash.ino.8.0.0.update.bin`, and roll it out.
 5. When the board runs version 8.0.0, press the button 10 times.
 
 !!! success "You see"

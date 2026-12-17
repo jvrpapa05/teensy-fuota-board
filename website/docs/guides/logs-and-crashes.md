@@ -40,7 +40,7 @@ To see one, do [exercise 8](../exercises/8-crash.md).
 ### For every version you release
 
 1. Choose **Sketch > Export Compiled Binary**.
-2. In the web app, under **Symbol files**, upload `SKETCH.ino.elf` from the sketch's `build/fuota.avr.teensy41` folder.
+2. In the web app, under **Symbol files**, upload `SKETCH.ino.VERSION.elf` from the sketch's `build/fuota.avr.teensy41` folder.
 
 !!! warning "Keep the `.elf` file of exactly the build that is on the boards"
 

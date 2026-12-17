@@ -25,19 +25,19 @@ pip install smpmgr
     === ":fontawesome-brands-windows: Windows"
 
         ``` powershell
-        smpmgr --port COM5 upgrade 02_serial_update.ino.update.bin
+        smpmgr --port COM5 upgrade 02_serial_update.ino.2.0.0.update.bin
         ```
 
     === ":fontawesome-brands-apple: macOS"
 
         ``` sh
-        smpmgr --port /dev/cu.usbmodem12345 upgrade 02_serial_update.ino.update.bin
+        smpmgr --port /dev/cu.usbmodem12345 upgrade 02_serial_update.ino.2.0.0.update.bin
         ```
 
     === ":fontawesome-brands-linux: Linux"
 
         ``` sh
-        smpmgr --port /dev/ttyACM0 upgrade 02_serial_update.ino.update.bin
+        smpmgr --port /dev/ttyACM0 upgrade 02_serial_update.ino.2.0.0.update.bin
         ```
 
 !!! success "It worked if"

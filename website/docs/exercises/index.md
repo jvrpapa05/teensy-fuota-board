@@ -20,7 +20,7 @@ They show what happens when an update works, and when it does not. Do them in or
 
     1. **Sketch > Export Compiled Binary**. If it is an example, **File > Save As** first.
     2. Close the Serial Monitor.
-    3. In the sketch's `build/fuota.avr.teensy41` folder: `smpmgr --port COM5 upgrade SKETCH.ino.update.bin`
+    3. In the sketch's `build/fuota.avr.teensy41` folder: `smpmgr --port COM5 upgrade SKETCH.ino.VERSION.update.bin`
     4. After some seconds the board is back. Open the Serial Monitor again.
 
 !!! warning "Do not use the Upload button for `2_Exercises_that_fail`"
