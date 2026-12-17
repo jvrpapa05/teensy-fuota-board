@@ -35,6 +35,8 @@ There is nothing to do in the sketch. When it crashes, the board restarts after 
 
 If a new version crashes and the old one comes back, the old one sends the report of the new one.
 
+To see one, do [exercise 8](../exercises/8-crash.md).
+
 ### For every version you release
 
 1. Choose **Sketch > Export Compiled Binary**.

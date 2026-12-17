@@ -23,6 +23,7 @@ nav = [
     "exercises/5-power-cut.md",
     "exercises/6-back-up-your-key.md",
     "exercises/7-own-sketch.md",
+    "exercises/8-crash.md",
   ] },
   { "Guides" = [
     "guides/index.md",

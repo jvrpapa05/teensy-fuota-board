@@ -14,6 +14,7 @@ They show what happens when an update works, and when it does not. Do them in or
 - [ ] [5. A power cut](5-power-cut.md)
 - [ ] [6. Back up your key](6-back-up-your-key.md)
 - [ ] [7. Your own sketch](7-own-sketch.md)
+- [ ] [8. A crash report](8-crash.md), with Tracegale and a button
 
 !!! info "What “send the update” always means"
 
@@ -24,7 +25,7 @@ They show what happens when an update works, and when it does not. Do them in or
 
 !!! warning "Do not use the Upload button for `2_Exercises_that_fail`"
 
-    These two sketches fail on purpose. Upload erases the board, so there would be no old version to come back. Sent as an
+    Exercises 2 and 3 fail on purpose. Upload erases the board, so there would be no old version to come back. Sent as an
     update, the old one waits next to it.
 
     If you did press Upload, nothing is damaged: Upload `02_serial_update` again, with the button on the Teensy if needed.
