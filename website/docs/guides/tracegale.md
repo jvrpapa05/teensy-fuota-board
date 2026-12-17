@@ -45,8 +45,14 @@ sequenceDiagram
 
     | File | What is in it |
     | --- | --- |
-    | `tracegale.conf` | As downloaded |
-    | `tracegale-token.conf` | One line, with your token: `CONFIG_TRACEGALE_ENROLL_TOKEN="tge_..."` |
+    | `tracegale.conf` | As downloaded from the web app |
+    | `tracegale-token.conf` | **You make this one**, see below. One line, with your token |
+
+    The web app has no download for the second file. Make it with Notepad or any text editor:
+
+    1. Copy the line `CONFIG_TRACEGALE_ENROLL_TOKEN="tge_..."` from the web app into an empty file. It is on the page that
+       appears when you make the key, under **Give each device the token**.
+    2. Save it in the sketch's folder as `tracegale-token.conf`. If Notepad makes it `tracegale-token.conf.txt`, that works too.
 
 3. **Upload** it.
 
