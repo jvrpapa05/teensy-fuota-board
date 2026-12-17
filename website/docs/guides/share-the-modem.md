@@ -4,7 +4,12 @@ icon: lucide/arrow-left-right
 
 # Share the modem
 
-Your sketch and Tracegale can use the same SIM7600, one after the other. You decide when:
+Your sketch and Tracegale can use the same SIM7600, one after the other.
+
+**Start from Examples > 01.FUOTA > 1_Start_here > 04_shared_modem.** Its own code is a ping every 30 seconds: put yours in
+its place. Set it up like [03_tracegale_sim7600](tracegale.md).
+
+You decide when each has its turn:
 
 ``` cpp
 FuotaTracegale tracegale(Serial7, TRACEGALE_CONF);

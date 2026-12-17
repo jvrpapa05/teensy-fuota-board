@@ -32,6 +32,7 @@ The output also says that the sketch was signed with the **development key**. Th
 | `01_blink` | The smallest sketch: no updates, only Upload |
 | `02_serial_update` | Updates over USB |
 | `03_tracegale_sim7600` | [Updates over 4G](../guides/tracegale.md), with a SIM7600G and Tracegale |
+| `04_shared_modem` | The same, when [your own code uses the modem too](../guides/share-the-modem.md) |
 | **2_Exercises_that_fail** | **Only for the [exercises](../exercises/index.md)**: they fail on purpose |
 
 ## The sketch
