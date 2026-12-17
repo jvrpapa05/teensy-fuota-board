@@ -14,7 +14,12 @@ You need a **Teensy 4.1**, a USB cable, and **Arduino IDE 2**.
     https://www.pjrc.com/teensy/package_teensy_index.json
     ```
 
-2. Open **Tools > Board > Boards Manager**, search for **Teensy**, and install it.
+2. Open **Tools > Board > Boards Manager**, search for **Teensy**, choose version **1.62.0**, and install it.
+
+!!! warning "Do not update Teensy when the IDE offers it"
+
+    Each FUOTA version is tested with one Teensy version, and builds only with that one. Update FUOTA first: if it needs a newer
+    Teensy, the build says which.
 
 ## 2. The FUOTA board
 

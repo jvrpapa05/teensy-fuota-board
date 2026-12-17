@@ -22,6 +22,21 @@ icon: lucide/life-buoy
 
     A sketch that was already open is still your old copy. Open the example again.
 
+??? failure "Teensy ... is installed, but this version of FUOTA was tested with 1.62.0"
+
+    The Teensy package was updated. In **Tools > Board > Boards Manager**, search for **Teensy**, choose **1.62.0**, and press
+    **Install**. Your sketches stay as they are.
+
+??? failure "A sketch that worked before does not, and I did not change it"
+
+    Compare the end of both builds. `built with Teensy` is always the same for one FUOTA version, but a library may have been updated:
+
+    ``` text
+    FUOTA: other libraries: Adafruit GFX Library 1.12.1, Adafruit SH110X 2.1.13
+    ```
+
+    **Tools > Manage Libraries** can install the older version again.
+
 ??? failure "The Boards Manager does not show the newest version"
 
     1. Press ++ctrl+shift+p++ (macOS: ++cmd+shift+p++), type **Update Package Index**, and press ++enter++. Closing **all**
