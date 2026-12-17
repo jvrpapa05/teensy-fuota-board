@@ -22,6 +22,24 @@ icon: lucide/life-buoy
 
     A sketch that was already open is still your old copy. Open the example again.
 
+??? failure "The Boards Manager does not show the newest version"
+
+    1. Press ++ctrl+shift+p++ (macOS: ++cmd+shift+p++), type **Update Package Index**, and press ++enter++. Closing **all**
+       Arduino IDE windows and starting it again does the same.
+    2. Search for **FUOTA** in the Boards Manager again.
+
+    Still the old one? Close the IDE, delete only `package_fuota_index.json` from the folder below, and start the IDE again. It
+    downloads a new list.
+
+    | System | Folder |
+    | --- | --- |
+    | Windows | `%LOCALAPPDATA%\Arduino15` |
+    | macOS | `~/Library/Arduino15` |
+    | Linux | `~/.arduino15` |
+
+    This is only for a board installed with the Boards Manager. If you copied the `hardware` folder, replace that folder as
+    under [Install](../start/install.md#2-the-fuota-board).
+
 ??? question "Is this the official MCUboot?"
     Yes. It is built from an unchanged commit of [mcu-tools/mcuboot](https://github.com/mcu-tools/mcuboot),
     `c38f7a10c14ae8b95c0296cd10320907c28e02c7`. Ours are the settings, the flash layout, and a few instructions that run
