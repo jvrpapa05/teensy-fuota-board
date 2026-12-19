@@ -80,3 +80,4 @@ Tracegale: no update
 | the server is missing in TRACEGALE_CONF | Put `tracegale.conf` next to the sketch |
 | the token is missing in TRACEGALE_CONF | Put the token into `tracegale_token.h` |
 | connection lost, the server does not answer | Nothing: it goes on next time |
+| the modem restarted by itself | Nothing: it goes on 15 s later, where it stopped. If it happens often, check the modem's power supply: it draws up to 2 A in short bursts |
