@@ -16,7 +16,7 @@ icon: lucide/book-marked
 
     ---
 
-    Updates over USB or a serial port, with MCUboot's standard tools.
+    Updates over USB serial or another serial port, with MCUboot's standard tools.
 
 -   :lucide-radio-tower:{ .lg .middle } **[FuotaTracegale](tracegale.md)**
 

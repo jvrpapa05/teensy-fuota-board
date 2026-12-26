@@ -19,10 +19,10 @@ flowchart LR
 ```
 
 Upload
-:   Writes MCUboot and the signed sketch. Needs USB, and erases everything else.
+:   The button in the IDE. The Teensy Loader writes MCUboot and the signed sketch over USB, and erases everything else.
 
 Update
-:   The running sketch receives the new one and puts it into slot1. MCUboot installs it at the next restart.
+:   No button. The running sketch receives the new one, through its serial port or a modem, and puts it into slot1. MCUboot installs it at the next restart.
 
 Nothing is installed half: both versions stay in flash until the new one is confirmed, and MCUboot continues after a power
 cut.

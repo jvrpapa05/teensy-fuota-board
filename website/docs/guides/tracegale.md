@@ -71,9 +71,27 @@ sequenceDiagram
 
 ## An update
 
-1. Choose **Sketch > Export Compiled Binary**.
-2. In the web app, under **Updates**, upload `SKETCH.ino.VERSION.update.bin` with the hardware name `teensy41`.
-3. Start a rollout.
+<div class="steps" markdown>
+
+1. Choose **Sketch > Export Compiled Binary**. Not Upload.
+
+    ![The Sketch menu, with Export Compiled Binary marked](../assets/export/export-compiled-binary.png){ .shot width="600" }
+
+2. Choose **Sketch > Show Sketch Folder**, and open `build`, then `fuota.avr.teensy41`. You need the two files with the version
+   in their names:
+
+    ![The folder with the build, with the two files marked](../assets/export/two-files.png){ .shot width="640" }
+
+    | | |
+    | --- | --- |
+    | `...update.bin` | The update for your boards |
+    | `...elf` | Only for the server: it finds the line where a board crashed |
+
+3. In the web app, under **Updates**, upload the `.update.bin` with the hardware name `teensy41`. Under **Symbol files**, upload
+   the `.elf`.
+4. Start a rollout.
+
+</div>
 
 Each board gets it at its next check-in, and the Serial Monitor shows
 [the progress](../reference/tracegale.md#messages). A download goes on where it was after a lost connection or a power cut. If the new version cannot reach the server, the old one is back after 15 to 20
@@ -87,7 +105,7 @@ minutes, or after 5 if the sketch hangs.
 ??? question "Is it using my files?"
 
     Every build says so: `Tracegale server tracegale.example.com, from tracegale.conf and tracegale_token.h.` The IDE
-    does not show the two files as tabs.
+    shows `tracegale_token.h` as a tab, but not `tracegale.conf`.
 
 ??? question "My sketch has a `tracegale_conf.h` tab"
 

@@ -4,7 +4,7 @@
 
 A board for Arduino IDE whose **Upload** puts [MCUboot](https://github.com/mcu-tools/mcuboot)
 and your signed sketch on a Teensy 4.1 together. After that the sketch can be updated without
-Upload, over USB or a cellular network, and a new version that does not work is rolled back.
+Upload, over USB serial or a cellular network, and a new version that does not work is rolled back.
 
 ## Install
 

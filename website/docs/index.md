@@ -1,6 +1,6 @@
 ---
 icon: lucide/house
-description: Firmware updates for Teensy 4.1 sketches over USB or a cellular network, from the Arduino IDE. A version that does not work is replaced by the old one.
+description: Firmware updates for Teensy 4.1 sketches over USB serial or a cellular network, from the Arduino IDE. A version that does not work is replaced by the old one.
 hide:
   - navigation
   - toc
@@ -73,11 +73,11 @@ Tracegale: the update is installed
 
     [Your signing key](guides/signing-key.md)
 
--   :lucide-radio-tower:{ .lg .middle } **Over USB or cellular**
+-   :lucide-radio-tower:{ .lg .middle } **Over USB serial or cellular**
 
     ---
 
-    With a cable on your desk, or through a SIM7600 from your Tracegale server.
+    Through the COM port on your desk, or through a SIM7600 from your Tracegale server.
 
     [Cellular updates](guides/tracegale.md)
 
@@ -121,5 +121,5 @@ Tracegale: the update is installed
 | --- | --- |
 | **Board** | Teensy 4.1 |
 | **On your PC** | Arduino IDE 2 on Windows, macOS or Linux |
-| **Updates come over** | USB, a serial port, a cellular network with a SIM7600, or [your own code](reference/fuota.md) |
+| **Updates come over** | USB serial, another serial port, a cellular network with a SIM7600, or [your own code](reference/fuota.md) |
 | **License** | [Free for everything that is not commercial](reference/license.md) |

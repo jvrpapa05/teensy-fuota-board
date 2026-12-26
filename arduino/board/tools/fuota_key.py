@@ -203,5 +203,5 @@ def new_key(path):
     with open(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w", encoding="ascii", newline="\n") as f:
         f.write(key.private_pem())
     notice(f"*** MADE A NEW SIGNING KEY: {path}")
-    notice("*** Back it up and keep it secret. Without it, boards that have it can only be")
-    notice("*** updated over USB. If you already have a key, put it there instead.")
+    notice("*** Back it up and keep it secret. Without it, boards that have it take no more")
+    notice("*** updates, only Upload. If you already have a key, put it there instead.")

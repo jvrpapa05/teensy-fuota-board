@@ -24,7 +24,7 @@ icon: lucide/upload
 !!! danger "Back up your key now"
 
     The first Upload makes your signing key, `fuota-signing-key.pem`, in your home folder. The board takes only updates signed
-    with it. [Keep a copy](../guides/signing-key.md#looking-after-it): without it, your boards can only be updated over USB.
+    with it. [Keep a copy](../guides/signing-key.md#looking-after-it): without it, your boards take no more updates, only a new **Upload**.
 
 ??? failure "The upload does not start"
 
@@ -36,7 +36,7 @@ icon: lucide/upload
 | --- | --- |
 | **1_Start_here** | **Build your product on one of these** |
 | `01_blink` | The smallest sketch: no updates, only Upload |
-| `02_serial_update` | Updates over USB |
+| `02_serial_update` | Updates over USB serial |
 | `03_tracegale_sim7600` | [Cellular updates](../guides/tracegale.md), with a SIM7600G and Tracegale |
 | `04_shared_modem` | The same, when [your own code uses the modem too](../guides/share-the-modem.md) |
 | `05_metrics` | [Your own measurements](../guides/metrics.md) as charts in Tracegale |
@@ -63,7 +63,7 @@ void loop() {
 ```
 
 1.  The version of this sketch. Raise it for every update, or write `"1.0"` and let [each build count](../guides/version.md).
-2.  Takes updates over USB.
+2.  Takes updates through the COM port.
 3.  Never waits, so your sketch keeps running. Call it often.
 4.  "This version works, keep it." Without this, the old version comes back.
 

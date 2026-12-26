@@ -40,4 +40,4 @@ flowchart LR
 
 </div>
 
-Then your own product: [cellular updates](../guides/tracegale.md), or [your own sketch](../exercises/7-own-sketch.md) over USB.
+Then your own product: [cellular updates](../guides/tracegale.md), or [your own sketch](../exercises/7-own-sketch.md) over USB serial.

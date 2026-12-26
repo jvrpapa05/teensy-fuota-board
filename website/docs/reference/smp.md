@@ -4,11 +4,14 @@ icon: lucide/usb
 
 # FuotaSMP
 
-Takes updates from MCUboot's standard tools, over USB or a UART.
+Takes updates through a serial port. `Serial` is the USB cable, which your PC shows as a COM port; `Serial1` and the others are
+pins of the Teensy.
+
+On the PC, use `smpmgr`. It speaks SMP, the standard protocol for MCUboot.
 
 ``` cpp
 #include <FuotaSMP.h>
-FuotaSMP smp(Serial); // or Serial1, ...
+FuotaSMP smp(Serial);
 
 void loop() {
   smp.poll(); // never waits
