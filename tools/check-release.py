@@ -25,17 +25,15 @@ need(after[-1]["version"] == version, f"the last version is {after[-1]['version'
 need(version not in [p["version"] for p in before], f"{version} is released already")
 need(tuple(map(int, version.split("."))) > max(tuple(map(int, p["version"].split("."))) for p in before),
      f"{version} is not newer than the others")
-for platform in after:
-    new_one = platform["version"] == version
-    path = (folder if new_one else old_path.parent) / platform["archiveFileName"]
-    # Up to 0.15.0 the zips are in the repository itself. Later ones are releases.
-    released = f"/releases/download/v{platform['version']}/{path.name}"
-    need(platform["url"].endswith(released if new_one else f"/{path.name}"), f"{platform['url']} is not where {path.name} will be")
-    if not new_one and platform["url"].endswith(released):
-        continue
-    need(path.is_file(), f"{path.name} is missing")
-    data = path.read_bytes()
-    need(platform["checksum"] == f"SHA-256:{hashlib.sha256(data).hexdigest()}" and platform["size"] == str(len(data)),
-         f"{path.name} is not the file in the list")
+for platform in before:  # the zips up to 0.15.0 share one release, older-versions
+    need("/releases/download/" in platform["url"] and platform["url"].endswith(f"/{platform['archiveFileName']}"),
+         f"{platform['url']} is not a release")
+new_one = after[-1]
+path = folder / new_one["archiveFileName"]
+need(new_one["url"].endswith(f"/releases/download/v{version}/{path.name}"), f"{new_one['url']} is not where {path.name} will be")
+need(path.is_file(), f"{path.name} is missing")
+data = path.read_bytes()
+need(new_one["checksum"] == f"SHA-256:{hashlib.sha256(data).hexdigest()}" and new_one["size"] == str(len(data)),
+     f"{path.name} is not the file in the list")
 need((folder / f"fuota-board-{version}.zip").is_file(), f"fuota-board-{version}.zip is missing")
 print(f"ok: {len(before)} older versions as before, and {version}")
