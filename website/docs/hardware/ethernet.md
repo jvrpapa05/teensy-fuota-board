@@ -10,6 +10,7 @@ The Teensy 4.1 has Ethernet built in. With it you can try everything without a m
 !!! success "Tested on a board"
 
     A Teensy 4.1 with the Ethernet kit joined a real Tracegale server, sent its logs and metrics, and installed an update of 340 KB.
+    After a power cut in the middle of a download, it went on where it was.
 
 ## What you need
 
@@ -50,10 +51,18 @@ The Teensy 4.1 has Ethernet built in. With it you can try everything without a m
 
 ## Wi-Fi
 
-The tab `tls_port.h` works with any Arduino `Client`. For a Wi-Fi module, put the `Client` of its library in place of
+`fuotaTls()` works with any Arduino `Client`. For a Wi-Fi module, put the `Client` of its library in place of
 `EthernetClient`, and its own way to connect into `networkReady()`.
 
-!!! warning "Before you ship a product"
+## The encryption
 
-    The encryption is mbedTLS 2.12, because it comes with Teensy. It is from 2018 and gets no more fixes. For boards in the field,
-    look for a maintained library.
+The connection uses Mbed TLS 4.1, which gets security fixes until March 2029. It comes with FUOTA, in the library `FUOTA_TLS`.
+
+!!! info "New in 0.17.0"
+
+    The test on a board above was with the encryption library of 0.16. The new one has only run in our simulator so far.
+
+??? question "Why is there an older Mbed TLS in my sketch too?"
+
+    Teensy's Ethernet library brings one from 2018 along. FUOTA does not use it. Your own code does, if it calls
+    `EthernetClient`'s `connect(host, port, true)`.

@@ -103,6 +103,6 @@ def other_libraries(build, core):
                 name = value
             elif key == "version":
                 version = value
-        if name != "01.FUOTA":
+        if name not in ("01.FUOTA", "FUOTA_TLS"):
             found.append(f"{name} {version}")
     return sorted(found)

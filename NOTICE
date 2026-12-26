@@ -10,6 +10,7 @@ These parts belong to others, or are under another license, which applies to the
   MCUboot, with zcbor          Apache-2.0   https://github.com/mcu-tools/mcuboot
   TinyCrypt, from MCUboot      its own terms, in libraries/FUOTA/src/tinycrypt/LICENSE
   Tracegale's message code     Apache-2.0   PHITES, in libraries/FUOTA/src/tracegale/LICENSE
+  Mbed TLS, for Ethernet       Apache-2.0   https://github.com/Mbed-TLS/mbedtls
   Zephyr, inside mcuboot.hex   Apache-2.0   https://github.com/zephyrproject-rtos/zephyr
   Python for Windows           its own terms, in tools/python/LICENSE.txt   https://www.python.org
   Teensyduino: boards.txt and the linker script, changed

@@ -4,15 +4,15 @@
 #define FUOTA_VERSION "1.0"    // each build adds a number: 1.0.0, 1.0.1, ...
 #include <FUOTA.h>
 #include <FuotaTracegale.h>
+#include <FuotaTls.h>          // secure connections
 #include <NativeEthernet.h>
 #include "tracegale_conf.h"    // made by the build, from tracegale.conf and tracegale_token.h
 
 static EthernetClient network; // for Wi-Fi, the Client of your Wi-Fi library
-#include "tls_port.h"          // TLS over that client
 
 #define TEST_PORT 0            // 1: try the connection step by step, and say what is wrong
 
-FuotaTracegale tracegale(tlsPort, TRACEGALE_CONF);
+FuotaTracegale tracegale(fuotaTls(network), TRACEGALE_CONF);
 
 // Gets an address from the router. Again and again, so the cable may come later.
 static bool networkReady(void) {

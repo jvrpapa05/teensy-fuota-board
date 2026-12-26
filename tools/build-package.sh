@@ -28,7 +28,8 @@ sed -e "s/@VERSION@/$version/" -e "s/@TEENSY@/$TEENSY_CORE_VERSION/" "$src/platf
 cp "$src/keys/development-key.pem" "$to/keys/"
 cp "${BOOTLOADER:-$REPO_DIR/prebuilt/mcuboot.hex}" "$to/mcuboot.hex"
 cp "$REPO_DIR/arduino/linker/imxrt1062_t41_slot0.ld" "$to/linker/"
-cp -r "$REPO_DIR/arduino/libraries/FUOTA" "$to/libraries/"
+cp -r "$REPO_DIR"/arduino/libraries/FUOTA{,_TLS} "$to/libraries/"
+sed -i "s/^version=.*/version=$version/" "$to/libraries/FUOTA_TLS/library.properties"
 mkdir "$to/libraries/FUOTA/examples"
 cp -r "$REPO_DIR"/examples/* "$to/libraries/FUOTA/examples/"
 

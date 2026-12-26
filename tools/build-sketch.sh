@@ -30,7 +30,7 @@ rm -rf "$out"; mkdir -p "$out"
 # The post-build hook opens the Teensy Loader, which would offer an image that cannot
 # start by itself; leave it out.
 "$TOOLS_DIR/bin/arduino-cli" compile --fqbn "teensy:avr:teensy41" \
-	--library "$REPO_DIR/arduino/libraries/FUOTA" --build-path "$out/sketch" \
+	--library "$REPO_DIR/arduino/libraries/FUOTA" --library "$REPO_DIR/arduino/libraries/FUOTA_TLS" --build-path "$out/sketch" \
 	--build-property "build.flags.ld=-Wl,--build-id=sha1,--gc-sections,--relax,--no-warn-rwx-segments \"-T$REPO_DIR/arduino/linker/imxrt1062_t41_slot0.ld\"" \
 	--build-property "recipe.hooks.postbuild.1.pattern=" \
 	"$@" "$sketch"

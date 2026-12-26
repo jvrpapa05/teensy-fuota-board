@@ -36,7 +36,9 @@ Set them in `setup()`.
 | `whileWaiting` | none | A function to call meanwhile |
 | `restartModem` | The modem's own command | Your own function to restart the modem when it hangs, or when an answer never came. See [Share the modem](../guides/share-the-modem.md) |
 
-After a failure it tries again in 1 minute, then 2, 4 and so on, up to `intervalSeconds`. On trial it tries every minute.
+After a failure it tries again in about 1 minute, then 2, 4 and so on, up to half an hour, or `intervalSeconds` if that is shorter. On
+trial it tries about every minute. Each wait is a little shorter or longer, at random, so that many boards do not all come back at
+the same moment after an outage.
 
 ## Messages
 

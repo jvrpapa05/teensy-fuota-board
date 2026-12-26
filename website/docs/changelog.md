@@ -8,6 +8,17 @@ description: What changed in each version of the board package.
 To get a new version, open **Tools > Board > Boards Manager** in the Arduino IDE, search for **FUOTA**, and press **Update**. Boards in the
 field get it with their next update, except where it says **needs an Upload**.
 
+## 0.17.0 – 26 December 2026
+
+- The [Ethernet example](hardware/ethernet.md) uses a current encryption library, Mbed TLS 4.1, in place of the one from 2018 that comes with
+  Teensy. It gets security fixes until March 2029.
+- After a failed check-in, each board waits a little shorter or longer, at random. So many boards don't all come back at the same
+  moment after an outage.
+- Fixed: a mistake in the server's settings is now always reported and tried again.
+
+If you made a sketch from the old Ethernet example, it still works. To change it, take the two lines with `fuotaTls` and `FuotaTls.h` from
+the new example, and delete the tab `tls_port.h`.
+
 ## 0.16.1 – 26 December 2026
 
 - Build messages are much shorter. A normal build says three lines: the server, the signing key and the version.

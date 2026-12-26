@@ -1,5 +1,5 @@
 // Your modem or network, for FuotaTracegale. Each function says what it must do.
-// Two finished ones to look at: 01_ethernet and 03_port_sim7600.
+// A finished one to look at: 03_port_sim7600.
 #pragma once
 
 // Called once, from setup(): switch your modem on, open its serial port, wait for the network.

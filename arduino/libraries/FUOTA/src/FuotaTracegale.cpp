@@ -213,6 +213,7 @@ bool FuotaTracegale::save() {
 
 bool FuotaTracegale::start() {
   if (started) return true;
+  Entropy.Initialize();  // first: checkIn() needs random numbers also when this fails, and would wait for them for ever
   if (!FUOTA.available()) return fail("not started by MCUboot");
   state = State();
   for (uint32_t at : STATE_AT) {
@@ -226,7 +227,6 @@ bool FuotaTracegale::start() {
   if (!value("CONFIG_TRACEGALE_SERVER_HOST", host, sizeof(host)) ||
       !(caLen = decoded("CONFIG_TRACEGALE_SERVER_CA", ca, sizeof(ca))))
     return fail("the server is missing in TRACEGALE_CONF");
-  Entropy.Initialize();
   messageId = Entropy.random();
   bootNumber = Entropy.random();
   noteCrash();
@@ -918,7 +918,14 @@ bool FuotaTracegale::checkIn(uint32_t maxSeconds) {
   uint32_t wait = ok ? intervalSeconds : 60u << (failed > 6 ? 5 : failed - 1);
   if (wait > intervalSeconds) wait = intervalSeconds;
   if (FUOTA.onTrial() && wait > 60) wait = 60;
-  if (retryAfter) wait = retryAfter < 86400 ? retryAfter : 86400;
+  // A random part, so that many boards do not all come back at the same moment after an outage:
+  // up to a quarter sooner or later, but never sooner than the server asked for.
+  if (retryAfter) {
+    wait = retryAfter < 86400 ? retryAfter : 86400;
+    wait += Entropy.random(wait / 4 + 1);
+  } else if (!ok) {
+    wait = wait - wait / 4 + Entropy.random(wait / 2 + 1);
+  }
   waitMs = wait * 1000;
   lastTry = millis();
   if (!ok) say("%s. Next try in %lu s", problem, (unsigned long)wait);
