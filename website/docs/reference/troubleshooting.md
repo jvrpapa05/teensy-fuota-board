@@ -8,10 +8,19 @@ icon: lucide/life-buoy
 
     Press the button on the Teensy once, with the Teensy Loader window open.
 
-??? failure "Windows or an antivirus blocks `fuota.exe`"
+??? question "What runs on my computer?"
 
-    It is the program that signs your sketch, and no known publisher has signed it. Ask whoever gave you the package before
-    you allow it.
+    Python scripts that you can read: **File > Preferences** shows the address of a folder; from there they are in
+    `packages/fuota/hardware/avr/VERSION/tools`. They sign your sketch and join it with MCUboot. They use no network and start
+    no other program.
+
+    On Windows the package brings Python itself, unchanged from [python.org](https://www.python.org/downloads/windows/), as
+    `tools/python/python.exe`. Right-click it: **Properties > Digital Signatures** shows the Python Software Foundation.
+
+??? failure "python3 is not found, on a Mac or Linux"
+
+    The package uses the computer's own Python, 3.9 or newer. On a Mac, `xcode-select --install` in the Terminal installs it,
+    or take it from [python.org](https://www.python.org/downloads/). On Linux, install `python3`. Then start the IDE again.
 
 ??? failure "The examples are not in the menu, or still the old ones after an update"
 

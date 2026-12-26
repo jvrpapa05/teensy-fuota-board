@@ -4,6 +4,7 @@ This package contains or is made from:
   TinyCrypt, from MCUboot      its own terms, in libraries/FUOTA/src/tinycrypt/LICENSE
   Tracegale's message code     Apache-2.0   PHITES
   Zephyr, inside mcuboot.hex   Apache-2.0   https://github.com/zephyrproject-rtos/zephyr
+  Python for Windows           its own terms, in tools/python/LICENSE.txt   https://www.python.org
   Teensyduino: boards.txt and the linker script, changed
                                its own terms   https://github.com/PaulStoffregen/cores
 
