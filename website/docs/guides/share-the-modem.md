@@ -31,7 +31,7 @@ void loop() {
 | | |
 | --- | --- |
 | **Before** | The modem is on, at the speed your sketch set, with its APN |
-| **Unchanged after** | Echo, `AT+HTTP...`, `AT+CMQTT...`, TLS context 0 |
+| **Unchanged after** | Echo, `AT+HTTP...`, `AT+CMQTT...`, TLS context 0, unless [the modem had to be restarted](#a-modem-that-hangs) |
 | **Changed** | TLS context 1, the `AT+CCH...` service, and three files named `tg_*.der` |
 
 ## Shorter interruptions
@@ -54,11 +54,15 @@ void loop() {
 
 ## A modem that hangs
 
-A connection can hang inside the modem for some 5 minutes. If your board can restart the modem, let it:
+When a connection hangs inside the modem, or an answer never came, the library restarts the modem with `AT+CRESET`. That
+takes some 30 seconds, and your own connections and unsaved settings are lost.
+
+Set `restartModem` if your modem needs settings again after a restart, such as a speed set with `AT+IPR` or a SIM's PIN, or
+if your board can switch its power:
 
 ``` cpp
 void restartModem() {
-  // switch its power, or use its reset pin, and wait until it answers again
+  // switch its power, or send AT+CRESET, wait until it answers again, and send your settings
 }
 
 void setup() {

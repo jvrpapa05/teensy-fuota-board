@@ -33,7 +33,7 @@ Set them in `setup()`.
 | `logLevel` | `LOG_LEVEL_INF` | Which [log messages](../guides/logs-and-crashes.md) are sent: `LOG_LEVEL_ERR`, `_WRN`, `_INF`, `_DBG` or `_NONE` |
 | `log` | none | Where to report each step: `&Serial` |
 | `whileWaiting` | none | A function to call meanwhile |
-| `restartModem` | none | A function that restarts the modem |
+| `restartModem` | `AT+CRESET` | Your own function to restart the modem when it hangs, or when an answer never came. See [Share the modem](../guides/share-the-modem.md) |
 
 After a failure it tries again in 1 minute, then 2, 4 and so on, up to `intervalSeconds`. On trial it tries every minute.
 
@@ -74,7 +74,7 @@ Tracegale: no update
 | --- | --- |
 | the modem does not answer | Check its power, the wires, and the speed of the port |
 | no mobile network | Check the SIM, the antenna and the APN |
-| the modem hangs in a connection | Restart the modem, or wait 5 minutes. See [Share the modem](../guides/share-the-modem.md) |
+| the modem hangs in a connection | It could not be restarted either. Switch its power, or wait 5 minutes. See [Share the modem](../guides/share-the-modem.md) |
 | waiting for approval in the web app | Approve the board under **Devices** |
 | the server refused this device | It was revoked, or its enrollment key was |
 | the server is missing in TRACEGALE_CONF | Put `tracegale.conf` next to the sketch |
