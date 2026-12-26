@@ -28,8 +28,8 @@ Boards take both kinds, in any order.
 
     ??? question "I do not have this file"
 
-        You made your signing key with a version before 0.16.0. Choose **Tools > Updates > Make an encryption key**, press **Verify** once,
-        and choose another entry afterwards.
+        You made your signing key with a version before 0.16.0. Choose **Tools > Encryption key > Create one**, press **Verify** once,
+        and then choose **Use mine** again.
 
 2. **Upload** to every board once with FUOTA 0.16.0 or newer. That puts the key into it.
 3. Choose **Tools > Updates > Signed and encrypted**, and export your update as always.
@@ -38,7 +38,7 @@ Boards take both kinds, in any order.
 
 !!! success "It worked if"
 
-    The build says `the update is ENCRYPTED`, and Tracegale shows **Encrypted** on the release's page.
+    The build says `signed and ENCRYPTED`, and Tracegale shows **Encrypted** on the release's page.
 
 !!! warning "Do the Upload before a board goes to a place that is hard to reach"
 

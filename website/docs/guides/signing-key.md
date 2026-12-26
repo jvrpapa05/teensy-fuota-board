@@ -11,8 +11,8 @@ That key is yours, and nobody else has it. The first build makes it, together wi
 
 | Tools > Signing key | |
 | --- | --- |
-| Your key | Signs with your key |
-| Your key, and show its public key | The same, and prints [the public half](#the-public-half) |
+| Hide public key | The normal choice |
+| Show public key | Each build also prints [the public half](#the-public-half) of your key |
 
 ## Where it is
 
@@ -52,7 +52,7 @@ each product. A new key is never made there: copy it from your home folder.
 2. The one in the sketch's folder
 3. The one in your home folder
 
-The output says which: `signed with your key, C:\Users\YOU\fuota-signing-key.pem`. **All versions for a board need the
+The output says which: `signing key C:\Users\YOU\fuota-signing-key.pem`. **All versions for a board need the
 same key.**
 
 ## The public half
@@ -60,7 +60,7 @@ same key.**
 A server checks updates with the public half of your key. It is no secret, and no updates can be made with it. Never send the
 file `fuota-signing-key.pem` itself: that is the private half.
 
-Choose **Tools > Signing key > Your key, and show its public key**, press **Verify**, and copy the 4 lines from
+Choose **Tools > Signing key > Show public key**, press **Verify**, and copy the 4 lines from
 `BEGIN PUBLIC KEY` to `END PUBLIC KEY`.
 
 ## Looking after it

@@ -37,6 +37,7 @@ cp -r "$REPO_DIR"/examples/* "$to/libraries/FUOTA/examples/"
 {
 	echo "# Made by tools/build-package.sh from the boards.txt of Teensyduino $TEENSY_CORE_VERSION."
 	echo "menu.fuotakey=Signing key"
+	echo "menu.fuotaencryptionkey=Encryption key"
 	echo "menu.fuotaupdates=Updates"
 	grep '^menu\.' "$teensy/boards.txt"
 	grep '^teensy41\.' "$teensy/boards.txt" |
@@ -48,16 +49,18 @@ cp -r "$REPO_DIR"/examples/* "$to/libraries/FUOTA/examples/"
 		    -e 's/^teensy41\.build\.flags\.cpp=/&"-I{build.path}\/fuota" /'
 	# The development key is not in the menu, only for automatic tests:
 	# --build-property build.fuota.key=dev
-	echo "teensy41.menu.fuotakey.own=Your key"
+	echo "teensy41.menu.fuotakey.own=Hide public key"
 	echo "teensy41.menu.fuotakey.own.build.fuota.key=own"
-	echo "teensy41.menu.fuotakey.show=Your key, and show its public key"
+	echo "teensy41.menu.fuotakey.show=Show public key"
 	echo "teensy41.menu.fuotakey.show.build.fuota.key=show"
 	echo "teensy41.menu.fuotaupdates.signed=Signed"
 	echo "teensy41.menu.fuotaupdates.signed.build.fuota.updates=signed"
 	echo "teensy41.menu.fuotaupdates.encrypted=Signed and encrypted"
 	echo "teensy41.menu.fuotaupdates.encrypted.build.fuota.updates=encrypted"
-	echo "teensy41.menu.fuotaupdates.newkey=Make an encryption key"
-	echo "teensy41.menu.fuotaupdates.newkey.build.fuota.updates=newkey"
+	echo "teensy41.menu.fuotaencryptionkey.use=Use mine"
+	echo "teensy41.menu.fuotaencryptionkey.use.build.fuota.encryptionkey=use"
+	echo "teensy41.menu.fuotaencryptionkey.create=Create one"
+	echo "teensy41.menu.fuotaencryptionkey.create.build.fuota.encryptionkey=create"
 } > "$to/boards.txt"
 for want in 'core=teensy:teensy4' 'imxrt1062_t41_slot0.ld' 'tool=teensy:teensyloader' 'flags.cpp="-I{build.path}/fuota"'; do
 	grep -q "$want" "$to/boards.txt" || die "Teensy's boards.txt has changed: no $want"

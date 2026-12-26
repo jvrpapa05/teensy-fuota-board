@@ -16,7 +16,7 @@ Write two numbers, and each build adds the third:
 | Each one after that | 3.4.1, 3.4.2, ... |
 | Change it to `"3.5"` | 3.5.0 |
 
-The end of the build says which one it is: `FUOTA: version 3.4.2`. A build that fails does not count.
+The end of the build says which one it is: `FUOTA: version 3.4.2, signed`. A build that fails does not count.
 
 !!! warning "Roll out the newest export"
 

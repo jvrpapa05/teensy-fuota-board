@@ -54,11 +54,10 @@ def conf(args):
         with open(os.open(header, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "wb") as f:
             f.write(text.encode())
     host = lines[HOST].strip('"')
-    notice(f"Tracegale server {host}, from {made_from}.")
+    notice(f"Tracegale server {host}")
     warn_example(host)
     if TOKEN not in lines:
-        notice(f"no token, so a new board cannot join. Paste it into {TOKEN_HEADER}, next to the sketch:")
-        notice('  #define TRACEGALE_ENROLL_TOKEN "tge_..."')
+        notice(f"no token, so a new board cannot join. Paste it into {TOKEN_HEADER}")
 
 
 def need_teensy(core, needed):
@@ -72,8 +71,7 @@ def need_teensy(core, needed):
 
 def warn_example(host):
     if host == "example.com" or host.endswith(".example.com"):
-        notice(f"*** WARNING: THE TRACEGALE SERVER IS STILL THE EXAMPLE, {host}.")
-        notice("*** The board will not connect. Use the tracegale.conf from your web app.")
+        notice(f"*** STILL THE EXAMPLE SERVER, {host}. Use the tracegale.conf from your web app")
 
 
 def read_conf(folder):

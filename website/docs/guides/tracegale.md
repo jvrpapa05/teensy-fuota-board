@@ -26,7 +26,7 @@ sequenceDiagram
 
 1. Back up [your signing key](signing-key.md).
 2. Register its **public** half in the web app, under **Updates > Signing keys**. To see it, choose **Tools > Signing key >
-   Your key, and show its public key**, and press **Verify**. Copy these 4 lines from the output:
+   Show public key**, and press **Verify**. Copy these 4 lines from the output:
 
     ``` text
     -----BEGIN PUBLIC KEY-----
@@ -100,8 +100,8 @@ minutes, or after 5 if the sketch hangs.
 
 ??? question "Is it using my files?"
 
-    Every build says so: `Tracegale server tracegale.example.com, from tracegale.conf and tracegale_token.h.` The IDE
-    shows `tracegale_token.h` as a tab, but not `tracegale.conf`.
+    Every build says which server it uses, `Tracegale server tracegale.example.com`, and also if the token is missing. The IDE shows
+    `tracegale_token.h` as a tab, but not `tracegale.conf`.
 
 ??? question "My sketch has a `tracegale_conf.h` tab"
 

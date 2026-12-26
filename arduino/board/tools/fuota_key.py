@@ -190,43 +190,38 @@ def load_key(which, development_key, sketch):
             if os.environ.get("CI"):  # boards out there would refuse what a new key signs
                 fail(f"there is no signing key at {path}, and an automatic build must not make a new one")
             new_keys(path, encryption_key_path(sketch))
-        notice(f"signed with your key, {path}")
+        notice(f"signing key {path}")
         if path == in_sketch:
-            notice("*** THE KEY IS IN THE SKETCH'S FOLDER. It goes along when you copy, zip or share that")
-            notice("*** folder, or put it in Git. Whoever has it can make updates for your boards.")
+            notice("*** THIS KEY IS IN THE SKETCH'S FOLDER. Never share the folder with it")
     elif which == "dev":
         path = Path(development_key)
         if in_sketch and in_sketch.is_file():
-            notice("the key in the sketch's folder is NOT used: this is a test build with the development key.")
+            notice("the key in the sketch's folder is NOT used in a test build")
     else:
         fail(f'unknown key "{which}"')
     return parse_key(path.read_text("ascii", "replace"), path)
 
 
-def load_encryption_key(which, development_key, sketch, wanted):
+def load_encryption_key(which, development_key, sketch, wanted, create):
     """The key that boards open encrypted updates with, or None. It is only ever made together with
     the first signing key, or when the user asks for it: with another one than the boards have,
     they would refuse every encrypted update."""
     if which == "dev":
         return parse_key(Path(development_key).read_text("ascii"), development_key)
     path = encryption_key_path(sketch)
-    if wanted == "newkey":
-        if path.exists():
-            fail(f"there is an encryption key already, {path}.\n"
-                 "             It stays as it is. Now choose Tools > Updates > Signed, or Signed and encrypted.")
+    if create and path.exists():
+        notice("you have an encryption key already. Set Tools > Encryption key to: Use mine")
+    elif create:
         if os.environ.get("CI"):
             fail("an automatic build must not make a new encryption key")
         write_key(path)
-        notice(f"*** MADE A NEW ENCRYPTION KEY: {path}")
-        notice("*** Back it up and keep it secret, next to your signing key. Boards can open encrypted")
-        notice("*** updates after an Upload with it. Now choose Tools > Updates > Signed and encrypted.")
+        notice(f"*** NEW ENCRYPTION KEY {path}. Back it up!")
     if path.exists():
         return parse_key(path.read_text("ascii", "replace"), path)
     if wanted == "encrypted":
-        fail(f"there is no encryption key at {path}.\n"
-             "             If you have a copy, put it there. Boards can only open what is made with the key they have.\n"
-             "             If you never had one, choose Tools > Updates > Make an encryption key, once.")
-    notice("no encryption key, so a board cannot open encrypted updates after this Upload. Signed ones work.")
+        fail(f"no encryption key at {path}\n"
+             "             Put your copy there. Never had one? Tools > Encryption key > Create one")
+    notice("no encryption key yet, so boards will only take signed updates")
     return None
 
 
@@ -240,9 +235,7 @@ def write_key(path):
 def new_keys(path, encryption_path):
     """The very first build: both keys, so that every board can open encrypted updates later."""
     write_key(path)
-    notice(f"*** MADE A NEW SIGNING KEY: {path}")
+    notice(f"*** NEW SIGNING KEY {path}. Back it up! Without it, your boards take no more updates")
     if not encryption_path.exists():
         write_key(encryption_path)
-        notice(f"*** AND AN ENCRYPTION KEY: {encryption_path}")
-    notice("*** Back up both and keep them secret. Without the signing key, boards that have it take")
-    notice("*** no more updates, only Upload. If you already have keys, put them there instead.")
+        notice(f"*** NEW ENCRYPTION KEY {encryption_path}. Back it up!")

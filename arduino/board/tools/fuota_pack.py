@@ -2,7 +2,8 @@
 """Signs the sketch for MCUboot, and joins the two:
 
     fuota.py pack -elf SKETCH.elf -boot mcuboot.hex -key dev|own|show -devkey FILE -sketch DIR
-                  -hex OUT.hex -name SKETCH.ino [-updates signed|encrypted|newkey]
+                  -hex OUT.hex -name SKETCH.ino [-updates signed|encrypted]
+                  [-encryptionkey use|create]
 
 -hex gets MCUboot and the sketch, for USB. SKETCH.ino.VERSION.update.bin is the signed sketch,
 for FUOTA, and SKETCH.ino.VERSION.elf a copy for looking up crashes. With "show" the key is as
@@ -21,23 +22,21 @@ from fuota_key import PUBLIC_START, load_encryption_key, load_key
 
 
 def pack(args):
-    o = options("pack", args, "elf", "boot", "key", "devkey", "sketch", "hex", "name", "updates")
+    o = options("pack", args, "elf", "boot", "key", "devkey", "sketch", "hex", "name", "updates", "encryptionkey")
     code = load_sketch(o.elf)
     key = load_key("own" if o.key == "show" else o.key or "dev", o.devkey, o.sketch)
-    encryption_key = load_encryption_key("dev" if o.key in ("dev", "") else "own", o.devkey, o.sketch, o.updates or "signed")
+    encryption_key = load_encryption_key("dev" if o.key in ("dev", "") else "own", o.devkey, o.sketch, o.updates,
+                                         o.encryptionkey == "create")
     version = find_version(o.sketch)
     image = signed(code, version, key)
     boot = with_encryption_key(with_key(read_hex(o.boot), key), encryption_key)
     encrypted = o.updates == "encrypted"
     write_versioned(o.name, version, o.elf, signed(code, version, key, encryption_key) if encrypted else image)
     write_hex(o.hex, [(FLASH, boot), (SLOT0, image)])
-    notice("version %d.%d.%d" % version)
-    if encrypted:
-        notice("the update is ENCRYPTED. Boards must have had an Upload with this encryption key, by FUOTA 0.16.0 or newer.")
-    if o.key in ("dev", ""):
-        notice("signed with the DEVELOPMENT key, which is public: for automatic tests only, not for a product.")
+    how = "signed with the public DEVELOPMENT key, only for tests" if o.key in ("dev", "") else "signed"
+    notice("version %d.%d.%d, " % version + how + (" and ENCRYPTED" if encrypted else ""))
     if o.key == "show":
-        notice("your PUBLIC key, to register in the Tracegale web app. Copy all 4 lines. It is no secret:\n" + key.public_pem().rstrip())
+        notice("public key for the Tracegale web app, all 4 lines:\n" + key.public_pem().rstrip())
 
 
 def load_sketch(path):
@@ -132,7 +131,7 @@ def find_version(folder):
         if wrong:
             fail(f'{name}: FUOTA_VERSION must be like "1.0" or "1.0.0", not "{written}"')
         return next_version(folder, *numbers) if len(numbers) == 2 else tuple(numbers)
-    notice('no version in the sketch, so it is 1.0.0. To set it:  #define FUOTA_VERSION "1.0.1"')
+    notice("no FUOTA_VERSION in the sketch, so it is 1.0.0")
     return 1, 0, 0
 
 
