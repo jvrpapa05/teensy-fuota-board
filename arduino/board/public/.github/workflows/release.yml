@@ -124,4 +124,5 @@ jobs:
           mv release/* .
           git add "fuota-$VERSION.zip" "fuota-board-$VERSION.zip" package_fuota_index.json
           git commit -m "Version $VERSION, built from ${GITHUB_SHA:0:7}"
+          git pull -q --rebase origin main  # somebody may have pushed since the build began
           git push

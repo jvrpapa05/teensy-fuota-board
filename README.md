@@ -6,6 +6,8 @@ A board for Arduino IDE whose **Upload** puts [MCUboot](https://github.com/mcu-t
 and your signed sketch on a Teensy 4.1 together. After that the sketch can be updated without
 Upload, over USB serial or a cellular network, and a new version that does not work is rolled back.
 
+**[Documentation](https://jvrpapa05.github.io/teensy-fuota-board/)**
+
 ## Install
 
 In Arduino IDE 2, paste this line into **File > Preferences > Additional boards manager URLs**:
@@ -15,7 +17,7 @@ https://www.pjrc.com/teensy/package_teensy_index.json,https://raw.githubusercont
 ```
 
 Then install **Teensy 1.62.0** and **Teensy with FUOTA** in the Boards Manager.
-[With pictures](website/docs/start/install.md)
+[With pictures](https://jvrpapa05.github.io/teensy-fuota-board/start/install/)
 
 ## Where the files come from
 
@@ -44,8 +46,9 @@ gh attestation verify fuota-VERSION.zip --repo jvrpapa05/teensy-fuota-board
 
 ## Documentation
 
-It is in the zip `fuota-board-VERSION.zip`: open `docs/index.html`. The pages are also in
-[website/](website/docs/index.md).
+**https://jvrpapa05.github.io/teensy-fuota-board/**
+
+To read it without internet, open `docs/index.html` in `fuota-board-VERSION.zip`.
 
 ## License
 
