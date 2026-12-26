@@ -124,8 +124,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          notes="Install it with the [Boards Manager](https://jvrpapa05.github.io/teensy-fuota-board/start/install/). \`fuota-board-$VERSION.zip\` is for installing without it, and has the documentation to read offline."
-          gh release create "v$VERSION" release/*.zip --target "$GITHUB_SHA" --title "$VERSION" --notes "$notes" ||
+          python3 tools/changelog.py "$VERSION" > notes.md
+          printf '\n%s\n' "Install it with the [Boards Manager](https://jvrpapa05.github.io/teensy-fuota-board/start/install/). \`fuota-board-$VERSION.zip\` is for installing without it, and has the documentation to read offline." >> notes.md
+          gh release create "v$VERSION" release/*.zip --target "$GITHUB_SHA" --title "$VERSION" --notes-file notes.md ||
             gh release upload "v$VERSION" release/*.zip --clobber  # it is there from a run that broke off
           # Only a file that everybody can download goes into the list.
           curl -fsSL --retry 5 --retry-all-errors -o downloaded.zip "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/v$VERSION/fuota-$VERSION.zip"

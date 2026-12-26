@@ -8,6 +8,8 @@ import json
 import sys
 from pathlib import Path
 
+from changelog import notes
+
 old_path, folder, version = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]
 old, new = (json.loads(p.read_text())["packages"] for p in (old_path, folder / "package_fuota_index.json"))
 
@@ -35,5 +37,6 @@ need(path.is_file(), f"{path.name} is missing")
 data = path.read_bytes()
 need(new_one["checksum"] == f"SHA-256:{hashlib.sha256(data).hexdigest()}" and new_one["size"] == str(len(data)),
      f"{path.name} is not the file in the list")
+need(notes(version), f"website/docs/changelog.md has nothing about {version}")
 need((folder / f"fuota-board-{version}.zip").is_file(), f"fuota-board-{version}.zip is missing")
 print(f"ok: {len(before)} older versions as before, and {version}")

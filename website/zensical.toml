@@ -58,6 +58,7 @@ nav = [
     "reference/troubleshooting.md",
     "reference/license.md",
   ] },
+  { "What's new" = "changelog.md" },
 ]
 
 [project.theme]

@@ -1,0 +1,140 @@
+---
+icon: lucide/history
+description: What changed in each version of the board package.
+---
+
+# What's new
+
+To get a new version, open **Tools > Board > Boards Manager** in the Arduino IDE, search for **FUOTA**, and press **Update**. Boards in the
+field get it with their next update, except where it says **needs an Upload**.
+
+## 0.16.1 – 26 December 2026
+
+- Build messages are much shorter. A normal build says three lines: the server, the signing key and the version.
+- **Tools > Encryption key** is a menu of its own: **Use mine** or **Create one**.
+- **Tools > Signing key** now says **Hide public key** or **Show public key**.
+
+If the IDE complains about an invalid option, choose the board again under **Tools > Board**.
+
+## 0.16.0 – 26 December 2026
+
+- **New:** [encrypted updates](guides/encrypted-updates.md), so that nobody can read your firmware from the update file. Signed updates
+  stay the default.
+- **Needs an Upload** over USB, once for each board, but only if you want to send it encrypted updates: the bootloader is new.
+- Your first build makes a second key, `fuota-encryption-key.pem`. Back it up, like your signing key.
+
+## 0.15.1 – 26 December 2026
+
+- The server now gets the reason for a board's last restart: power, software or watchdog.
+- New versions are on GitHub's Releases page.
+
+## 0.15.0 – 26 December 2026
+
+- **New:** updates over the [Teensy 4.1's own Ethernet](hardware/ethernet.md), without a modem.
+- **New:** use [your own modem or network](hardware/porting.md), with a template and a test that says which part is wrong.
+- The example `03_tracegale_sim7600` is now called `03_tracegale_cellular`.
+
+## 0.14.1 – 26 December 2026
+
+- The license names whom to contact, in every file of ours.
+
+## 0.14.0 – 26 December 2026
+
+- **New:** [metrics](guides/metrics.md). Send your own values to the server, and see them as charts.
+- **New:** a [license](reference/license.md), PolyForm Noncommercial 1.0.0.
+- New documentation, with pictures.
+- GitHub now builds each version from its source, so you can check where the files come from.
+
+## 0.13.0 – 26 December 2026
+
+- What runs on your PC is now readable Python, in place of a program that Windows could block. There is nothing to install on Windows.
+
+## 0.12.4 – 26 December 2026
+
+- Fixed: a cellular modem could restart by itself in the middle of a download, after an answer that never came.
+
+## 0.12.3 – 20 December 2026
+
+- Fixed: a restart of the modem in the middle of a block of data was not noticed.
+
+## 0.12.2 – 20 December 2026
+
+- Fixed: after a modem restarted by itself, downloads stayed slow. Now they go on after 15 seconds, at full speed.
+
+## 0.12.1 – 19 December 2026
+
+- Fixed: updates never arrived on mobile networks that cut large answers short.
+
+## 0.12.0 – 17 December 2026
+
+- The exported files have the version in their names, such as `SKETCH.ino.1.2.3.update.bin`, so you cannot mix them up.
+
+## 0.11.0 – 17 December 2026
+
+- Each build [counts up the version](guides/version.md) by itself: `"3.4"` becomes 3.4.0, 3.4.1 and so on.
+
+## 0.10.1 – 17 December 2026
+
+- Fixed: a board that had just sent logs missed a waiting update.
+
+## 0.10.0 – 17 December 2026
+
+- A build stops if the installed Teensy version is not the one we tested, and says which one to install.
+- The end of a build names the libraries and their versions.
+
+## 0.9.0 – 17 December 2026
+
+- Fixed: crash reports were lost at the restart on a real board.
+- **New:** [exercise 8](exercises/8-crash.md), a crash on purpose and its report.
+
+## 0.8.0 – 17 December 2026
+
+- **New:** [logs and crash reports](guides/logs-and-crashes.md) on your server.
+
+## 0.7.0 – 17 December 2026
+
+- Every build is signed with your own key. The public development key is only for automatic tests.
+- The Serial Monitor shows each step of an update, and why one was refused.
+- The examples are shorter, in plain C.
+
+## 0.5.1 – 17 December 2026
+
+- The enrollment token has a tab of its own in the sketch, `tracegale_token.h`.
+- The **Tools** menu can show your public key.
+- Every build ends with how much [flash and RAM](concepts/flash.md) is used.
+
+## 0.5.0 – 17 December 2026
+
+- **New:** a complete example for a [ready-made board](hardware/ptsa-mcb.md).
+
+## 0.4.1 – 17 December 2026
+
+- **New:** an example that [shares the modem](guides/share-the-modem.md) with your own code.
+
+## 0.4.0 – 17 December 2026
+
+- The server's settings come from `tracegale.conf`, next to your sketch.
+- Fixed: some modems never connected, because they answer in another order.
+
+## 0.3.2 – 17 December 2026
+
+- The signing key can be in the sketch's folder.
+- **New:** [automatic builds](guides/automatic-builds.md) on GitHub.
+
+## 0.3.1 – 16 December 2026
+
+- The examples are in groups: some to start from, and some that fail on purpose, for the [exercises](exercises/index.md).
+
+## 0.3.0 – 16 December 2026
+
+- **New:** [cellular updates](guides/tracegale.md) from a Tracegale server.
+- **New:** this documentation, also in the zip.
+
+## 0.2.1 – 16 December 2026
+
+- Our examples come first in the IDE's list.
+
+## 0.2.0 – 16 December 2026
+
+The first version. Install the board, press **Upload**, and send [updates over USB serial](start/first-update.md). If a new version doesn't work, the
+old one comes back.
