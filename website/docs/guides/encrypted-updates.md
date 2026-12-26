@@ -15,10 +15,10 @@ Tracegale token in it. An **encrypted** update can only be read by your boards.
 
 Boards take both kinds, in any order.
 
-!!! info "New in 0.16.0, with a new bootloader"
+!!! success "Tested on a board"
 
-    So far it has only run in our simulator, with power cuts and all. The first test on a real board is under way. Try it on one board
-    before you Upload to many: a bootloader cannot be changed by an update.
+    A real Teensy 4.1 got the new bootloader and its key by Upload, and then installed an encrypted update of 341 KB from a Tracegale
+    server. Going back to the old version and power cuts while decrypting were tested in our simulator.
 
 ## Turn it on
 
