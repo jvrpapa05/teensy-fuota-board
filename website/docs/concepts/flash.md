@@ -8,14 +8,14 @@ This is the **Standard** layout. [Tools > Flash layout](../guides/flash-layout.m
 
 <div class="flash" role="img" aria-label="The Standard layout, drawn to scale. The table below has the sizes.">
   <div class="flash-bar">
-    <span style="flex: 256" title="MCUboot, 256 KB"></span>
+    <span class="mcuboot" style="flex: 256" title="MCUboot, 256 KB"></span>
     <span class="sketch" style="flex: 2048"><b>Sketch</b> 2 MB</span>
     <span class="update" style="flex: 2048"><b>Update</b> 2 MB</span>
-    <span style="flex: 32" title="Tracegale, 32 KB"></span>
+    <span class="tracegale" style="flex: 32" title="Tracegale, 32 KB"></span>
     <span class="files" style="flex: 3552"><b>Files</b> 3.5 MB</span>
-    <span style="flex: 256" title="EEPROM library, 252 KB"></span>
+    <span class="eeprom" style="flex: 256" title="EEPROM library, 252 KB"></span>
   </div>
-  <p class="flash-key"><span class="sketch">Sketch</span> <span class="update">Update</span> <span class="files">Files</span> <span>MCUboot, Tracegale and EEPROM</span></p>
+  <p class="flash-key"><span class="mcuboot">MCUboot</span> <span class="sketch">Sketch</span> <span class="update">Update</span> <span class="tracegale">Tracegale</span> <span class="files">Files</span> <span class="eeprom">EEPROM</span></p>
 </div>
 
 | Address | Size | What | Erased by |
