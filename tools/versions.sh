@@ -16,6 +16,7 @@ WEST_VERSION=1.5.0
 
 # Where people get our board: the list for the Boards Manager is in it, and the zips are its releases.
 BOARD_REPOSITORY=https://github.com/jvrpapa05/teensy-fuota-board
+DOCUMENTATION=https://jvrpapa05.github.io/teensy-fuota-board/
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TOOLS_DIR="$REPO_DIR/.tools"

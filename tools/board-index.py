@@ -1,6 +1,6 @@
 """Make what Arduino's Boards Manager downloads: the package and the index that names it.
 
-usage: board-index.py PLATFORM_DIR VERSION REPOSITORY OUT_DIR
+usage: board-index.py PLATFORM_DIR VERSION REPOSITORY DOCUMENTATION OUT_DIR
 
 OUT_DIR gets package_fuota_index.json, and fuota-VERSION.zip for the release vVERSION of the
 REPOSITORY on GitHub. Older versions stay offered: an index that is already in OUT_DIR is
@@ -12,7 +12,7 @@ import sys
 import zipfile
 from pathlib import Path
 
-source, version, website, out = Path(sys.argv[1]), sys.argv[2], sys.argv[3].rstrip("/"), Path(sys.argv[4])
+source, version, repository, website, out = Path(sys.argv[1]), sys.argv[2], sys.argv[3].rstrip("/"), sys.argv[4], Path(sys.argv[5])
 out.mkdir(parents=True, exist_ok=True)
 archive = out / f"fuota-{version}.zip"
 with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as z:
@@ -31,14 +31,14 @@ platform = {
     "architecture": "avr",
     "version": version,
     "category": "Contributed",
-    "url": f"{website}/releases/download/v{version}/{archive.name}",
+    "url": f"{repository}/releases/download/v{version}/{archive.name}",
     "archiveFileName": archive.name,
     "checksum": f"SHA-256:{hashlib.sha256(data).hexdigest()}",
     "size": str(len(data)),
     "boards": [{"name": "Teensy 4.1 (FUOTA)"}],
     "toolsDependencies": [],
 }
-# The website is "More info" in the IDE.
+# "More info" in the IDE opens the website.
 index = {"packages": [{
     "name": "fuota",
     "maintainer": "PHITES",

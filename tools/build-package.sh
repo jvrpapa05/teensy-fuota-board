@@ -92,5 +92,5 @@ else
 	gh api -H "Accept: application/vnd.github.raw" repos/jvrpapa05/teensy-fuota-board/contents/package_fuota_index.json \
 		> "$out/site/package_fuota_index.json" || die "can't get the released package_fuota_index.json (gh auth?)"
 fi
-python3 "$REPO_DIR/tools/board-index.py" "$to" "$version" "$BOARD_REPOSITORY" "$out/site"
+python3 "$REPO_DIR/tools/board-index.py" "$to" "$version" "$BOARD_REPOSITORY" "$DOCUMENTATION" "$out/site"
 cp "$src"/public/* "$out/site/"
