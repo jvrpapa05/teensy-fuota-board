@@ -1,3 +1,4 @@
+// Copyright (c) 2026 PHITES, https://innotech.ph. SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Your own values for Tracegale, written as in its web app's help:
 //
 //   TRACEGALE_METRIC_GAUGE_DEFINE(battery_mv);     // a reading: the latest one is sent

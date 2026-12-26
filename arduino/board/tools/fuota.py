@@ -1,3 +1,4 @@
+# Copyright (c) 2026 PHITES, https://innotech.ph. SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """What the "Teensy 4.1 (FUOTA)" board does besides compiling. The Arduino IDE runs this three
 times for each build, as platform.txt says:
 

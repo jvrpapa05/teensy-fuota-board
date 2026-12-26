@@ -1,3 +1,4 @@
+# Copyright (c) 2026 PHITES, https://innotech.ph. SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """The signing key: ECDSA with the curve P-256 and SHA-256, which MCUboot checks.
 
 It is written out here, and not taken from a library, because the usual ones are compiled

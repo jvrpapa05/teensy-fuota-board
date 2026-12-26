@@ -1,3 +1,4 @@
+// Copyright (c) 2026 PHITES, https://innotech.ph. SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Where MCUboot keeps what. In step with bootloader/flash-layout.dtsi.
 #pragma once
 #include <stdint.h>

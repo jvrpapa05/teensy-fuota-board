@@ -1,3 +1,4 @@
+// Copyright (c) 2026 PHITES, https://innotech.ph. SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 #include "fuota_memory.h"
 
 #if defined(__arm__)

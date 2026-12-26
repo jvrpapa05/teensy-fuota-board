@@ -51,6 +51,7 @@ It is in the zip `fuota-board-VERSION.zip`: open `docs/index.html`. The pages ar
 
 [PolyForm Noncommercial 1.0.0](LICENSE.md): use it, change it and share it for free, but not to
 make money. Hobby projects, schools and government institutions are fine. For anything
-commercial, ask [PHITES](https://innotech.ph) for a license.
+commercial, write to [vince@innotech.ph](mailto:vince@innotech.ph) for a license.
 
-Some parts belong to others and keep their own licenses: see [NOTICE](NOTICE).
+Copyright 2026 [PHITES Embedded Research and Development on Engineering](https://innotech.ph). Some
+parts belong to others and keep their own licenses: see [NOTICE](NOTICE).

@@ -44,7 +44,7 @@ index = {"packages": [{
     "name": "fuota",
     "maintainer": "PHITES",
     "websiteURL": website,
-    "email": "",
+    "email": "vince@innotech.ph",
     "help": {"online": website},
     "platforms": [p for p in old if p["version"] != version] + [platform],
     "tools": [],

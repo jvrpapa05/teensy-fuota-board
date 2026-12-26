@@ -1,3 +1,4 @@
+# Copyright (c) 2026 PHITES, https://innotech.ph. SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """Reports what the sketch takes, in place of Teensy's own report, which does not know about
 MCUboot and the slots:
 

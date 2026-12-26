@@ -1,3 +1,4 @@
+// Copyright (c) 2026 PHITES, https://innotech.ph. SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Lets the standard MCUboot tools, such as smpmgr, update the sketch over an Arduino
 // Stream: USB serial or a UART. They speak SMP, the protocol of mcumgr.
 //

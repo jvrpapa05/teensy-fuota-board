@@ -1,3 +1,4 @@
+# Copyright (c) 2026 PHITES, https://innotech.ph. SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """Signs the sketch for MCUboot, and joins the two:
 
     fuota.py pack -elf SKETCH.elf -boot mcuboot.hex -key dev|own|show -devkey FILE -sketch DIR

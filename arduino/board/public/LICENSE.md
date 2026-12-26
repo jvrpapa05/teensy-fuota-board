@@ -1,3 +1,11 @@
+Required Notice: Copyright (c) 2026 PHITES Embedded Research and Development on Engineering (https://innotech.ph)
+
+Required Notice: For a commercial license, write to vince@innotech.ph
+
+Required Notice: The parts listed in NOTICE belong to others, and are under their own licenses.
+
+---
+
 # PolyForm Noncommercial License 1.0.0
 
 <https://polyformproject.org/licenses/noncommercial/1.0.0>
@@ -71,9 +79,3 @@ The **licensor** is the individual or entity offering these terms, and the **sof
 **Your licenses** are all the licenses granted to you for the software under these terms.
 
 **Use** means anything you do with the software requiring one of your licenses.
-
----
-
-Required Notice: Copyright (c) 2026 PHITES Embedded Research and Development on Engineering (https://innotech.ph)
-
-Required Notice: The parts listed in NOTICE belong to others, and are under their own licenses.

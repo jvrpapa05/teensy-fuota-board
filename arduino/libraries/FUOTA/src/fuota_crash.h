@@ -1,3 +1,4 @@
+// Copyright (c) 2026 PHITES, https://innotech.ph. SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // What is left of a crash, for FuotaTracegale: registers and the top of the stack, kept in
 // RAM that a restart does not clear. Power loss does clear it.
 #pragma once

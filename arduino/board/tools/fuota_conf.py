@@ -1,3 +1,4 @@
+# Copyright (c) 2026 PHITES, https://innotech.ph. SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """Makes tracegale_conf.h from the settings next to the sketch, before it is compiled:
 
     fuota.py conf -sketch DIR -out DIR [-core DIR -teensy VERSION]

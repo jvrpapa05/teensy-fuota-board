@@ -1,3 +1,4 @@
+// Copyright (c) 2026 PHITES, https://innotech.ph. SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // How much memory the sketch has left, for Tracegale's metrics.
 #pragma once
 #include <stdint.h>

@@ -1,3 +1,4 @@
+// Copyright (c) 2026 PHITES, https://innotech.ph. SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Lets a Teensy 4.1 sketch be started and updated by MCUboot.
 //
 //   FUOTA.begin(size); FUOTA.write(data, len); ... FUOTA.finish(); FUOTA.restart();

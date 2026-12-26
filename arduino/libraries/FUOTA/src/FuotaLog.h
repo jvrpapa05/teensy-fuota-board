@@ -1,3 +1,4 @@
+// Copyright (c) 2026 PHITES, https://innotech.ph. SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Log messages for the Serial Monitor and Tracegale, written as in Zephyr:
 //
 //   LOG_ERR("SD card failed: %d", error);

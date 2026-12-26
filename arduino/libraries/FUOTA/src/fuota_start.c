@@ -1,3 +1,4 @@
+// Copyright (c) 2026 PHITES, https://innotech.ph. SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Where MCUboot enters the sketch.
 //
 // A normal Arduino build never comes here. It carries fuota_reset() along, about 30

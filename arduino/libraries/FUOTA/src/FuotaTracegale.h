@@ -1,3 +1,4 @@
+// Copyright (c) 2026 PHITES, https://innotech.ph. SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Updates from a Tracegale server, over a SIM7600 that the sketch may use as well.
 //
 //   #include "tracegale_conf.h"   // made from tracegale.conf and tracegale_token.h, next to the sketch

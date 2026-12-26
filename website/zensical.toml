@@ -3,7 +3,7 @@
 site_name = "Teensy 4.1 FUOTA"
 site_description = "Firmware updates for Teensy 4.1 sketches from the Arduino IDE, with MCUboot."
 site_url = "https://jvrpapa05.github.io/teensy-fuota-board/"
-copyright = "Copyright 2026 PHITES Embedded Research and Development on Engineering"
+copyright = 'Copyright 2026 <a href="https://innotech.ph">PHITES Embedded Research and Development on Engineering</a>, <a href="mailto:vince@innotech.ph">vince@innotech.ph</a>'
 docs_dir = "docs"
 site_dir = "site"
 extra_css = ["stylesheets/extra.css"]

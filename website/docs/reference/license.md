@@ -13,7 +13,8 @@ FUOTA is under the **PolyForm Noncommercial License 1.0.0**. In short, though on
 | :lucide-x: **You may not** | Make money with it, such as in a product that you sell |
 | :lucide-info: **If you share it** | Pass on the license, and the lines in it that begin with "Required Notice" |
 
-**For a commercial product**, ask [PHITES](https://innotech.ph) for a license.
+**For a commercial product**, write to [vince@innotech.ph](mailto:vince@innotech.ph). FUOTA is made by
+[PHITES Embedded Research and Development on Engineering](https://innotech.ph).
 
 ??? note "The full text"
 

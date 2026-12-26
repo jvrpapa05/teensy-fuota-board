@@ -1,3 +1,4 @@
+// Copyright (c) 2026 PHITES, https://innotech.ph. SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // For what interrupts may use too: nothing interrupts between the two.
 #pragma once
 #include <stdint.h>

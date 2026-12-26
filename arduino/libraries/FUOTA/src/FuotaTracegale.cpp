@@ -1,3 +1,4 @@
+// Copyright (c) 2026 PHITES, https://innotech.ph. SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // The messages are in docs/protocol/README.md of tracegale-firmware.
 #include "FuotaTracegale.h"
 #include "fuota_flash.h"

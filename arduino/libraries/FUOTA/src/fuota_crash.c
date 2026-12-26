@@ -1,3 +1,4 @@
+// Copyright (c) 2026 PHITES, https://innotech.ph. SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Keeps a crash, then lets Teensyduino's own handler go on: it makes its CrashReport, waits
 // 8 seconds, and restarts the board.
 
