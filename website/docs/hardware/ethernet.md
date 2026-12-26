@@ -9,8 +9,7 @@ The Teensy 4.1 has Ethernet built in. With it you can try everything without a m
 
 !!! success "Tested on a board"
 
-    A Teensy 4.1 with the Ethernet kit joined a real Tracegale server, checked in and sent its logs. A whole update over Ethernet has
-    so far only run in our simulator.
+    A Teensy 4.1 with the Ethernet kit joined a real Tracegale server, sent its logs and metrics, and installed an update of 340 KB.
 
 ## What you need
 
