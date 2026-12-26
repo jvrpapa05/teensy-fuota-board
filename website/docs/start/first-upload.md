@@ -37,12 +37,16 @@ icon: lucide/upload
 | **1_Start_here** | **Build your product on one of these** |
 | `01_blink` | The smallest sketch: no updates, only Upload |
 | `02_serial_update` | Updates over USB serial |
-| `03_tracegale_sim7600` | [Cellular updates](../guides/tracegale.md) from a Tracegale server |
+| `03_tracegale_cellular` | [Cellular updates](../guides/tracegale.md) from a Tracegale server |
 | `04_shared_modem` | The same, when [your own code uses the modem too](../guides/share-the-modem.md) |
 | `05_metrics` | [Your own measurements](../guides/metrics.md) as charts in Tracegale |
 | **2_Exercises_that_fail** | **Only for the [exercises](../exercises/index.md)**: they fail on purpose |
 | **3_Board_specific** | **For one board, with its wiring** |
 | `PTSA_MCB_Rev_AB` | Cellular updates on the [PTSA MCB](../hardware/ptsa-mcb.md), with its buttons, LEDs and screen |
+| **4_Other_networks** | **Without the modem that the library knows** |
+| `01_ethernet` | [The Teensy's own Ethernet](../hardware/ethernet.md) |
+| `02_port_template` | [Your own modem or network](../hardware/porting.md), to fill in |
+| `03_port_sim7600` | A finished port, to learn from |
 
 ## The sketch
 

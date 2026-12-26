@@ -216,18 +216,18 @@ const char *FuotaTracegale::deviceId() {
 // --- modem ---
 
 void FuotaTracegale::ioWrite(void *self, const uint8_t *data, size_t len) {
-  ((FuotaTracegale *)self)->io.write(data, len);
+  ((FuotaTracegale *)self)->io->write(data, len);
 }
 
 int FuotaTracegale::ioRead(void *self, uint32_t timeout) {
   FuotaTracegale *t = (FuotaTracegale *)self;
   uint32_t from = millis();
-  while (!t->io.available()) {
+  while (!t->io->available()) {
     if (millis() - from >= timeout) return -1;
     if (t->whileWaiting) t->whileWaiting();
     yield();
   }
-  return t->io.read();
+  return t->io->read();
 }
 
 uint32_t FuotaTracegale::ioNow(void *) { return millis(); }
@@ -235,9 +235,9 @@ uint32_t FuotaTracegale::ioNow(void *) { return millis(); }
 // Sends a command; true if OK came. All that came is in reply, as far as it fits.
 bool FuotaTracegale::command(const char *text, char *reply, uint32_t size) {
   uint32_t n = 0, from = millis();
-  while (io.available()) io.read();  // left from what the sketch did
-  io.write((const uint8_t *)text, strlen(text));
-  io.write((const uint8_t *)"\r", 1);
+  while (io->available()) io->read();  // left from what the sketch did
+  io->write((const uint8_t *)text, strlen(text));
+  io->write((const uint8_t *)"\r", 1);
   reply[0] = 0;
   while (millis() - from < 1000) {
     int c = ioRead(this, 100);
@@ -251,19 +251,37 @@ bool FuotaTracegale::command(const char *text, char *reply, uint32_t size) {
   return false;
 }
 
-bool FuotaTracegale::open(const uint8_t *der, uint32_t derLen, const uint8_t key[32]) {
-  // The key as PKCS#8, with its public half.
+// The key as PKCS #8, with its public half.
+bool FuotaTracegale::keyFile(const uint8_t key[32], uint8_t out[KEY_FILE_SIZE]) {
   static const uint8_t head[] = {0x30, 0x81, 0x87, 0x02, 0x01, 0x00, 0x30, 0x13, 0x06, 0x07, 0x2a, 0x86, 0x48, 0xce,
                                  0x3d, 0x02, 0x01, 0x06, 0x08, 0x2a, 0x86, 0x48, 0xce, 0x3d, 0x03, 0x01, 0x07, 0x04,
                                  0x6d, 0x30, 0x6b, 0x02, 0x01, 0x01, 0x04, 0x20};
   static const uint8_t middle[] = {0xa1, 0x44, 0x03, 0x42, 0x00, 0x04};
-  uint8_t pkcs8[sizeof(head) + 32 + sizeof(middle) + 64], *p = pkcs8;
-  memcpy(p, head, sizeof(head));
-  memcpy(p += sizeof(head), key, 32);
-  memcpy(p += 32, middle, sizeof(middle));
+  static_assert(sizeof(head) + 32 + sizeof(middle) + 64 == KEY_FILE_SIZE, "");
+  memcpy(out, head, sizeof(head));
+  memcpy(out += sizeof(head), key, 32);
+  memcpy(out += 32, middle, sizeof(middle));
+  return uECC_compute_public_key(key, out + sizeof(middle), uECC_secp256r1());
+}
+
+bool FuotaTracegale::open(const uint8_t *der, uint32_t derLen, const uint8_t key[32]) {
+  uint8_t pkcs8[KEY_FILE_SIZE];
   char identity[TG_IDENTITY_MAX + 1];
-  if (!uECC_compute_public_key(key, p + sizeof(middle), uECC_secp256r1()) ||
-      tg_identity_from_cert(der, derLen, identity, sizeof(identity))) return fail("the stored certificate or key is damaged");
+  if (!keyFile(key, pkcs8) || tg_identity_from_cert(der, derLen, identity, sizeof(identity)))
+    return fail("the stored certificate or key is damaged");
+
+  if (link) {
+    s76_result r = S76_ERR_CONNECT;
+    link->whileWaiting = whileWaiting;
+    for (int i = 0; i < 2; i++) {
+      r = link->open(host, port, identity, {ca, der, pkcs8, caLen, derLen, sizeof(pkcs8)});
+      if (r == S76_OK) break;
+      link->close();
+      if (r == S76_ERR_REFUSED || (!i && !resetModem("no connection"))) break;
+    }
+    memset(pkcs8, 0, sizeof(pkcs8));
+    return r == S76_OK || fail(explain(r));
+  }
 
   s76_io calls = {};
   calls.ctx = this;
@@ -312,17 +330,20 @@ bool FuotaTracegale::open(const uint8_t *der, uint32_t derLen, const uint8_t key
 // another one is open 202 s after the last request on it, the modem restarts by itself: 7 of
 // 7 on the bench, firmware LE20B04SIM7600G. Restarting it now prevents that.
 void FuotaTracegale::close() {
-  s76_mqtt_close(&mqtt);
+  if (link) link->close();
+  else s76_mqtt_close(&mqtt);
   bool answerDue = lastResult == S76_ERR_TIMEOUT || lastResult == S76_ERR_SEND;
   if (answerDue && !mqtt.modem_restarted) resetModem("an answer never came");
 }
 
 // The sketch's way, or else the modem's own, which takes some 30 seconds.
 bool FuotaTracegale::resetModem(const char *why) {
+  void (*restart)() = restartModem ? restartModem : link ? link->port->restart : nullptr;
+  if (link && !restart) return false;
   say("%s: restarting the modem", why);
   extendTrial();
-  if (restartModem) {
-    restartModem();
+  if (restart) {
+    restart();
     return true;
   }
   char reply[64];
@@ -357,7 +378,8 @@ void FuotaTracegale::begin(tg_writer &w, uint32_t type, uint32_t fields) {
 // The answer is in buffer. False also if the server answered with an error.
 bool FuotaTracegale::exchange(tg_writer &w, tg_message &reply) {
   size_t len = 0;
-  s76_result r = s76_mqtt_exchange(&mqtt, buffer, w.len, buffer, sizeof(buffer), &len, REPLY_MS);
+  s76_result r = link ? link->exchange(buffer, w.len, buffer, sizeof(buffer), &len, REPLY_MS)
+                      : s76_mqtt_exchange(&mqtt, buffer, w.len, buffer, sizeof(buffer), &len, REPLY_MS);
   lastResult = r;
   reply = tg_message();
   errorCode = 0;
@@ -388,13 +410,21 @@ bool FuotaTracegale::acknowledged(tg_writer &w) {
   return exchange(w, reply) && (reply.type == TG_ACK || fail(explain(S76_ERR_BAD_REPLY)));
 }
 
+// Reads the enrollment key's certificate into cert, and its secret from the token.
+uint32_t FuotaTracegale::enrollment(uint8_t key[33]) {
+  char token[64];
+  uint32_t certLen = decoded("CONFIG_TRACEGALE_ENROLL_CERT", cert, sizeof(cert));
+  if (certLen && value("CONFIG_TRACEGALE_ENROLL_TOKEN", token, sizeof(token)) && !strncmp(token, "tge_", 4) &&
+      decode64(token + 4, key, 33) == 32) return certLen;
+  fail("the token is missing in TRACEGALE_CONF");
+  return 0;
+}
+
 // With the token of an enrollment key, the device gets a certificate for its own key.
 bool FuotaTracegale::enroll() {
-  char token[64];
   uint8_t claimKey[33], point[65];
-  uint32_t certLen = decoded("CONFIG_TRACEGALE_ENROLL_CERT", cert, sizeof(cert));
-  if (!certLen || !value("CONFIG_TRACEGALE_ENROLL_TOKEN", token, sizeof(token)) || strncmp(token, "tge_", 4) ||
-      decode64(token + 4, claimKey, sizeof(claimKey)) != 32) return fail("the token is missing in TRACEGALE_CONF");
+  uint32_t certLen = enrollment(claimKey);
+  if (!certLen) return false;
   if (!state.haveKey) {
     if (!uECC_make_key(point + 1, state.key, uECC_secp256r1())) return fail("cannot make a key");
     state.haveKey = 1;
@@ -811,12 +841,12 @@ bool FuotaTracegale::checkIn(uint32_t maxSeconds) {
   return ok;
 }
 
-bool FuotaTracegale::run(uint32_t maxSeconds) {
+// A sketch's own code may count on the modem's echo, so it is turned on again at the end.
+bool FuotaTracegale::modemAnswers() {
   char reply[64];
   bool answers = false;
   for (int i = 0; i < 3 && !answers; i++) answers = command("AT", reply, sizeof(reply));
   if (!answers) return fail(explain(S76_ERR_NO_REPLY));
-  // A sketch's own code may count on the echo, so it is turned on again at the end.
   echo = command("AT", reply, sizeof(reply)) && !strncmp(reply, "AT\r", 3);
   imei[0] = 0;
   if (command("AT+CGSN", reply, sizeof(reply))) {
@@ -824,7 +854,11 @@ bool FuotaTracegale::run(uint32_t maxSeconds) {
       if (strspn(p, "0123456789") == 15) memcpy(imei, p, 15), imei[15] = 0;
     }
   }
+  return true;
+}
 
+bool FuotaTracegale::run(uint32_t maxSeconds) {
+  if (!link && !modemAnswers()) return false;
   if (!state.certLen && !enroll()) return false;
   uint32_t from = millis();
   if (!open(state.cert, state.certLen, state.key)) return false;

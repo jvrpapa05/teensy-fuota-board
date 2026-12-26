@@ -1,5 +1,5 @@
 // Copyright (c) 2026 PHITES, https://innotech.ph. SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
-// Updates from a Tracegale server, over a SIM7600 that the sketch may use as well.
+// Updates from a Tracegale server, over a cellular modem that the sketch may use as well.
 //
 //   #include "tracegale_conf.h"   // made from tracegale.conf and tracegale_token.h, next to the sketch
 //   FuotaTracegale tracegale(Serial7, TRACEGALE_CONF);
@@ -7,6 +7,9 @@
 //   // in loop(), at a moment when nothing else uses the modem:
 //   if (tracegale.due()) tracegale.checkIn();
 //   if (tracegale.updateReady()) FUOTA.restart();
+//
+// With a serial port the modem is a SIM7600, which the library has a driver for. For any other,
+// or Ethernet or Wi-Fi, see FuotaPort.h.
 //
 // checkIn() does everything before it returns: some 10 s, or minutes with an update. It
 // expects a modem that is on, at the speed the sketch has set, with its APN. It changes
@@ -22,6 +25,7 @@
 #include "FUOTA.h"
 #include "FuotaLog.h"
 #include "FuotaMetrics.h"
+#include "fuota_link.h"
 
 extern "C" {
 #include "fuota_crash.h"
@@ -32,10 +36,8 @@ extern "C" {
 
 class FuotaTracegale {
 public:
-  FuotaTracegale(Stream &modem, const char *conf) : io(modem), conf(conf) {
-    fuota_crash_begin();
-    fuota_stack_begin();
-  }
+  FuotaTracegale(Stream &modem, const char *conf) : io(&modem), conf(conf) { early(); }
+  FuotaTracegale(const fuota_port &port, const char *conf) : link(fuota_port_link(&port)), conf(conf) { early(); }
 
   bool due();                          // it is time for the next checkIn()
   bool checkIn(uint32_t maxSeconds = 600);  // false: see error(). A download goes on next time
@@ -59,6 +61,8 @@ public:
   // your modem has settings that a restart loses, such as a speed set with AT+IPR.
   void (*restartModem)() = nullptr;
 
+  bool testPort(Print &out);           // tries each function of a fuota_port, and says which is wrong
+
 private:
   // What has to survive a restart, in two flash sectors in turn.
   struct State {
@@ -72,7 +76,16 @@ private:
   };
   static_assert(sizeof(State) % 8 == 0, "flash is written in units of 8 bytes");
 
+  static const uint32_t KEY_FILE_SIZE = 138;
+
+  static void early() {
+    fuota_crash_begin();
+    fuota_stack_begin();
+  }
   bool start();
+  uint32_t enrollment(uint8_t key[33]);
+  static bool keyFile(const uint8_t key[32], uint8_t out[KEY_FILE_SIZE]);
+  bool modemAnswers();
   bool run(uint32_t maxSeconds);
   bool enroll();
   bool open(const uint8_t *cert, uint32_t certLen, const uint8_t key[32]);
@@ -105,7 +118,8 @@ private:
   static int ioRead(void *self, uint32_t timeout);
   static uint32_t ioNow(void *self);
 
-  Stream &io;
+  Stream *io = nullptr;                // the SIM7600, or
+  FuotaLink *link = nullptr;           // what the sketch has a port for
   const char *conf;
   const char *problem = "";
   bool started = false, pendingUpdate = false, echo = false;
@@ -121,6 +135,6 @@ private:
   uint32_t caLen = 0;
   char imei[16] = "", filledImei[16] = "", filledFor[S76_IDENTITY_MAX + 1] = "";
   State state;
-  s76_mqtt mqtt;
+  s76_mqtt mqtt = {};
   uint8_t ca[1024], cert[1024], buffer[4096];
 };

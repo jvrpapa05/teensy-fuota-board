@@ -1,0 +1,215 @@
+// Copyright (c) 2026 PHITES, https://innotech.ph. SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// MQTT 3.1.1 over a fuota_port, as Tracegale wants it: one message, and then its answer. The
+// SIM7600's own driver, tracegale/s76_mqtt.c, does the same over its AT commands.
+#include "fuota_link.h"
+#include <Arduino.h>
+
+static const uint32_t ACK_MS = 15000;
+static const uint8_t CONNACK = 0x20, PUBLISH = 0x30, PUBLISH_QOS1 = 0x32, PUBACK = 0x40, SUBSCRIBE = 0x82, SUBACK = 0x90;
+
+class PortLink : public FuotaLink {
+public:
+  s76_result open(const char *host, uint16_t number, const char *identity, const fuota_credentials &credentials) override {
+    snprintf(up, sizeof(up), "tg/v1/%s/up", identity);
+    snprintf(down, sizeof(down), "tg/v1/%s/down", identity);
+    sending = received = position = 0;
+    packet = 1;
+    connected = port->connect(host, number, &credentials);
+    if (!connected) return S76_ERR_CONNECT;
+
+    static const uint8_t mqtt311[] = {0, 4, 'M', 'Q', 'T', 'T', 4, 0x02};  // clean session
+    uint8_t code = 0;
+    putHeader(0x10, sizeof(mqtt311) + 2 + 2 + strlen(identity));
+    put(mqtt311, sizeof(mqtt311));
+    putNumber(300);  // keep alive, in seconds
+    putText(identity);
+    s76_result r = flush();
+    if (r == S76_OK) r = acknowledged(CONNACK, 2, code);
+    if (r != S76_OK) return r;
+    if (code) return S76_ERR_REFUSED;
+
+    const uint8_t qos = 1;
+    putHeader(SUBSCRIBE, 2 + 2 + strlen(down) + 1);
+    putNumber(1);
+    putText(down);
+    put(&qos, 1);
+    r = flush();
+    if (r == S76_OK) r = acknowledged(SUBACK, 3, code);
+    return r == S76_OK && code > 2 ? S76_ERR_CONNECT : r;
+  }
+
+  s76_result exchange(const uint8_t *message, uint32_t length, uint8_t *answer, uint32_t size, size_t *answerLength,
+                      uint32_t timeout) override {
+    *answerLength = 0;
+    if (!connected) return S76_ERR_CONN_LOST;
+    packet = packet == 0xFFFF ? 1 : packet + 1;
+    putHeader(PUBLISH_QOS1, 2 + strlen(up) + 2 + length);
+    putText(up);
+    putNumber(packet);
+    put(message, length);
+    s76_result r = flush();
+    start = millis();
+    limit = timeout;
+    // The acknowledgement and the answer can come in either order, and only the answer matters.
+    while (r == S76_OK) {
+      uint8_t first, number[2], id[2];
+      uint32_t left;
+      if (!getHeader(first, left)) return nothingCame();
+      if ((first & 0xF0) != PUBLISH) {
+        if (!get(nullptr, 0, left)) return nothingCame();
+        continue;
+      }
+      char topic[sizeof(down)] = "";
+      bool numbered = first & 0x06;
+      uint32_t head = numbered ? 4 : 2;
+      if (left < head) return S76_ERR_BAD_REPLY;
+      if (!get(number, 2, 2)) return nothingCame();
+      uint32_t topicLength = number[0] << 8 | number[1];
+      if (head + topicLength > left) return S76_ERR_BAD_REPLY;
+      left -= head + topicLength;
+      if (!get((uint8_t *)topic, sizeof(topic) - 1, topicLength) || (numbered && !get(id, 2, 2))) return nothingCame();
+      bool ours = topicLength == strlen(down) && !strcmp(topic, down);
+      if (!get(answer, ours ? size : 0, left)) return nothingCame();
+      if (numbered) {
+        putHeader(PUBACK, 2);
+        put(id, 2);
+        r = flush();
+      }
+      if (!ours || r != S76_OK) continue;
+      if (left > size) return S76_ERR_TOO_LARGE;
+      *answerLength = left;
+      return S76_OK;
+    }
+    return r;
+  }
+
+  void close() override {
+    if (connected) {
+      putHeader(0xE0, 0);  // DISCONNECT
+      flush();
+    }
+    port->disconnect();
+    connected = false;
+  }
+
+private:
+  char up[S76_TOPIC_MAX], down[S76_TOPIC_MAX];
+  uint8_t out[1024], in[1024];  // gathered, so that a small message is one send()
+  uint32_t sending = 0, received = 0, position = 0, start = 0, limit = 0;
+  uint16_t packet = 1;
+  bool connected = false, failed = false;
+
+  s76_result nothingCame() { return connected ? S76_ERR_TIMEOUT : S76_ERR_CONN_LOST; }
+
+  // --- sending: put...() gathers, flush() tells whether all of it went out ---
+
+  void pass() {
+    if (sending && !failed && !port->send(out, sending)) failed = true;
+    sending = 0;
+  }
+  void put(const void *data, uint32_t length) {
+    for (const uint8_t *p = (const uint8_t *)data; length--; p++) {
+      out[sending++] = *p;
+      if (sending == sizeof(out)) pass();
+    }
+  }
+  void putNumber(uint16_t n) {
+    const uint8_t bytes[] = {(uint8_t)(n >> 8), (uint8_t)n};
+    put(bytes, 2);
+  }
+  void putText(const char *text) {
+    putNumber(strlen(text));
+    put(text, strlen(text));
+  }
+  void putHeader(uint8_t first, uint32_t length) {
+    put(&first, 1);
+    do {
+      uint8_t part = (length & 0x7F) | (length > 0x7F ? 0x80 : 0);
+      put(&part, 1);
+      length >>= 7;
+    } while (length);
+  }
+  s76_result flush() {
+    pass();
+    bool ok = !failed;
+    failed = false;
+    return ok ? S76_OK : S76_ERR_SEND;
+  }
+
+  // --- receiving: false if the time is up or the connection is closed ---
+
+  int next() {
+    while (position == received) {
+      if (!connected) return -1;
+      int n = port->receive(in, sizeof(in));
+      if (n < 0 || n > (int)sizeof(in)) {
+        connected = false;
+        return -1;
+      }
+      position = 0;
+      received = n;
+      if (n) break;
+      if (millis() - start >= limit) return -1;
+      if (whileWaiting) whileWaiting();
+      yield();
+    }
+    return in[position++];
+  }
+  // `length` bytes, of which the first `size` are kept.
+  bool get(uint8_t *data, uint32_t size, uint32_t length) {
+    for (uint32_t i = 0; i < length; i++) {
+      int c = next();
+      if (c < 0) return false;
+      if (i < size) data[i] = c;
+    }
+    return true;
+  }
+  bool getHeader(uint8_t &first, uint32_t &length) {
+    int c = next();
+    first = c;
+    length = 0;
+    for (int shift = 0; c >= 0 && shift < 28; shift += 7) {
+      c = next();
+      if (c < 0) return false;
+      length |= (uint32_t)(c & 0x7F) << shift;
+      if (!(c & 0x80)) return true;
+    }
+    return false;
+  }
+  // CONNACK or SUBACK: the last byte is the result.
+  s76_result acknowledged(uint8_t type, uint32_t size, uint8_t &code) {
+    uint8_t first, data[3];
+    uint32_t length;
+    start = millis();
+    limit = ACK_MS;
+    if (!getHeader(first, length)) return nothingCame();
+    if (first != type || length != size) return S76_ERR_BAD_REPLY;
+    if (!get(data, sizeof(data), size)) return nothingCame();
+    code = data[size - 1];
+    return S76_OK;
+  }
+};
+
+FuotaLink *fuota_port_link(const fuota_port *port) {
+  static PortLink link;
+  link.port = port;
+  return &link;
+}
+
+uint32_t fuota_pem(const char *name, const uint8_t *der, uint32_t length, char *text, uint32_t size) {
+  static const char digits[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+  uint32_t characters = (length + 2) / 3 * 4, lines = (characters + 63) / 64;
+  uint32_t needed = strlen("-----BEGIN -----\n-----END -----\n") + 2 * strlen(name) + characters + lines;
+  if (needed >= size) return 0;
+  char *p = text + sprintf(text, "-----BEGIN %s-----\n", name);
+  for (uint32_t i = 0; i < length; i += 3) {
+    uint32_t bits = der[i] << 16 | (i + 1 < length ? der[i + 1] << 8 : 0) | (i + 2 < length ? der[i + 2] : 0);
+    *p++ = digits[bits >> 18];
+    *p++ = digits[bits >> 12 & 63];
+    *p++ = i + 1 < length ? digits[bits >> 6 & 63] : '=';
+    *p++ = i + 2 < length ? digits[bits & 63] : '=';
+    if (i % 48 == 45 || i + 3 >= length) *p++ = '\n';
+  }
+  p += sprintf(p, "-----END %s-----\n", name);
+  return p - text;
+}

@@ -41,6 +41,8 @@ nav = [
   { "Boards and modems" = [
     "hardware/index.md",
     "hardware/sim7600.md",
+    "hardware/ethernet.md",
+    "hardware/porting.md",
     "hardware/ptsa-mcb.md",
   ] },
   { "How it works" = [

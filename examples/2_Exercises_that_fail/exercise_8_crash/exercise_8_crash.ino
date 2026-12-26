@@ -1,5 +1,5 @@
 // Exercise 8: crashes on purpose at the 10th press of a button, and reports it to Tracegale.
-// First choose File > Save As, then set it up like 03_tracegale_sim7600.
+// First choose File > Save As, then set it up like 03_tracegale_cellular.
 #define FUOTA_VERSION "8.0.0"
 #include <FUOTA.h>
 #include <FuotaTracegale.h>

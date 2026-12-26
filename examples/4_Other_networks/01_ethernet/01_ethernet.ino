@@ -1,0 +1,54 @@
+// Updates from a Tracegale server over the Teensy 4.1's own Ethernet: no modem, and nothing to
+// install. You need PJRC's Ethernet kit and a network cable.
+// Set it up like 03_tracegale_cellular: save it, add tracegale.conf, and paste your token.
+#define FUOTA_VERSION "1.0"    // each build adds a number: 1.0.0, 1.0.1, ...
+#include <FUOTA.h>
+#include <FuotaTracegale.h>
+#include <NativeEthernet.h>
+#include "tracegale_conf.h"    // made by the build, from tracegale.conf and tracegale_token.h
+
+static EthernetClient network; // for Wi-Fi, the Client of your Wi-Fi library
+#include "tls_port.h"          // TLS over that client
+
+#define TEST_PORT 0            // 1: try the connection step by step, and say what is wrong
+
+FuotaTracegale tracegale(tlsPort, TRACEGALE_CONF);
+
+// Gets an address from the router. Again and again, so the cable may come later.
+static bool networkReady(void) {
+  static bool ready;
+  uint8_t mac[6];
+  if (ready) {
+    Ethernet.maintain();
+    return true;
+  }
+  for (int i = 0; i < 2; i++) mac[i] = HW_OCOTP_MAC1 >> (8 - 8 * i);  // the Teensy's own
+  for (int i = 0; i < 4; i++) mac[i + 2] = HW_OCOTP_MAC0 >> (24 - 8 * i);
+  ready = Ethernet.begin(mac, 10000);
+  if (ready) LOG_INF("network: %d.%d.%d.%d", Ethernet.localIP()[0], Ethernet.localIP()[1], Ethernet.localIP()[2], Ethernet.localIP()[3]);
+  else Serial.println("network: no address. Is the cable in?");
+  return ready;
+}
+
+void setup() {
+  pinMode(LED_BUILTIN, OUTPUT);
+  Serial.begin(115200);
+  tracegale.log = &Serial;
+  tracegale.intervalSeconds = 600;
+  LOG_INF("started, version %s", FUOTA.version());
+}
+
+void loop() {
+  digitalWrite(LED_BUILTIN, millis() / 500 % 2);
+
+  // Your own code.
+
+#if TEST_PORT
+  static bool tested;
+  if (!tested && networkReady()) tested = tracegale.testPort(Serial);
+  delay(1000);
+#else
+  if (tracegale.due() && networkReady()) tracegale.checkIn();
+#endif
+  if (tracegale.updateReady()) FUOTA.restart();
+}

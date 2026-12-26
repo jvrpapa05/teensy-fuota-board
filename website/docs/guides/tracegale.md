@@ -5,7 +5,7 @@ icon: lucide/radio-tower
 # Cellular updates with Tracegale
 
 The board asks your [Tracegale](https://jvrpapa05.github.io/tracegale-firmware/) server for updates, through a cellular modem.
-[Which modems work?](../hardware/index.md#which-modems-work)
+[Which ones work, and Ethernet](../hardware/index.md#what-works)
 
 ``` mermaid
 sequenceDiagram
@@ -39,7 +39,7 @@ sequenceDiagram
 
 ## The sketch
 
-1. Open **Examples > 01.FUOTA > 1_Start_here > 03_tracegale_sim7600**, and choose **File > Save As**. Until then it is
+1. Open **Examples > 01.FUOTA > 1_Start_here > 03_tracegale_cellular**, and choose **File > Save As**. Until then it is
    only a temporary copy.
 2. Put `tracegale.conf` into its folder, next to the `.ino`. **Sketch > Show Sketch Folder** opens it.
 3. In the tab `tracegale_token.h`, paste the token between the quotes:

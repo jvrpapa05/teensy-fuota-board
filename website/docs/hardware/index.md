@@ -15,6 +15,18 @@ The guides hold for every board and modem. What is special about one is here.
 
     The cellular modem that the library has a driver for: wiring, commands, and what to know.
 
+-   :lucide-ethernet-port:{ .lg .middle } **[The Teensy's own Ethernet](ethernet.md)**
+
+    ---
+
+    Try everything without a modem, with nothing to install.
+
+-   :lucide-plug:{ .lg .middle } **[Another modem or network](porting.md)**
+
+    ---
+
+    Five small functions, and a sketch that tests them.
+
 -   :lucide-circuit-board:{ .lg .middle } **[PTSA MCB Rev A/B](ptsa-mcb.md)**
 
     ---
@@ -23,14 +35,9 @@ The guides hold for every board and modem. What is special about one is here.
 
 </div>
 
-## Which modems work?
+## What works?
 
 | Way | Works with |
 | --- | --- |
-| **From a Tracegale server** | A SIM7600. Other modems need a driver of their own |
+| **From a Tracegale server** | A [SIM7600](sim7600.md), the Teensy's [Ethernet](ethernet.md), and what you [write a port](porting.md) for |
 | **[Your own code](../reference/fuota.md)** | Everything that can bring a file to the Teensy: any modem, Ethernet, LoRa, an SD card |
-
-??? question "What must a modem be able to do for Tracegale?"
-
-    Open a TLS 1.2 connection with a client certificate, because that is how each board proves who it is. The library speaks
-    MQTT itself, so the modem's own MQTT or HTTP commands do not matter.

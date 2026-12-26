@@ -121,5 +121,5 @@ Tracegale: the update is installed
 | --- | --- |
 | **Board** | Teensy 4.1 |
 | **On your PC** | Arduino IDE 2 on Windows, macOS or Linux |
-| **Updates come over** | USB serial, another serial port, a [cellular modem](hardware/index.md), or [your own code](reference/fuota.md) |
+| **Updates come over** | USB serial, another serial port, a [cellular modem or Ethernet](hardware/index.md), or [your own code](reference/fuota.md) |
 | **License** | [Free for everything that is not commercial](reference/license.md) |

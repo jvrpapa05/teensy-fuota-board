@@ -4,7 +4,8 @@ icon: lucide/radio-tower
 
 # FuotaTracegale
 
-`FuotaTracegale tracegale(modem, TRACEGALE_CONF);` with the modem's serial port and the server's settings.
+`FuotaTracegale tracegale(modem, TRACEGALE_CONF);` with the modem's serial port, or [your own port](../hardware/porting.md), and
+the server's settings.
 `#include "tracegale_conf.h"` brings those: the build makes it from `tracegale.conf` and `tracegale_token.h`, next to the
 sketch.
 [The guide](../guides/tracegale.md) shows how to use it.

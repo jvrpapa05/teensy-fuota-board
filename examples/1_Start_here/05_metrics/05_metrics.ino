@@ -1,5 +1,5 @@
 // Your own measurements as charts in the Tracegale web app.
-// Set it up like 03_tracegale_sim7600. It needs no sensor: it measures the Teensy's own
+// Set it up like 03_tracegale_cellular. It needs no sensor: it measures the Teensy's own
 // temperature, and counts how often you touch pin 2 with a wire from GND.
 #define FUOTA_VERSION "1.0"  // each build adds a number: 1.0.0, 1.0.1, ...
 #include <FUOTA.h>
