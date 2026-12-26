@@ -1,0 +1,24 @@
+# The "Teensy 4.1 (FUOTA)" board. It uses the compiler, core, libraries and Teensy Loader of
+# the installed Teensy boards package, and changes only the steps below.
+name=Teensy with FUOTA
+version=@VERSION@
+
+fuota.path={runtime.platform.path}
+# Readable scripts, in tools/. Windows has no Python of its own, so tools/python/ has the official one.
+fuota.python=python3
+fuota.python.windows={fuota.path}/tools/python/python.exe
+fuota.tool="{fuota.python}" -I -B -X utf8 "{fuota.path}/tools/fuota.py"
+
+# tracegale_conf.h, from tracegale.conf in the sketch's folder. Before the IDE looks for libraries.
+recipe.hooks.prebuild.1.pattern={fuota.tool} conf -sketch "{build.source.path}" -out "{build.path}/fuota" -core "{build.core.path}" -teensy @TEENSY@
+
+# As in Teensy's platform.txt, except for where the core is.
+recipe.hooks.sketch.prebuild.1.pattern="{teensytools.path}precompile_helper" "{build.core.path}" "{build.path}" "{compiler.path}{build.toolchain}{build.command.g++}" -x c++-header {build.flags.optimize} {build.flags.common} {build.flags.dep} {build.flags.cpp} {build.flags.cpu} {build.flags.defs} -DARDUINO={runtime.ide.version} -DARDUINO_{build.board} -DF_CPU={build.fcpu} -D{build.usbtype} -DLAYOUT_{build.keylayout} "-I{build.core.path}" "{build.path}/pch/Arduino.h" -o "{build.path}/pch/Arduino.h.gch"
+
+# The .hex that Upload sends: MCUboot and the signed sketch. The .VERSION.update.bin is for FUOTA,
+# and the .VERSION.elf is the same .elf for looking up crashes.
+recipe.objcopy.hex.pattern={fuota.tool} pack -elf "{build.path}/{build.project_name}.elf" -boot "{fuota.path}/mcuboot.hex" -key {build.fuota.key} -devkey "{fuota.path}/keys/development-key.pem" -sketch "{build.source.path}" -hex "{build.path}/{build.project_name}.hex" -name "{build.path}/{build.project_name}"
+recipe.hooks.objcopy.postobjcopy.1.pattern=
+
+# What the sketch takes. Teensy's own report does not know about MCUboot and the slots.
+recipe.advanced_size.pattern={fuota.tool} size -elf "{build.path}/{build.project_name}.elf" -boot "{fuota.path}/mcuboot.hex" -name "{build.path}/{build.project_name}" -build "{build.path}" -core "{build.core.path}"

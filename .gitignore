@@ -1,3 +1,6 @@
-website/venv/
-website/site/
-website/.cache/
+/.tools/
+/build/
+*.pem
+!/keys/signing-key.pub.pem
+!/arduino/board/keys/development-key.pem
+__pycache__/

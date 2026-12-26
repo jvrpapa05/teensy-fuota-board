@@ -1,0 +1,127 @@
+# Makes what the Arduino IDE downloads, from the source in this repository, and commits it here.
+#
+# On every push: MCUboot is built from its official source, and must be the known one, byte for
+# byte. Then the board package is put together around it. If its version (version= in
+# arduino/libraries/FUOTA/library.properties) is new, the zips and the list for the Boards
+# Manager are committed. Nobody uploads them by hand.
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/release.yml
+      - arduino/**
+      - bootloader/**
+      - examples/**
+      - keys/**
+      - prebuilt/**
+      - starter/**
+      - tools/**
+      - website/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    outputs:
+      version: ${{ steps.package.outputs.version }}
+      new: ${{ steps.package.outputs.new }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download MCUboot, Zephyr and the compiler
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -qy --no-install-recommends cmake ninja-build device-tree-compiler gperf file xz-utils python3-venv
+          tools/setup-zephyr.sh
+
+      - name: Is it the official source, unchanged?
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: tools/check-source.sh | tee source.md
+
+      - name: Build MCUboot
+        run: |
+          bootloader/build.sh
+          (cd build/bootloader && sha256sum mcuboot.hex) | tee mcuboot.sha256
+          # A board keeps its bootloader for life, so it must not change by accident.
+          cmp build/bootloader/mcuboot.hex prebuilt/mcuboot.hex
+
+      - name: Put the board package together
+        id: package
+        run: |
+          tools/setup.sh
+          BOOTLOADER=build/bootloader/mcuboot.hex tools/build-package.sh
+          version=$(sed -n 's/^version=//p' arduino/libraries/FUOTA/library.properties)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          mkdir release
+          cp "build/package/site/fuota-$version.zip" build/package/site/package_fuota_index.json "build/package/fuota-board-$version.zip" release/
+          if [[ -f fuota-$version.zip ]]; then
+            echo "new=false" >> "$GITHUB_OUTPUT"
+            cmp "fuota-$version.zip" "release/fuota-$version.zip" && same="**identical** to" || same="different from"
+            what="Version $version is released already. What was built now is $same it. To release a change, raise the version."
+          else
+            echo "new=true" >> "$GITHUB_OUTPUT"
+            python3 tools/check-release.py package_fuota_index.json release "$version"
+            what="Version $version is new, and is released."
+          fi
+          {
+            echo "## Teensy with FUOTA $version"; echo
+            echo "$what"; echo
+            echo '```'; (cd release && sha256sum *.zip); cat mcuboot.sha256; echo '```'; echo
+            echo "MCUboot was built from:"; echo
+            cat source.md
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: release/
+          if-no-files-found: error
+
+  # Only this job may write, and it runs nothing that was downloaded.
+  publish:
+    needs: build
+    if: needs.build.outputs.new == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    env:
+      VERSION: ${{ needs.build.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: release
+      - run: python3 tools/check-release.py package_fuota_index.json release "$VERSION"
+
+      # GitHub's signed statement that this workflow made these files from this commit:
+      #   gh attestation verify fuota-VERSION.zip --repo OWNER/REPOSITORY
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        if: ${{ !github.event.repository.private }}
+        with:
+          subject-path: release/*.zip
+
+      - name: Commit it
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -q fuota-board-*.zip
+          mv release/* .
+          git add "fuota-$VERSION.zip" "fuota-board-$VERSION.zip" package_fuota_index.json
+          git commit -m "Version $VERSION, built from ${GITHUB_SHA:0:7}"
+          git push

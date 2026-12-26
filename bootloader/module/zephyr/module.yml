@@ -1,0 +1,3 @@
+name: fuota_reset
+build:
+  cmake: .

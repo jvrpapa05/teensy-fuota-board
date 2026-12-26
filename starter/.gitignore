@@ -1,0 +1,7 @@
+# The signing key, the Tracegale token, and what is built
+*.pem
+tracegale_conf.h
+tracegale-token.conf*
+tracegale_token.h
+build/
+firmware/

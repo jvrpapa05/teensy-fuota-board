@@ -1,0 +1,51 @@
+// Exercise 8: crashes on purpose at the 10th press of a button, and reports it to Tracegale.
+// First choose File > Save As, then set it up like 03_tracegale_sim7600.
+#define FUOTA_VERSION "8.0.0"
+#include <FUOTA.h>
+#include <FuotaTracegale.h>
+#include "tracegale_conf.h"    // made by the build, from tracegale.conf and tracegale_token.h
+
+// The pins of the PTSA MCB Rev A/B. Change them for another board.
+#define PIN_BUTTON      3      // LOW when pressed
+#define PIN_MODEM_POWER 23     // LOW is off
+#define MODEM           Serial7
+
+FuotaTracegale tracegale(MODEM, TRACEGALE_CONF);
+static uint8_t modemRxBuffer[4096];
+static int *volatile lastReading;  // the mistake: it never gets an address
+
+__attribute__((noinline)) static void saveReading(int *reading) {
+  *reading = 234;              // crashes here
+}
+
+static void checkButton(void) {
+  static bool wasPressed;
+  static int presses;
+  bool pressed = digitalRead(PIN_BUTTON) == LOW;
+  if (pressed && !wasPressed) {
+    presses++;
+    LOG_WRN("button: %d of 10", presses);
+    if (presses == 10) saveReading(lastReading);
+  }
+  wasPressed = pressed;
+}
+
+void setup() {
+  digitalWriteFast(PIN_MODEM_POWER, HIGH);  // before pinMode, so that the modem stays on
+  pinMode(PIN_MODEM_POWER, OUTPUT);
+  pinMode(PIN_BUTTON, INPUT_PULLUP);
+  pinMode(LED_BUILTIN, OUTPUT);
+  Serial.begin(115200);
+  MODEM.begin(115200);
+  MODEM.addMemoryForRead(modemRxBuffer, sizeof(modemRxBuffer));
+  tracegale.log = &Serial;
+  tracegale.intervalSeconds = 60;
+  tracegale.whileWaiting = checkButton;
+}
+
+void loop() {
+  digitalWrite(LED_BUILTIN, millis() / 500 % 2);
+  checkButton();
+  if (tracegale.due()) tracegale.checkIn();
+  if (tracegale.updateReady()) FUOTA.restart();
+}

@@ -1,0 +1,112 @@
+"""Makes tracegale_conf.h from the settings next to the sketch, before it is compiled:
+
+    fuota.py conf -sketch DIR -out DIR [-core DIR -teensy VERSION]
+
+They are tracegale.conf, as the web app gives it, and the token: in tracegale_token.h, which
+the examples bring, or in another .conf file. The sketch does not include tracegale_token.h,
+so that it can be left out of Git. The names of .conf files do not matter, so
+"tracegale (1).conf" and Notepad's "tracegale.conf.txt" do too. A sketch with its own
+tracegale_conf.h uses that.
+"""
+import os
+import re
+from pathlib import Path
+
+from fuota_common import fail, notice, options, sketch_sources, teensy_version
+
+HOST = "CONFIG_TRACEGALE_SERVER_HOST"
+TOKEN = "CONFIG_TRACEGALE_ENROLL_TOKEN"
+TOKEN_HEADER = "tracegale_token.h"
+
+HOST_LINE = re.compile(rb'^[ \t]*CONFIG_TRACEGALE_SERVER_HOST="([^"\r\n]*)"', re.M)
+CONF_INCLUDE = re.compile(rb'^[ \t]*#[ \t]*include[ \t]*"tracegale_conf\.h"', re.M)
+CONF_LINE = re.compile(r'(CONFIG_TRACEGALE_\w+)\s*=\s*("[^"]*"|[^"\s]+)', re.A)
+TOKEN_DEFINE = re.compile(r"^[ \t]*#[ \t]*define[ \t]+TRACEGALE_ENROLL_TOKEN\b[ \t]*([^\r\n]*?)[ \t]*(?://[^\r\n]*)?\r?$", re.M)
+TOKEN_VALUE = re.compile(r'"tge_[A-Za-z0-9_-]{43}"')
+
+
+def conf(args):
+    o = options("conf", args, "sketch", "out", "core", "teensy")
+    need_teensy(o.core, o.teensy)
+    os.makedirs(o.out, exist_ok=True)  # the compiler is told to look there in any case
+    header, own = Path(o.out, "tracegale_conf.h"), Path(o.sketch, "tracegale_conf.h")
+
+    if own.is_file() or not any(CONF_INCLUDE.search(text) for _, text in sketch_sources(o.sketch)):
+        header.unlink(missing_ok=True)
+        found = own.is_file() and HOST_LINE.search(own.read_bytes())
+        if found:
+            warn_example(found[1].decode("utf-8", "replace"))
+        return
+    lines, files = read_conf(o.sketch)
+    if not lines.get(HOST):
+        source = "             It is from the Tracegale web app: Devices > Enrollment keys."
+        # An example, or a new sketch: the IDE keeps it in its own temporary folder until it is saved.
+        if ".arduinoide-unsaved" in o.sketch.lower():
+            fail("this sketch is not saved yet. First choose File > Save As.\n"
+                 "             Then put tracegale.conf into the new folder, next to the .ino file.\n" + source)
+        fail(f"put tracegale.conf into the sketch's folder, {o.sketch}\n{source}")
+    made_from = " and ".join(files)
+    text = f"// Made from {made_from}. Change those, not this.\n" 'static const char TRACEGALE_CONF[] = R"CONF(\n'
+    text += "".join(f"{name}={lines[name]}\n" for name in sorted(lines)) + ')CONF";\n'
+    # Left alone if it is the same, or everything would be compiled again.
+    if not header.is_file() or header.read_bytes() != text.encode():
+        with open(os.open(header, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "wb") as f:
+            f.write(text.encode())
+    host = lines[HOST].strip('"')
+    notice(f"Tracegale server {host}, from {made_from}.")
+    warn_example(host)
+    if TOKEN not in lines:
+        notice(f"no token, so a new board cannot join. Paste it into {TOKEN_HEADER}, next to the sketch:")
+        notice('  #define TRACEGALE_ENROLL_TOKEN "tge_..."')
+
+
+def need_teensy(core, needed):
+    """Stops the build with any other Teensy package than the one that this version of FUOTA was
+    tested with. It brings the core, the compiler and Teensy's own libraries."""
+    found = teensy_version(core)
+    if needed and found != needed:
+        fail(f"Teensy {found} is installed, but this version of FUOTA was tested with {needed}.\n"
+             f"             Tools > Board > Boards Manager > Teensy: choose {needed}, then Install.")
+
+
+def warn_example(host):
+    if host == "example.com" or host.endswith(".example.com"):
+        notice(f"*** WARNING: THE TRACEGALE SERVER IS STILL THE EXAMPLE, {host}.")
+        notice("*** The board will not connect. Use the tracegale.conf from your web app.")
+
+
+def read_conf(folder):
+    """The settings of all .conf files and tracegale_token.h in the folder, and which files had any."""
+    lines, where, files = {}, {}, []
+    for name in sorted(os.listdir(folder)):
+        path = Path(folder, name)
+        if path.is_dir() or not name.lower().endswith((".conf", ".conf.txt")):
+            continue
+        data = path.read_bytes()
+        if data[:2] in (b"\xff\xfe", b"\xfe\xff"):
+            fail(f"save {name} as UTF-8")
+        for number, line in enumerate(data.decode("utf-8-sig", "replace").split("\n"), 1):
+            line = line.strip()
+            if not line.startswith("CONFIG_TRACEGALE_"):
+                continue
+            found = CONF_LINE.fullmatch(line)
+            if not found or ')CONF"' in found[2]:
+                fail(f'{name}, line {number}, is not like NAME="value"')  # not the line: it may be the token
+            key, value = found.groups()
+            if key == TOKEN and not TOKEN_VALUE.fullmatch(value):
+                fail(f'{name}, line {number}: the token must be all of "tge_..." from the web app, in quotes')
+            if lines.get(key, value) != value:
+                fail(f"{where[key]} and {name} have different values for {key}. Remove the old file.")
+            lines[key], where[key] = value, name
+            if name not in files:
+                files.append(name)
+    path = Path(folder, TOKEN_HEADER)
+    found = path.is_file() and TOKEN_DEFINE.search(path.read_text("utf-8", "replace"))
+    if found and found[1] != '""':
+        if not TOKEN_VALUE.fullmatch(found[1]):
+            fail(f'{TOKEN_HEADER}: the token must be all of "tge_..." from the web app, in quotes')
+        if lines.get(TOKEN, found[1]) != found[1]:
+            fail(f"{where[TOKEN]} and {TOKEN_HEADER} have different tokens. Remove the old one.")
+        lines[TOKEN] = found[1]
+        files.append(TOKEN_HEADER)
+    return lines, files

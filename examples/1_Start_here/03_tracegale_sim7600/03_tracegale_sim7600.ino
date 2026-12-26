@@ -1,0 +1,34 @@
+// Updates over 4G from a Tracegale server, with a SIM7600.
+//
+// Before the first Upload ("Updates over 4G" in the documentation explains it):
+//   1. File > Save As.
+//   2. Put tracegale.conf into the new folder.
+//   3. Paste your token into the tab tracegale_token.h.
+#define FUOTA_VERSION "1.0"  // each build adds a number: 1.0.0, 1.0.1, ...
+#include <FUOTA.h>
+#include <FuotaTracegale.h>
+#include "tracegale_conf.h"    // made by the build, from 2 and 3
+
+#define MODEM Serial7          // RX7 is pin 28, TX7 is pin 29
+
+FuotaTracegale tracegale(MODEM, TRACEGALE_CONF);
+static uint8_t modemRxBuffer[4096];
+
+void setup() {
+  pinMode(LED_BUILTIN, OUTPUT);
+  Serial.begin(115200);
+  MODEM.begin(115200);
+  MODEM.addMemoryForRead(modemRxBuffer, sizeof(modemRxBuffer));
+  tracegale.log = &Serial;            // shows each step
+  tracegale.intervalSeconds = 600;
+  LOG_INF("started, version %s", FUOTA.version());  // also in the web app, after a check-in
+}
+
+void loop() {
+  digitalWrite(LED_BUILTIN, millis() / 500 % 2);
+
+  // Your own code. It must be done with the modem here.
+
+  if (tracegale.due()) tracegale.checkIn();        // also downloads an update
+  if (tracegale.updateReady()) FUOTA.restart();    // installs it
+}

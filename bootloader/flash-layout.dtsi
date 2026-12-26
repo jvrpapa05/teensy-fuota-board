@@ -1,0 +1,35 @@
+/*
+ * Flash of the Teensy 4.1 (8 MB). The sketch's side of it is in
+ * arduino/linker/imxrt1062_t41_slot0.ld.
+ *
+ *   0x000000  MCUboot    256 KB   must be first: the chip's ROM starts it
+ *   0x040000  slot0        2 MB   the sketch that runs
+ *   0x240000  slot1        2 MB   the update that was received
+ *   0x440000  storage    3.5 MB   free for LittleFS_Program
+ *   0x7C0000  EEPROM     252 KB   Arduino's EEPROM library
+ *   0x7FF000  reserved     4 KB   Teensy's own
+ *
+ * Boards in the field cannot get a new layout over the air.
+ */
+&w25q64jvxgim {
+	partitions {
+		compatible = "fixed-partitions";
+		#address-cells = <1>;
+		#size-cells = <1>;
+
+		boot_partition: partition@0 {
+			label = "mcuboot";
+			reg = <0x00000000 DT_SIZE_K(256)>;
+		};
+
+		slot0_partition: partition@40000 {
+			label = "image-0";
+			reg = <0x00040000 DT_SIZE_M(2)>;
+		};
+
+		slot1_partition: partition@240000 {
+			label = "image-1";
+			reg = <0x00240000 DT_SIZE_M(2)>;
+		};
+	};
+};

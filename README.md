@@ -1,22 +1,50 @@
 # Teensy 4.1 (FUOTA) for Arduino IDE
 
+[![Release](https://github.com/jvrpapa05/teensy-fuota-board/actions/workflows/release.yml/badge.svg)](https://github.com/jvrpapa05/teensy-fuota-board/actions/workflows/release.yml)
+
 A board for Arduino IDE whose **Upload** puts [MCUboot](https://github.com/mcu-tools/mcuboot)
 and your signed sketch on a Teensy 4.1 together. After that the sketch can be updated without
 Upload, over USB or 4G, and a new version that does not work is rolled back.
 
-## Documentation
+## Install
 
-From version 0.3.0 it is in the zip: open `docs/index.html`.
+In Arduino IDE 2, paste this line into **File > Preferences > Additional boards manager URLs**:
 
-Installation, exercises, guides and reference are in [website/](website/docs/index.md), made
-for reading in a browser. With Python 3 on Linux:
-
-```sh
-cd website
-python3 -m venv venv && venv/bin/pip install -r requirements.txt
-venv/bin/zensical serve
+```
+https://www.pjrc.com/teensy/package_teensy_index.json,https://raw.githubusercontent.com/jvrpapa05/teensy-fuota-board/main/package_fuota_index.json
 ```
 
-Then open http://127.0.0.1:8000.
+Then install **Teensy 1.62.0** and **Teensy with FUOTA** in the Boards Manager.
+[With pictures](website/docs/start/install.md)
+
+## Where the files come from
+
+Nobody uploads the zips here by hand. [GitHub makes them](.github/workflows/release.yml) from
+the source in this repository, for everybody to see under
+[Actions](https://github.com/jvrpapa05/teensy-fuota-board/actions/workflows/release.yml):
+
+1. It downloads MCUboot, checks that it is the official source, unchanged, and builds
+   `mcuboot.hex`. The result must be the known one, byte for byte.
+2. It puts the package together: that `mcuboot.hex`, the library, the examples, and the Python
+   scripts that sign your sketch. On Windows, Python itself comes from python.org.
+3. It commits the zip and adds it to the list for the Boards Manager.
+
+| Source | |
+| --- | --- |
+| `bootloader/` | Our settings for MCUboot, the flash layout, and a few instructions that run before it |
+| `arduino/board/tools/` | The scripts that run on your PC |
+| `arduino/libraries/FUOTA/`, `examples/` | The library and the examples |
+| `tools/` | What the workflow runs. `tools/setup-zephyr.sh` and `bootloader/build.sh` build MCUboot on your own Linux PC |
+
+From version 0.14.0, GitHub also signs a statement for each zip. With its command-line tool:
+
+```sh
+gh attestation verify fuota-VERSION.zip --repo jvrpapa05/teensy-fuota-board
+```
+
+## Documentation
+
+It is in the zip `fuota-board-VERSION.zip`: open `docs/index.html`. The pages are also in
+[website/](website/docs/index.md).
 
 See [NOTICE](NOTICE) for what this is made from.
