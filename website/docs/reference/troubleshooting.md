@@ -25,10 +25,21 @@ icon: lucide/life-buoy
     - **`arm-none-eabi-gcc.exe`:** Teensy's own compiler. In Teensy 1.62.0 its digital signature is damaged. The normal
       **Teensy 4.1** board fails on that PC too.
 
-    On a company's PC, ask the administrator to allow the folder `AppData\Local\Arduino15\packages\teensy`. On your own, it is
-    probably **Smart App Control**, in **Windows Security > App & browser control**. It allows no exceptions for single programs,
-    and turning it off lowers the protection of the whole PC. Or leave that PC as it is, and let
-    [GitHub build](../guides/automatic-builds.md) the sketch.
+    **On your own PC** it is Smart App Control. It allows no exceptions for single programs, only on or off:
+
+    1. Open **Windows Security > App & browser control > Smart App Control settings**.
+    2. Choose **Off**, and build again.
+
+        ![Smart App Control in Windows Security, turned off](../assets/install/smart-app-control.png){ .shot width="640" }
+
+    !!! warning "It protects the whole PC"
+
+        While it is off, Windows no longer stops other programs that it does not trust. You can choose **On** again in the same
+        place, but then the compiler is blocked again too. On an older Windows 11 it may stay off until Windows is installed again.
+
+    **On a company's PC**, ask the administrator to allow the folder `AppData\Local\Arduino15\packages\teensy`.
+
+    **To leave the PC as it is**, let [GitHub build](../guides/automatic-builds.md) the sketch.
 
 ??? failure "python3 is not found, on a Mac or Linux"
 
