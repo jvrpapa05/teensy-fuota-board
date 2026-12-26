@@ -67,3 +67,24 @@
 /* A table with nothing in its heading row has no heading row. */
 .md-typeset table:not([class]) thead:not(:has(th:not(:empty))) { display: none; }
 .md-typeset dt { font-weight: 700; }
+
+/* The flash layouts, drawn to scale: the "flex" of a part is its KB. The colours differ for colour-blind readers too. */
+.md-typeset .flash { --sketch: #0f7f63; --update: #2a62c9; --files: #c2500e; --rest: #8b9591; margin: 1.2rem 0 1.6rem; container-type: inline-size; }
+[data-md-color-scheme="slate"] .md-typeset .flash { --sketch: #1a8567; --update: #3672cc; --rest: #6f7a76; }
+.md-typeset .flash p { margin: .7rem 0 .25rem; font-size: .7rem; font-weight: 700; }
+.md-typeset .flash .sketch { --part: var(--sketch); }
+.md-typeset .flash .update { --part: var(--update); }
+.md-typeset .flash .files { --part: var(--files); }
+.md-typeset .flash-bar { display: flex; gap: 2px; height: 2.2rem; }
+.md-typeset .flash-bar span {
+  display: flex; flex-direction: column; justify-content: center; min-width: 2px;
+  border-radius: 3px; background: var(--part, var(--rest));
+  color: #fff; font-size: .6rem; line-height: 1.35; text-align: center; white-space: nowrap;
+}
+.md-typeset .flash .flash-key { display: flex; flex-wrap: wrap; gap: .2rem .9rem; margin-top: .7rem; font-size: .64rem; font-weight: 400; }
+.md-typeset .flash-key span::before {
+  content: ""; display: inline-block; width: .6rem; height: .6rem; margin-right: .35rem;
+  border-radius: 2px; background: var(--part, var(--rest));
+}
+/* On a phone the names do not fit in the small parts, so only the sizes stay there. */
+@container (max-width: 28rem) { .md-typeset .flash-bar b { display: none; } }

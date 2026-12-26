@@ -5,7 +5,37 @@ description: Give the sketch or the files more of the 8 MB of flash, with Tools 
 
 # Flash layout
 
-**Tools > Flash layout** divides the flash between your sketch and your files:
+**Tools > Flash layout** divides the 8 MB of flash between your sketch and your files:
+
+<div class="flash" role="img" aria-label="The three layouts, drawn to scale. The table below has the sizes.">
+  <p>Standard</p>
+  <div class="flash-bar">
+    <span style="flex: 256" title="MCUboot, 256 KB"></span>
+    <span class="sketch" style="flex: 2048"><b>Sketch</b> 2 MB</span>
+    <span class="update" style="flex: 2048"><b>Update</b> 2 MB</span>
+    <span style="flex: 32" title="Tracegale, 32 KB"></span>
+    <span class="files" style="flex: 3552"><b>Files</b> 3.5 MB</span>
+    <span style="flex: 256" title="EEPROM library, 252 KB"></span>
+  </div>
+  <p>More files</p>
+  <div class="flash-bar">
+    <span style="flex: 256" title="MCUboot, 256 KB"></span>
+    <span class="sketch" style="flex: 1024"><b>Sketch</b> 1 MB</span>
+    <span class="update" style="flex: 1024"><b>Update</b> 1 MB</span>
+    <span style="flex: 32" title="Tracegale, 32 KB"></span>
+    <span class="files" style="flex: 5600"><b>Files</b> 5.5 MB</span>
+    <span style="flex: 256" title="EEPROM library, 252 KB"></span>
+  </div>
+  <p>Largest sketch</p>
+  <div class="flash-bar">
+    <span style="flex: 256" title="MCUboot, 256 KB"></span>
+    <span class="sketch" style="flex: 3824"><b>Sketch</b> 3.7 MB</span>
+    <span class="update" style="flex: 3824"><b>Update</b> 3.7 MB</span>
+    <span style="flex: 32" title="Tracegale, 32 KB"></span>
+    <span style="flex: 256" title="EEPROM library, 252 KB"></span>
+  </div>
+  <p class="flash-key"><span class="sketch">Sketch</span> <span class="update">Update</span> <span class="files">Files</span> <span>MCUboot, Tracegale and EEPROM</span></p>
+</div>
 
 | Choice | Sketch | Update | Files (LittleFS) | For |
 | --- | --- | --- | --- | --- |
