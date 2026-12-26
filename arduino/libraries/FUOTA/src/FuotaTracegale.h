@@ -72,7 +72,8 @@ private:
     uint8_t haveKey, phase, outcome, failures;
     uint32_t certLen, imageRef, size, checkpoint;
     uint8_t sha[32];                   // of the update the last six fields are about
-    uint8_t cert[1024];
+    uint8_t cert[992];
+    uint8_t id[32];                    // of the same update, see imageId(); before 0.16.0 the end of cert
     uint32_t crc;
   };
   static_assert(sizeof(State) % 8 == 0, "flash is written in units of 8 bytes");

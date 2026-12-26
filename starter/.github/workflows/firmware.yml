@@ -12,6 +12,7 @@ permissions:
 
 env:
   SKETCH: MySketch            # the folder that holds MySketch.ino
+  UPDATES: signed             # or encrypted, see "Encrypted updates" in the documentation
   LIBRARIES: ""               # from the Library Manager, such as "ArduinoJson@7.4.2 TinyGPSPlus@1.1.0"
 
 jobs:
@@ -29,6 +30,7 @@ jobs:
         env:
           KEY: ${{ github.event_name == 'pull_request' && 'dev' || 'own' }}
           FUOTA_SIGNING_KEY: ${{ github.event_name != 'pull_request' && secrets.FUOTA_SIGNING_KEY || '' }}
+          FUOTA_ENCRYPTION_KEY: ${{ github.event_name != 'pull_request' && secrets.FUOTA_ENCRYPTION_KEY || '' }}
           TRACEGALE_TOKEN: ${{ github.event_name != 'pull_request' && secrets.TRACEGALE_TOKEN || '' }}
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -17,7 +17,7 @@ recipe.hooks.sketch.prebuild.1.pattern="{teensytools.path}precompile_helper" "{b
 
 # The .hex that Upload sends: MCUboot and the signed sketch. The .VERSION.update.bin is for FUOTA,
 # and the .VERSION.elf is the same .elf for looking up crashes.
-recipe.objcopy.hex.pattern={fuota.tool} pack -elf "{build.path}/{build.project_name}.elf" -boot "{fuota.path}/mcuboot.hex" -key {build.fuota.key} -devkey "{fuota.path}/keys/development-key.pem" -sketch "{build.source.path}" -hex "{build.path}/{build.project_name}.hex" -name "{build.path}/{build.project_name}"
+recipe.objcopy.hex.pattern={fuota.tool} pack -elf "{build.path}/{build.project_name}.elf" -boot "{fuota.path}/mcuboot.hex" -key {build.fuota.key} -devkey "{fuota.path}/keys/development-key.pem" -sketch "{build.source.path}" -hex "{build.path}/{build.project_name}.hex" -name "{build.path}/{build.project_name}" -updates {build.fuota.updates}
 recipe.hooks.objcopy.postobjcopy.1.pattern=
 
 # What the sketch takes. Teensy's own report does not know about MCUboot and the slots.

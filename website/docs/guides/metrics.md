@@ -32,13 +32,22 @@ void loop() {
 
 Nothing is lost when a check-in fails: the next one sends it. A restart loses what was not sent yet.
 
+!!! tip "Does your sketch save files?"
+
+    Then watch the space they take. It shows a board that measures but cannot send:
+
+    ``` cpp
+    TRACEGALE_METRIC_GAUGE_DEFINE(files_used_kb);
+    TRACEGALE_METRIC_SET(files_used_kb, myfs.usedSize() / 1024); // myfs: your LittleFS_Program
+    ```
+
 ## What every board sends by itself
 
 | In the web app | |
 | --- | --- |
 | Uptime | Since the last restart |
-| Free heap, lowest free heap | For `malloc()`, `new` and `String`, in RAM2 |
-| Least unused stack | For local variables, in RAM1. Near 0, the sketch is about to crash |
+| Free memory, lowest free memory | What is left in **RAM2**, for `malloc()`, `new`, `String` and network buffers. If it goes down day after day, the sketch does not give memory back |
+| Least unused stack | What was always left in **RAM1**, for local variables. Near 0, the sketch is about to crash |
 | Failed check-ins, check-in time | How well the board reaches the server |
 
 There is nothing to do in the sketch.

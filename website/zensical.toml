@@ -32,6 +32,7 @@ nav = [
     "guides/index.md",
     "guides/version.md",
     "guides/signing-key.md",
+    "guides/encrypted-updates.md",
     "guides/automatic-builds.md",
     "guides/tracegale.md",
     "guides/logs-and-crashes.md",

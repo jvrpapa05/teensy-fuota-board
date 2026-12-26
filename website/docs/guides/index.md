@@ -12,6 +12,12 @@ icon: lucide/book-open
 
     Make it, back it up, and what happens if it is lost.
 
+-   :lucide-lock:{ .lg .middle } **[Encrypted updates](encrypted-updates.md)**
+
+    ---
+
+    Files that only your own boards can read.
+
 -   :lucide-workflow:{ .lg .middle } **[Automatic builds](automatic-builds.md)**
 
     ---

@@ -8,6 +8,8 @@
 # LIBRARIES           names for the Library Manager, may be empty
 # KEY                 own, or dev: the public development key
 # FUOTA_SIGNING_KEY   for own: the contents of fuota-signing-key.pem
+# UPDATES             signed or encrypted
+# FUOTA_ENCRYPTION_KEY  the contents of fuota-encryption-key.pem. For encrypted, and for the .hex of new boards
 # TRACEGALE_TOKEN     with Tracegale: the enrollment token, tge_...
 set -euo pipefail
 die() { echo "::error::$*" >&2; exit 1; }
@@ -41,6 +43,11 @@ if [[ ${KEY:-own} == own ]]; then
 	(umask 077; printf '%s\n' "$FUOTA_SIGNING_KEY" > "$FUOTA_KEY")
 fi
 unset FUOTA_SIGNING_KEY
+encryption_key=${FUOTA_ENCRYPTION_KEY:-}
+export FUOTA_ENCRYPTION_KEY="$work/encryption-key.pem"
+[[ -z $encryption_key ]] || (umask 077; printf '%s\n' "$encryption_key" > "$FUOTA_ENCRYPTION_KEY")
+[[ -n $encryption_key || ${UPDATES:-signed} == signed || ${KEY:-own} == dev ]] || die "The secret FUOTA_ENCRYPTION_KEY is missing. See .github/fuota/README.md."
+unset encryption_key
 
 # A copy, so that nothing secret is left in the repository's folder.
 cp -r "$SKETCH" "$work/$name"
@@ -64,7 +71,7 @@ echo "::endgroup::"
 
 more=()
 [[ ! -d libraries ]] || more=(--libraries "$repo/libraries")
-CI=true "$cli" compile --fqbn fuota:avr:teensy41 --build-property "build.fuota.key=${KEY:-own}" --build-path "$work/build" "${more[@]}" "$work/$name"
+CI=true "$cli" compile --fqbn "fuota:avr:teensy41:fuotaupdates=${UPDATES:-signed}" --build-property "build.fuota.key=${KEY:-own}" --build-path "$work/build" "${more[@]}" "$work/$name"
 
 # SKETCH.ino.VERSION.update.bin
 updates=("$work/build/$name.ino."*.update.bin)

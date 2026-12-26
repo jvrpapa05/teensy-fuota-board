@@ -25,6 +25,17 @@ rev=$(git -C "$ws/zephyr" rev-parse HEAD)
 key="$REPO_DIR/keys/signing-key.pub.pem"
 [[ -f "$key" ]] || die "no $key; see tools/new-key.sh"
 
+# For BOOT_ENCRYPT_IMAGE: the private key whose 32 bytes are "FUOTA placeholder, gets replaced".
+mkdir -p "$REPO_DIR/build/bootloader"
+placeholder="$REPO_DIR/build/bootloader/placeholder.pem"
+python3 -I - "$REPO_DIR/arduino/board/tools" > "$placeholder" <<'END'
+import sys
+sys.path.insert(0, sys.argv[1])
+from fuota_encrypt import PLACEHOLDER
+from fuota_key import Key
+print(Key(int.from_bytes(PLACEHOLDER, "big")).private_pem(), end="")
+END
+
 export ZEPHYR_TOOLCHAIN_VARIANT=zephyr
 : "${ZEPHYR_SDK_INSTALL_DIR:=$HOME/zephyr-sdk-$ZEPHYR_SDK_VERSION}"
 export ZEPHYR_SDK_INSTALL_DIR
@@ -34,7 +45,7 @@ out="$REPO_DIR/build/bootloader"
 	"-DEXTRA_CONF_FILE=$REPO_DIR/bootloader/mcuboot.conf$quiet" \
 	"-DEXTRA_DTC_OVERLAY_FILE=$REPO_DIR/bootloader/flash-layout.dtsi" \
 	"-DEXTRA_ZEPHYR_MODULES=$REPO_DIR/bootloader/module" \
-	"-DCONFIG_BOOT_SIGNATURE_KEY_FILE=\"$key\"")
+	"-DCONFIG_BOOT_SIGNATURE_KEY_FILE=\"$key\"" "-DCONFIG_BOOT_ENCRYPTION_KEY_FILE=\"$placeholder\"")
 cp "$out/$name/zephyr/zephyr.hex" "$out/$name.hex"
 echo "Built $out/$name.hex"
 if [[ $name == mcuboot ]]; then

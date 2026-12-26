@@ -6,7 +6,8 @@ icon: lucide/key-round
 
 Every sketch is signed, and a board only installs updates signed with the key it got at its last **Upload**.
 
-That key is yours, and nobody else has it. The first build makes it.
+That key is yours, and nobody else has it. The first build makes it, together with a second one for
+[encrypted updates](encrypted-updates.md).
 
 | Tools > Signing key | |
 | --- | --- |
@@ -64,8 +65,8 @@ Choose **Tools > Signing key > Your key, and show its public key**, press **Veri
 
 ## Looking after it
 
-- [ ] A copy in a safe place, such as a password manager
-- [ ] The same file on every PC that builds for these boards
+- [ ] A copy of **both** `.pem` files in a safe place, such as a password manager
+- [ ] The same files on every PC that builds for these boards
 - [ ] Not in Git, not in an email, and not in a sketch folder that you share
 
 !!! danger "If it is lost"

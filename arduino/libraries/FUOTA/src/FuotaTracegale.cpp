@@ -21,6 +21,7 @@ extern "C" int default_CSPRNG(uint8_t *out, unsigned int len) {
 
 static const uint32_t STATE_MAGIC = 0x31544746;  // "FGT1"
 static const uint32_t UPDATE = FUOTA_SLOT1 + FUOTA_SECTOR;
+static const uint32_t MCUBOOT = 0x60000000;
 static const uint32_t CHECKPOINT = 0x10000;      // what a power cut can cost
 static const uint32_t TRIAL_MS = 15 * 60 * 1000;
 static const uint32_t REPLY_MS = 30000;
@@ -73,29 +74,105 @@ static void sha256(uint32_t addr, uint32_t len, uint8_t out[32]) {
   tg_sha256_final(&ctx, out);
 }
 
+// The hash of all but the code: of the header, and of what follows the code. It is the same before
+// and after MCUboot has decrypted the code, and no two updates have the same.
+static bool imageId(uint32_t image, uint32_t size, uint8_t out[32]) {
+  const uint8_t *data = (const uint8_t *)image;
+  uint32_t codeSize, headerSize = data[8] | data[9] << 8;
+  memcpy(&codeSize, data + 12, 4);
+  if (size < 32 || headerSize < 32 || headerSize >= size || codeSize >= size - headerSize) return false;
+  tg_sha256 ctx;
+  tg_sha256_init(&ctx);
+  tg_sha256_update(&ctx, data, 32);
+  tg_sha256_update(&ctx, data + headerSize + codeSize, size - headerSize - codeSize);
+  tg_sha256_final(&ctx, out);
+  return true;
+}
+
+// Looks for the only place in MCUboot with these bytes. Returns its address, or 0.
+static uint32_t inMcuboot(const uint8_t *bytes, uint32_t length, uint32_t room) {
+  for (uint32_t at = MCUBOOT; at < FUOTA_SLOT0 - length - room; at++) {
+    if (!memcmp((const void *)at, bytes, length)) return at;
+  }
+  return 0;
+}
+
+// After the code: a head of 4 bytes, and then entries of type, length and data. Returns the data of
+// the one with this type and length, or NULL.
+static const uint8_t *imageEntry(uint32_t image, uint32_t size, uint32_t type, uint32_t length) {
+  const uint8_t *data = (const uint8_t *)image;
+  uint32_t codeSize;
+  memcpy(&codeSize, data + 12, 4);
+  uint64_t at = (uint64_t)(data[8] | data[9] << 8) + codeSize + 4;
+  while (at + 4 <= size) {
+    uint32_t entryType = data[at] | data[at + 1] << 8, entryLength = data[at + 2] | data[at + 3] << 8;
+    if (at + 4 + entryLength > size) return nullptr;
+    if (entryType == type) return entryLength == length ? data + at + 4 : nullptr;
+    at += 4 + entryLength;
+  }
+  return nullptr;
+}
+
 // Is the update signed with the key that Upload put into MCUboot? MCUboot refuses any other,
 // but cannot say so. True also if that cannot be told.
 static bool signedForThisBoard(uint32_t image, uint32_t size) {
   static const uint8_t keyStart[] = {  // how a P-256 public key begins
     0x30, 0x59, 0x30, 0x13, 0x06, 0x07, 0x2A, 0x86, 0x48, 0xCE, 0x3D, 0x02, 0x01, 0x06,
     0x08, 0x2A, 0x86, 0x48, 0xCE, 0x3D, 0x03, 0x01, 0x07, 0x03, 0x42, 0x00, 0x04};
-  const uint32_t KEY_SIZE = 91, MCUBOOT = 0x60000000;
-  const uint8_t *data = (const uint8_t *)image;
-  uint32_t key = MCUBOOT, codeSize;
-  while (key < FUOTA_SLOT0 - KEY_SIZE && memcmp((const void *)key, keyStart, sizeof(keyStart))) key++;
-  if (key == FUOTA_SLOT0 - KEY_SIZE) return true;
+  const uint32_t KEY_SIZE = 91;
+  uint32_t key = inMcuboot(keyStart, sizeof(keyStart), KEY_SIZE);
+  const uint8_t *signer = imageEntry(image, size, 0x01, 32);
+  if (!key || !signer) return true;
   uint8_t hash[32];
   sha256(key, KEY_SIZE, hash);
+  return !memcmp(signer, hash, sizeof(hash));
+}
 
-  // After the code: a head of 4 bytes, and then entries of type, length and data.
-  memcpy(&codeSize, data + 12, 4);
-  uint64_t at = (uint64_t)(data[8] | data[9] << 8) + codeSize + 4;
-  while (at + 4 <= size) {
-    uint32_t type = data[at] | data[at + 1] << 8, length = data[at + 2] | data[at + 3] << 8;
-    if (type == 1 && length == sizeof(hash) && at + 4 + length <= size) return !memcmp(data + at + 4, hash, sizeof(hash));
-    at += 4 + length;
-  }
-  return true;
+static void hmac(const uint8_t *key, uint32_t keyLength, const uint8_t *a, uint32_t aLength, const uint8_t *b, uint32_t bLength,
+                 uint8_t out[32]) {
+  uint8_t pad[64] = {};
+  memcpy(pad, key, keyLength);  // never more than 32 here
+  tg_sha256 ctx;
+  for (uint8_t &p : pad) p ^= 0x36;
+  tg_sha256_init(&ctx);
+  tg_sha256_update(&ctx, pad, sizeof(pad));
+  tg_sha256_update(&ctx, a, aLength);
+  tg_sha256_update(&ctx, b, bLength);
+  tg_sha256_final(&ctx, out);
+  for (uint8_t &p : pad) p ^= 0x36 ^ 0x5C;
+  tg_sha256_init(&ctx);
+  tg_sha256_update(&ctx, pad, sizeof(pad));
+  tg_sha256_update(&ctx, out, 32);
+  tg_sha256_final(&ctx, out);
+}
+
+// Can MCUboot decrypt the update, with the key that Upload put into it? It does the same as
+// MCUboot up to the point where that shows: at the seal on the update's own key.
+static bool opensOnThisBoard(uint32_t image, uint32_t size) {
+  static const uint8_t keyStart[] = {  // how MCUboot keeps a private key
+    0x30, 0x13, 0x06, 0x07, 0x2A, 0x86, 0x48, 0xCE, 0x3D, 0x02, 0x01, 0x06, 0x08, 0x2A, 0x86, 0x48, 0xCE, 0x3D, 0x03,
+    0x01, 0x07, 0x04, 0x6D, 0x30, 0x6B, 0x02, 0x01, 0x01, 0x04, 0x20};
+  uint32_t flags;
+  memcpy(&flags, (const uint8_t *)image + 16, 4);
+  if (!(flags & 0x04)) return true;  // not encrypted
+  uint32_t key = inMcuboot(keyStart, sizeof(keyStart), 32);
+  const uint8_t *entry = imageEntry(image, size, 0x32, 65 + 32 + 16);  // a public key, the seal, and the locked key
+  if (!key || !entry) return false;
+  uint8_t secret[32], first[32], second[32], seal[32], sealKey[32];
+  static const uint8_t none[32] = {}, info[] = "MCUBoot_ECIES_v1\x01";
+  if (uECC_valid_public_key(entry + 1, uECC_secp256r1()) ||
+      !uECC_shared_secret(entry + 1, (const uint8_t *)key + sizeof(keyStart), secret, uECC_secp256r1())) return false;
+  hmac(none, 32, secret, 32, nullptr, 0, secret);  // HKDF
+  hmac(secret, 32, info, 17, nullptr, 0, first);
+  uint8_t more[32 + 17];
+  memcpy(more, first, 32);
+  memcpy(more + 32, info, 16);
+  more[48] = 2;
+  hmac(secret, 32, more, sizeof(more), nullptr, 0, second);
+  memcpy(sealKey, first + 16, 16);
+  memcpy(sealKey + 16, second, 16);
+  hmac(sealKey, 32, entry + 65 + 32, 16, nullptr, 0, seal);
+  return !memcmp(seal, entry + 65, sizeof(seal));
 }
 
 // Version a is older than version b; both are in MCUboot's header format.
@@ -653,9 +730,10 @@ bool FuotaTracegale::conclude(uint8_t outcome) {
 // What became of an update that was to be installed by the last restart?
 bool FuotaTracegale::settle() {
   if (state.phase == INSTALLING && !FUOTA.pending()) {
-    uint8_t sha[32];
+    // An encrypted one is known by its id. A sketch from before 0.16.0 did not note that.
+    uint8_t sha[32], id[32];
     sha256(FUOTA_SLOT0, state.size, sha);
-    if (!memcmp(sha, state.sha, 32)) {
+    if (!memcmp(sha, state.sha, 32) || (imageId(FUOTA_SLOT0, state.size, id) && !memcmp(id, state.id, 32))) {
       if (FUOTA.onTrial()) return true;  // not known yet
       if (!conclude(INSTALLED)) return false;
     } else {
@@ -794,6 +872,12 @@ bool FuotaTracegale::download(uint32_t maxSeconds) {
     state.failures = 2;  // with this one 3: trying again cannot help
     return conclude(NOT_STARTED) && settle();
   }
+  if (!opensOnThisBoard(UPDATE, state.size)) {
+    say("the update is encrypted, and this board does not have the key for it. Upload over USB once with your encryption key");
+    state.failures = 2;
+    return conclude(NOT_STARTED) && settle();
+  }
+  if (!imageId(UPDATE, state.size, state.id)) return conclude(NOT_AN_IMAGE) && settle();
   // Noted first: after a power cut in between it counts as not started, and is tried again.
   state.phase = INSTALLING;
   total = 0;

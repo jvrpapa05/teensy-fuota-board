@@ -2,11 +2,12 @@
 """Signs the sketch for MCUboot, and joins the two:
 
     fuota.py pack -elf SKETCH.elf -boot mcuboot.hex -key dev|own|show -devkey FILE -sketch DIR
-                  -hex OUT.hex -name SKETCH.ino
+                  -hex OUT.hex -name SKETCH.ino [-updates signed|encrypted|newkey]
 
 -hex gets MCUboot and the sketch, for USB. SKETCH.ino.VERSION.update.bin is the signed sketch,
 for FUOTA, and SKETCH.ino.VERSION.elf a copy for looking up crashes. With "show" the key is as
-with "own", and its public half is printed.
+with "own", and its public half is printed. With "encrypted", only boards that have your encryption
+key can open the update. -hex always has that key, if there is one, and is never encrypted.
 """
 import hashlib
 import os
@@ -15,19 +16,24 @@ import struct
 from pathlib import Path
 
 from fuota_common import FLASH, HEADER, SLOT0, SLOT_SIZE, USABLE, Elf, fail, notice, options, read_hex, sketch_sources, write_hex
-from fuota_key import PUBLIC_START, load_key
+from fuota_encrypt import PLACEHOLDER, encrypt
+from fuota_key import PUBLIC_START, load_encryption_key, load_key
 
 
 def pack(args):
-    o = options("pack", args, "elf", "boot", "key", "devkey", "sketch", "hex", "name")
+    o = options("pack", args, "elf", "boot", "key", "devkey", "sketch", "hex", "name", "updates")
     code = load_sketch(o.elf)
     key = load_key("own" if o.key == "show" else o.key or "dev", o.devkey, o.sketch)
+    encryption_key = load_encryption_key("dev" if o.key in ("dev", "") else "own", o.devkey, o.sketch, o.updates or "signed")
     version = find_version(o.sketch)
     image = signed(code, version, key)
-    boot = with_key(read_hex(o.boot), key)
-    write_versioned(o.name, version, o.elf, image)
+    boot = with_encryption_key(with_key(read_hex(o.boot), key), encryption_key)
+    encrypted = o.updates == "encrypted"
+    write_versioned(o.name, version, o.elf, signed(code, version, key, encryption_key) if encrypted else image)
     write_hex(o.hex, [(FLASH, boot), (SLOT0, image)])
     notice("version %d.%d.%d" % version)
+    if encrypted:
+        notice("the update is ENCRYPTED. Boards must have had an Upload with this encryption key, by FUOTA 0.16.0 or newer.")
     if o.key in ("dev", ""):
         notice("signed with the DEVELOPMENT key, which is public: for automatic tests only, not for a product.")
     if o.key == "show":
@@ -64,14 +70,21 @@ def load_sketch(path):
     return code
 
 
-def signed(code, version, key):
-    """What `imgtool sign` makes: header, code, then its hash, the key's hash and the signature."""
-    image = bytearray(struct.pack("<2I2H2I2BH", 0x96F3B83D, 0, HEADER, 0, len(code), 0, *version).ljust(HEADER, b"\0"))
+ENCRYPTED_AES128 = 4  # a flag in the header
+
+
+def signed(code, version, key, encryption_key=None):
+    """What `imgtool sign` makes: header, code, then its hash, the key's hash and the signature. With an
+    encryption key as `imgtool sign -E`: the hash and the signature are of the code before that."""
+    flags = ENCRYPTED_AES128 if encryption_key else 0
+    image = bytearray(struct.pack("<2I2H2I2BH", 0x96F3B83D, 0, HEADER, 0, len(code), flags, *version).ljust(HEADER, b"\0"))
     image += code
     digest = hashlib.sha256(image).digest()
-    entries = b""
-    for kind, data in ((0x10, digest), (0x01, hashlib.sha256(key.public_der()).digest()), (0x22, key.sign(digest))):
-        entries += struct.pack("<2H", kind, len(data)) + data
+    parts = [(0x10, digest), (0x01, hashlib.sha256(key.public_der()).digest()), (0x22, key.sign(digest))]
+    if encryption_key:
+        image[HEADER:], locked_key = encrypt(bytes(code), encryption_key.public)
+        parts.append((0x32, locked_key))
+    entries = b"".join(struct.pack("<2H", kind, len(data)) + data for kind, data in parts)
     image += struct.pack("<2H", 0x6907, 4 + len(entries)) + entries
     if len(image) > USABLE:
         fail(f"the sketch is too large: {len(image)} bytes; at most {USABLE} fit")
@@ -84,6 +97,17 @@ def with_key(boot, key):
         fail("cannot find the key in MCUboot")
     at, public = boot.index(PUBLIC_START), key.public_der()
     boot[at:at + len(public)] = public
+    return boot
+
+
+def with_encryption_key(boot, key):
+    """MCUboot with this private key in place of the placeholder. Without a key that one stays, and
+    the library knows by it that the board opens no encrypted updates."""
+    if boot.count(PLACEHOLDER) != 1:
+        fail("cannot find the encryption key in MCUboot")
+    if key:
+        at = boot.index(PLACEHOLDER)
+        boot[at:at + 32] = key.secret.to_bytes(32, "big")
     return boot
 
 

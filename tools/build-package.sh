@@ -37,6 +37,7 @@ cp -r "$REPO_DIR"/examples/* "$to/libraries/FUOTA/examples/"
 {
 	echo "# Made by tools/build-package.sh from the boards.txt of Teensyduino $TEENSY_CORE_VERSION."
 	echo "menu.fuotakey=Signing key"
+	echo "menu.fuotaupdates=Updates"
 	grep '^menu\.' "$teensy/boards.txt"
 	grep '^teensy41\.' "$teensy/boards.txt" |
 		sed -e 's/^teensy41\.name=.*/teensy41.name=Teensy 4.1 (FUOTA)/' \
@@ -51,6 +52,12 @@ cp -r "$REPO_DIR"/examples/* "$to/libraries/FUOTA/examples/"
 	echo "teensy41.menu.fuotakey.own.build.fuota.key=own"
 	echo "teensy41.menu.fuotakey.show=Your key, and show its public key"
 	echo "teensy41.menu.fuotakey.show.build.fuota.key=show"
+	echo "teensy41.menu.fuotaupdates.signed=Signed"
+	echo "teensy41.menu.fuotaupdates.signed.build.fuota.updates=signed"
+	echo "teensy41.menu.fuotaupdates.encrypted=Signed and encrypted"
+	echo "teensy41.menu.fuotaupdates.encrypted.build.fuota.updates=encrypted"
+	echo "teensy41.menu.fuotaupdates.newkey=Make an encryption key"
+	echo "teensy41.menu.fuotaupdates.newkey.build.fuota.updates=newkey"
 } > "$to/boards.txt"
 for want in 'core=teensy:teensy4' 'imxrt1062_t41_slot0.ld' 'tool=teensy:teensyloader' 'flags.cpp="-I{build.path}/fuota"'; do
 	grep -q "$want" "$to/boards.txt" || die "Teensy's boards.txt has changed: no $want"

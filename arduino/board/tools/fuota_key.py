@@ -166,15 +166,20 @@ def parse_key(text, path):
 # --- which key ---
 
 KEY_NAME = "fuota-signing-key.pem"
+ENCRYPTION_NAME = "fuota-encryption-key.pem"
 
 
-def own_key_path(sketch):
+def own_key_path(sketch, name=KEY_NAME, variable="FUOTA_KEY"):
     """$FUOTA_KEY, or else the key in the sketch's folder, or else the one in the home folder."""
-    if os.environ.get("FUOTA_KEY"):
-        return Path(os.environ["FUOTA_KEY"])
-    if sketch and Path(sketch, KEY_NAME).is_file():
-        return Path(sketch, KEY_NAME)
-    return Path.home() / KEY_NAME
+    if os.environ.get(variable):
+        return Path(os.environ[variable])
+    if sketch and Path(sketch, name).is_file():
+        return Path(sketch, name)
+    return Path.home() / name
+
+
+def encryption_key_path(sketch):
+    return own_key_path(sketch, ENCRYPTION_NAME, "FUOTA_ENCRYPTION_KEY")
 
 
 def load_key(which, development_key, sketch):
@@ -184,7 +189,7 @@ def load_key(which, development_key, sketch):
         if not path.exists():
             if os.environ.get("CI"):  # boards out there would refuse what a new key signs
                 fail(f"there is no signing key at {path}, and an automatic build must not make a new one")
-            new_key(path)
+            new_keys(path, encryption_key_path(sketch))
         notice(f"signed with your key, {path}")
         if path == in_sketch:
             notice("*** THE KEY IS IN THE SKETCH'S FOLDER. It goes along when you copy, zip or share that")
@@ -198,11 +203,46 @@ def load_key(which, development_key, sketch):
     return parse_key(path.read_text("ascii", "replace"), path)
 
 
-def new_key(path):
+def load_encryption_key(which, development_key, sketch, wanted):
+    """The key that boards open encrypted updates with, or None. It is only ever made together with
+    the first signing key, or when the user asks for it: with another one than the boards have,
+    they would refuse every encrypted update."""
+    if which == "dev":
+        return parse_key(Path(development_key).read_text("ascii"), development_key)
+    path = encryption_key_path(sketch)
+    if wanted == "newkey":
+        if path.exists():
+            fail(f"there is an encryption key already, {path}.\n"
+                 "             It stays as it is. Now choose Tools > Updates > Signed, or Signed and encrypted.")
+        if os.environ.get("CI"):
+            fail("an automatic build must not make a new encryption key")
+        write_key(path)
+        notice(f"*** MADE A NEW ENCRYPTION KEY: {path}")
+        notice("*** Back it up and keep it secret, next to your signing key. Boards can open encrypted")
+        notice("*** updates after an Upload with it. Now choose Tools > Updates > Signed and encrypted.")
+    if path.exists():
+        return parse_key(path.read_text("ascii", "replace"), path)
+    if wanted == "encrypted":
+        fail(f"there is no encryption key at {path}.\n"
+             "             If you have a copy, put it there. Boards can only open what is made with the key they have.\n"
+             "             If you never had one, choose Tools > Updates > Make an encryption key, once.")
+    notice("no encryption key, so a board cannot open encrypted updates after this Upload. Signed ones work.")
+    return None
+
+
+def write_key(path):
     key = Key(secrets.randbelow(N - 1) + 1)
     # Only for you to read, and never over a key that is there.
     with open(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w", encoding="ascii", newline="\n") as f:
         f.write(key.private_pem())
+
+
+def new_keys(path, encryption_path):
+    """The very first build: both keys, so that every board can open encrypted updates later."""
+    write_key(path)
     notice(f"*** MADE A NEW SIGNING KEY: {path}")
-    notice("*** Back it up and keep it secret. Without it, boards that have it take no more")
-    notice("*** updates, only Upload. If you already have a key, put it there instead.")
+    if not encryption_path.exists():
+        write_key(encryption_path)
+        notice(f"*** AND AN ENCRYPTION KEY: {encryption_path}")
+    notice("*** Back up both and keep them secret. Without the signing key, boards that have it take")
+    notice("*** no more updates, only Upload. If you already have keys, put them there instead.")

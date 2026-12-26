@@ -23,8 +23,8 @@ icon: lucide/upload
 
 !!! danger "Back up your key now"
 
-    The first Upload makes your signing key, `fuota-signing-key.pem`, in your home folder. The board takes only updates signed
-    with it. [Keep a copy](../guides/signing-key.md#looking-after-it): without it, your boards take no more updates, only a new **Upload**.
+    The first Upload makes two files in your home folder: your signing key, `fuota-signing-key.pem`, and `fuota-encryption-key.pem`.
+    The board takes only updates signed with your signing key. [Keep a copy of both](../guides/signing-key.md#looking-after-it): without the signing key, your boards take no more updates, only a new **Upload**.
 
 ??? failure "The upload does not start"
 

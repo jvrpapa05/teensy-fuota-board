@@ -26,9 +26,12 @@ Push your sketch to GitHub, and GitHub builds it and signs it with your key. You
 | Secret | Contents |
 | --- | --- |
 | `FUOTA_SIGNING_KEY` | All of [`fuota-signing-key.pem`](signing-key.md), the key your boards have |
+| `FUOTA_ENCRYPTION_KEY` | All of `fuota-encryption-key.pem`, for [encrypted updates](encrypted-updates.md) and for the `.hex` of new boards |
 | `TRACEGALE_TOKEN` | Only for [cellular updates](tracegale.md): the token, `tge_...` |
 
-!!! danger "Never put the key or the token into Git"
+For encrypted updates, also set `UPDATES: encrypted` in `firmware.yml`.
+
+!!! danger "Never put a key or the token into Git"
 
     They stay in Git's history, even after you delete them. `tracegale.conf` has no secret: it belongs in your sketch's
     folder, in Git.

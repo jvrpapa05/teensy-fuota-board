@@ -65,6 +65,7 @@ Tracegale: no update
 | If it says | |
 | --- | --- |
 | the update is signed with another key than this board has | It was built on a PC with another key, or the board got its sketch with another one. Use the same [key file](../guides/signing-key.md) for all, and **Upload** to the board over USB once |
+| the update is encrypted, and this board does not have the key for it | See [Encrypted updates](../guides/encrypted-updates.md) |
 | the update was not installed | Without the line above: it was damaged, or the power was cut. It is tried again, 3 times at most |
 | the new version did not work, so the old one is back | It restarted, or did not reach the server in time |
 | it has the same number as this version | Raise `FUOTA_VERSION`, or you cannot tell the two apart |
