@@ -22,7 +22,7 @@ icon: lucide/book-open
 
     ---
 
-    From your Tracegale server, through a SIM7600.
+    From your Tracegale server, through a cellular modem.
 
 -   :lucide-bug:{ .lg .middle } **[Logs and crashes](logs-and-crashes.md)**
 
@@ -40,12 +40,6 @@ icon: lucide/book-open
 
     ---
 
-    When your sketch uses the SIM7600 too.
-
--   :lucide-circuit-board:{ .lg .middle } **[PTSA MCB Rev A/B](ptsa-mcb.md)**
-
-    ---
-
-    An example for this board's buttons, LEDs, screen and modem power.
+    When your sketch uses the modem too.
 
 </div>

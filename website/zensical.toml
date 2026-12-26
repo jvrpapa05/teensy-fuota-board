@@ -37,7 +37,11 @@ nav = [
     "guides/logs-and-crashes.md",
     "guides/metrics.md",
     "guides/share-the-modem.md",
-    "guides/ptsa-mcb.md",
+  ] },
+  { "Boards and modems" = [
+    "hardware/index.md",
+    "hardware/sim7600.md",
+    "hardware/ptsa-mcb.md",
   ] },
   { "How it works" = [
     "concepts/overview.md",

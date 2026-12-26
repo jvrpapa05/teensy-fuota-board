@@ -33,7 +33,7 @@ Set them in `setup()`.
 | `logLevel` | `LOG_LEVEL_INF` | Which [log messages](../guides/logs-and-crashes.md) are sent: `LOG_LEVEL_ERR`, `_WRN`, `_INF`, `_DBG` or `_NONE` |
 | `log` | none | Where to report each step: `&Serial` |
 | `whileWaiting` | none | A function to call meanwhile |
-| `restartModem` | `AT+CRESET` | Your own function to restart the modem when it hangs, or when an answer never came. See [Share the modem](../guides/share-the-modem.md) |
+| `restartModem` | The modem's own command | Your own function to restart the modem when it hangs, or when an answer never came. See [Share the modem](../guides/share-the-modem.md) |
 
 After a failure it tries again in 1 minute, then 2, 4 and so on, up to `intervalSeconds`. On trial it tries every minute.
 

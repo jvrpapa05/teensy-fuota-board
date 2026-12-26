@@ -7,7 +7,7 @@ icon: lucide/circuit-board
 An example for one board: cellular updates, with the board's own buttons, LEDs, modem power and screen.
 
 **Start from Examples > 01.FUOTA > 3_Board_specific > PTSA_MCB_Rev_AB.** Choose
-**File > Save As**, then set it up like [03_tracegale_sim7600](tracegale.md#the-sketch).
+**File > Save As**, then set it up like [03_tracegale_sim7600](../guides/tracegale.md#the-sketch).
 
 ## What it does
 

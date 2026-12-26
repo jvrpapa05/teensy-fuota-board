@@ -4,12 +4,8 @@ icon: lucide/radio-tower
 
 # Cellular updates with Tracegale
 
-The board asks your [Tracegale](https://jvrpapa05.github.io/tracegale-firmware/) server for updates, through a SIM7600.
-
-!!! success "Tested on a board"
-
-    With a SIM7600G (firmware `LE20B04SIM7600G`) on 4G and a real Tracegale server: 76 KB downloaded and installed in half a
-    minute.
+The board asks your [Tracegale](https://jvrpapa05.github.io/tracegale-firmware/) server for updates, through a cellular modem.
+[Which modems work?](../hardware/index.md#which-modems-work)
 
 ``` mermaid
 sequenceDiagram
