@@ -1,5 +1,5 @@
 // Copyright (c) 2026 PHITES, https://innotech.ph. SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
-// FuotaTracegale::testPort(): tries the functions of a fuota_port one by one, against the real
+// FuotaTracegale::test_port(): tries the functions of a fuota_port one by one, against the real
 // server, and says which one is wrong. A sketch that does not call it does not carry it.
 #include "FuotaTracegale.h"
 #include "tinycrypt/ecc.h"
@@ -17,7 +17,7 @@ static bool result(const char *step, bool ok, const char *hint) {
   return ok;
 }
 
-bool FuotaTracegale::testPort(Print &out) {
+bool FuotaTracegale::test_port(Print &out) {
   console = &out;
   uint8_t key[33], pkcs8[KEY_FILE_SIZE], expected[] = {0x20, 2, 0, 0}, data[64];
   char identity[TG_IDENTITY_MAX + 1];
@@ -25,17 +25,17 @@ bool FuotaTracegale::testPort(Print &out) {
   if (!link) return result("port", false, "make FuotaTracegale with your fuota_port, not with a serial port");
   if (!start()) return result("settings", false, problem);
   // As the board itself if it has joined the server, or else with the token.
-  bool joined = state.certLen;
+  bool joined = state.cert_len;
   if (joined) {
-    memcpy(cert, state.cert, length = state.certLen);
+    memcpy(cert, state.cert, length = state.cert_len);
     memcpy(key, state.key, 32);
   } else if (!(length = enrollment(key))) {
     return result("settings", false, problem);
   }
-  if (!keyFile(key, pkcs8) || tg_identity_from_cert(cert, length, identity, sizeof(identity)))
+  if (!key_file(key, pkcs8) || tg_identity_from_cert(cert, length, identity, sizeof(identity)))
     return result("settings", false, "the certificate or the key in tracegale.conf and tracegale_token.h is damaged");
   const fuota_port *p = link->port;
-  fuota_credentials credentials = {ca, cert, pkcs8, caLen, length, sizeof(pkcs8)};
+  fuota_credentials credentials = {ca, cert, pkcs8, ca_len, length, sizeof(pkcs8)};
   console->printf("Testing the port with %s:%u\r\n", host, port);
 
   uint32_t from = millis();
@@ -80,9 +80,9 @@ bool FuotaTracegale::testPort(Print &out) {
 
   // The CA with one bit changed: no longer the server's.
   const uint8_t *point;
-  size_t pointLength;
-  if (tg_der_cert_public_key(ca, caLen, &point, &pointLength)) return result("settings", false, "the CA in tracegale.conf is damaged");
-  uint8_t *bit = ca + (point - ca) + pointLength - 1;
+  size_t point_length;
+  if (tg_der_cert_public_key(ca, ca_len, &point, &point_length)) return result("settings", false, "the CA in tracegale.conf is damaged");
+  uint8_t *bit = ca + (point - ca) + point_length - 1;
   *bit ^= 1;
   bool fooled = p->connect(host, port, &credentials);
   p->disconnect();

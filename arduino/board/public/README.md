@@ -52,6 +52,10 @@ gh attestation verify fuota-VERSION.zip --repo jvrpapa05/teensy-fuota-board
 To read it without internet, open `docs/index.html` in `fuota-board-VERSION.zip`, from the
 [Releases](https://github.com/jvrpapa05/teensy-fuota-board/releases) page.
 
+## Bug reports and ideas
+
+Are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). We don't accept code.
+
 ## License
 
 [PolyForm Noncommercial 1.0.0](LICENSE.md): use it, change it and share it for free, but not to

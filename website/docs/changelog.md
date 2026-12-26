@@ -8,6 +8,16 @@ description: What changed in each version of the board package.
 To get a new version, open **Tools > Board > Boards Manager** in the Arduino IDE, search for **FUOTA**, and press **Update**. Boards in the
 field get it with their next update, except where it says **needs an Upload**.
 
+## 0.18.0 – 26 December 2026
+
+- **New names. Please change your sketches:** `FUOTA_VERSION` is now `FIRMWARE_VERSION`, because it's your firmware's version, not FUOTA's. All functions
+  and settings are written like `check_in()` and `interval_seconds`, which were `checkIn()` and `intervalSeconds`. The build tells you what to change.
+- The file that counts your builds is now `firmware_version.txt`. Rename `fuota_version.txt`, or the third number starts at 0 again.
+- **New:** [see which versions are in a sketch](reference/tracegale.md#versions): `FUOTA.firmware_version()` is your sketch's,
+  `FUOTA.library_version()` is FUOTA's, and `tracegale.tls_version()` is the encryption's. The board says them at its first check-in, and so does
+  the end of each build.
+- If you have to use Teensy's own Mbed TLS, the documentation says [how, and why FUOTA brings a newer one](hardware/ethernet.md#why-its-own).
+
 ## 0.17.0 – 26 December 2026
 
 - The [Ethernet example](hardware/ethernet.md) uses a current encryption library, Mbed TLS 4.1, in place of the one from 2018 that comes with
@@ -16,8 +26,8 @@ field get it with their next update, except where it says **needs an Upload**.
   moment after an outage.
 - Fixed: a mistake in the server's settings is now always reported and tried again.
 
-If you made a sketch from the old Ethernet example, it still works. To change it, take the two lines with `fuotaTls` and `FuotaTls.h` from
-the new example, and delete the tab `tls_port.h`.
+If you made a sketch from the old Ethernet example, it goes on using the old library until you
+[change it](hardware/ethernet.md#the-encryption).
 
 ## 0.16.1 – 26 December 2026
 

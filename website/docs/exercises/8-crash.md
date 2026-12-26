@@ -23,11 +23,11 @@ You need a board with [Tracegale](../guides/tracegale.md) and a button.
     Tracegale: the crash report is sent
     ```
 
-    In the web app, under **Issues**, the crash is in `saveReading`, called by `checkButton`, each with its file and line.
+    In the web app, under **Issues**, the crash is in `save_reading`, called by `check_button`, each with its file and line.
 
 ??? question "Why?"
 
-    `lastReading` is a pointer that never got an address, so `saveReading` writes to address 0. The Teensy stops any access there.
+    `last_reading` is a pointer that never got an address, so `save_reading` writes to address 0. The Teensy stops any access there.
 
 ??? question "It says: waiting for symbols"
 

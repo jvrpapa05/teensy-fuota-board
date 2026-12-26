@@ -34,7 +34,7 @@ def pack(args):
     write_versioned(o.name, version, o.elf, signed(code, version, key, encryption_key) if encrypted else image)
     write_hex(o.hex, [(FLASH, boot), (SLOT0, image)])
     how = "signed with the public DEVELOPMENT key, only for tests" if o.key in ("dev", "") else "signed"
-    notice("version %d.%d.%d, " % version + how + (" and ENCRYPTED" if encrypted else ""))
+    notice("firmware %d.%d.%d, " % version + how + (" and ENCRYPTED" if encrypted else ""))
     if o.key == "show":
         notice("public key for the Tracegale web app, all 4 lines:\n" + key.public_pem().rstrip())
 
@@ -112,13 +112,15 @@ def with_encryption_key(boot, key):
 
 # --- the version ---
 
-VERSION_LINE = re.compile(rb'^[ \t]*#[ \t]*define[ \t]+FUOTA_VERSION[ \t]+"?([^"\s]*)"?', re.M)
+VERSION_LINE = re.compile(rb'^[ \t]*#[ \t]*define[ \t]+FIRMWARE_VERSION[ \t]+"?([^"\s]*)"?', re.M)
 
 
 def find_version(folder):
-    """From  #define FUOTA_VERSION "1.2"  in the sketch's own files, and builds are counted for
+    """From  #define FIRMWARE_VERSION "1.2"  in the sketch's own files, and builds are counted for
     the third number. With "1.2.3" it is that version."""
     for name, text in sketch_sources(folder):
+        if re.search(rb"(?m)^[ \t]*#[ \t]*define[ \t]+FUOTA_VERSION\b", text):  # or it would become 1.0.0
+            fail(f"{name}: FUOTA_VERSION is now called FIRMWARE_VERSION, as it is your firmware's")
         found = VERSION_LINE.search(text)
         if not found:
             continue
@@ -129,15 +131,15 @@ def find_version(folder):
             numbers = [int(n) for n in written.split(".")]
             wrong = max(numbers[:2]) > 255 or numbers[-1] > 65535
         if wrong:
-            fail(f'{name}: FUOTA_VERSION must be like "1.0" or "1.0.0", not "{written}"')
+            fail(f'{name}: FIRMWARE_VERSION must be like "1.0" or "1.0.0", not "{written}"')
         return next_version(folder, *numbers) if len(numbers) == 2 else tuple(numbers)
-    notice("no FUOTA_VERSION in the sketch, so it is 1.0.0")
+    notice("no FIRMWARE_VERSION in the sketch, so it is 1.0.0")
     return 1, 0, 0
 
 
 # In the sketch's folder, so that it goes where the sketch goes.
-COUNT_FILE = "fuota_version.txt"
-COUNT_HEADER = "# The last build of each FUOTA_VERSION. FUOTA counts here: keep this file with the sketch.\n"
+COUNT_FILE = "firmware_version.txt"
+COUNT_HEADER = "# The last build of each FIRMWARE_VERSION. FUOTA counts here: keep this file with the sketch.\n"
 
 
 def next_version(folder, major, minor):
@@ -159,7 +161,7 @@ def next_version(folder, major, minor):
     if os.environ.get("CI") and re.fullmatch("[0-9]{1,5}", run):
         build += int(run)
     if build > 65535:
-        fail(f"{series}{build} is too high: raise the second number of FUOTA_VERSION")
+        fail(f"{series}{build} is too high: raise the second number of FIRMWARE_VERSION")
     lines.append(f"{series}{build}")
     try:
         path.write_bytes((COUNT_HEADER + "\n".join(lines) + "\n").encode())

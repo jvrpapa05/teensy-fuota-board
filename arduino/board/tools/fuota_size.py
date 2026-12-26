@@ -8,6 +8,7 @@ It answers as Arduino's recipe.advanced_size wants it. The RAM is counted as tee
 """
 import json
 import os
+import re
 from collections import Counter
 from pathlib import Path
 
@@ -62,7 +63,8 @@ def size(args):
     if section[".bss.extram"]:
         lines.append(f"  EXTRAM    {kb(section['.bss.extram'])} used: needs the extra memory chip")
     if o.core:
-        lines.append(f"built with Teensy {teensy_version(o.core)}")
+        lines.append(f"built with Teensy {teensy_version(o.core)}, FUOTA {our_version()}"
+                     + "".join(f", {tls}" for tls in tls_versions(o.elf)))
         others = other_libraries(o.build, o.core)
         if others:
             lines.append("other libraries: " + ", ".join(others))
@@ -78,6 +80,16 @@ def size(args):
     answer["sections"] = [{"name": name, "size": taken, "max_size": most} for name, taken, most in (
         ("slot0", used, USABLE), ("RAM1", code_blocks + variables1, RAM_SIZE), ("RAM2", variables2, RAM_SIZE))]
     print(json.dumps(answer))
+
+
+def our_version():
+    found = re.search(r"(?m)^version=([0-9.]+)\s*$", (Path(__file__).parents[1] / "platform.txt").read_text("utf-8"))
+    return found[1] if found else "(development)"
+
+
+def tls_versions(elf):
+    """FUOTA_TLS, if the sketch uses it: its name is in the sketch then, for tls_version()."""
+    return sorted({m[1].decode() for m in re.finditer(rb"\0(Mbed TLS \d+\.\d+\.\d+)\0", Path(elf).read_bytes())})
 
 
 def other_libraries(build, core):

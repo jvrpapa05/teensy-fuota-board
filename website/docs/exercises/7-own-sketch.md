@@ -7,7 +7,7 @@ icon: lucide/code-xml
 Three additions, and the sketch you already have can be updated:
 
 ``` cpp hl_lines="1-3 5 8 10-12"
-#define FUOTA_VERSION "1.0.0"
+#define FIRMWARE_VERSION "1.0.0"
 #include <FUOTA.h>
 #include <FuotaSMP.h>
 
@@ -16,7 +16,7 @@ FuotaSMP smp(Serial);
 void loop() {
   smp.poll();
 
-  if (FUOTA.onTrial() && connectedToMyServer) { // (1)!
+  if (FUOTA.on_trial() && connectedToMyServer) { // (1)!
     FUOTA.confirm();
   }
 

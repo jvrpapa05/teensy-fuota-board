@@ -5,7 +5,7 @@
 //   FUOTA.confirm();   // in the new version, once it has shown that it works
 //
 // `size` and the data are those of update.bin, by whatever way they arrive. After an
-// update the new sketch is on trial: unless it calls confirm() within trialSeconds,
+// update the new sketch is on trial: unless it calls confirm() within TRIAL_SECONDS,
 // also if it hangs, the board restarts and MCUboot brings the old one back.
 //
 // While flash is erased or written (up to about 0.4 s for each 4 KB) interrupts are off.
@@ -20,10 +20,12 @@
 
 #include <Arduino.h>
 
+#define FUOTA_LIBRARY_VERSION "development"  // tools/build-package.sh puts the real one here
+
 class FUOTAClass {
 public:
-  static const uint32_t maxSize = 0x1F0000;
-  static const uint32_t trialSeconds = 300;
+  static const uint32_t MAX_SIZE = 0x1F0000;
+  static const uint32_t TRIAL_SECONDS = 300;
 
   // All of these return false if it did not work; error() then says why.
   bool begin(uint32_t size, uint32_t from = 0);  // an update of so many bytes follows. `from`
@@ -33,16 +35,17 @@ public:
   bool confirm();                                // keep this version
 
   void restart();
-  bool onTrial();                                // this version is not confirmed yet
+  bool on_trial();                               // this version is not confirmed yet
   bool pending();                                // an update will be installed at the restart
   bool available();                              // started by MCUboot, so updates can work
   uint32_t written() { return received; }
-  const char *version();                         // of this sketch, like "1.0.0"
+  const char *firmware_version();                // your sketch's, like "1.0.0"
+  const char *library_version() { return FUOTA_LIBRARY_VERSION; }  // FUOTA's own
   const char *error() { return problem; }
 
 private:
   bool fail(const char *why);
-  bool flushPage();
+  bool flush_page();
   uint32_t total = 0, received = 0;
   bool receiving = false;
   const char *problem = "";

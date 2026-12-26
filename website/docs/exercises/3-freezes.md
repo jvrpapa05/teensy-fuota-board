@@ -10,7 +10,7 @@ icon: lucide/snowflake
 
 !!! success "You see"
 
-    The LED stays on and the Serial Monitor is silent. After 5 minutes `version 2.0.0` is back.
+    The LED stays on and the Serial Monitor is silent. After 5 minutes `firmware 2.0.0` is back.
 
 ??? question "Why?"
 

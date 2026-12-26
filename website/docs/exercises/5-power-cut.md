@@ -9,7 +9,7 @@ icon: lucide/plug-zap
 
 !!! success "You see"
 
-    The board starts, with `version 6.0.0` or with `version 2.0.0`. Never a dead board.
+    The board starts, with `firmware 6.0.0` or with `firmware 2.0.0`. Never a dead board.
 
 ??? question "Why two possible results?"
 

@@ -1,10 +1,10 @@
 // Copyright (c) 2026 PHITES, https://innotech.ph. SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Another modem, or Ethernet or Wi-Fi, for FuotaTracegale. You write a few functions:
 //
-//   static const struct fuota_port myModem = {myConnect, mySend, myReceive, myDisconnect, myRestart};
+//   static const struct fuota_port myModem = {my_connect, my_send, my_receive, my_disconnect, my_restart};
 //   FuotaTracegale tracegale(myModem, TRACEGALE_CONF);
 //
-// Start from Examples > 01.FUOTA > 4_Other_modems > 01_port_template: it also tests them.
+// Start from Examples > 01.FUOTA > 4_Other_networks > 02_port_template: it also tests them.
 // What the bytes mean is the library's business, not yours.
 #pragma once
 #include <stdbool.h>
@@ -13,7 +13,7 @@
 // In DER form, as .der files have them. fuota_pem() makes the text form that some modems want.
 struct fuota_credentials {
   const uint8_t *ca, *certificate, *key;  // the server's CA; this board's certificate; its key (PKCS #8)
-  uint32_t caLength, certificateLength, keyLength;
+  uint32_t ca_length, certificate_length, key_length;
 };
 
 struct fuota_port {
@@ -33,6 +33,10 @@ struct fuota_port {
 
   // Restarts the modem, for when an answer never came, and waits until it is ready. Or NULL.
   void (*restart)(void);
+
+  // What does the encryption, with its version, such as "Mbed TLS 4.1.2" or "My modem 1.0". For
+  // tls_version() and the Serial Monitor. May be left out.
+  const char *tls_version;
 };
 
 #ifdef __cplusplus

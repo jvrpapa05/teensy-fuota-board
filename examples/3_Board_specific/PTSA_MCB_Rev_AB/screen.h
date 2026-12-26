@@ -8,7 +8,7 @@
 #define SCREEN_COMMANDS 0x00
 #define SCREEN_PIXELS   0x40
 
-static const uint8_t screenFont[95][5] = {  // from the space to ~
+static const uint8_t SCREEN_FONT[95][5] = {  // from the space to ~
   {0x00, 0x00, 0x00, 0x00, 0x00}, {0x00, 0x00, 0x5F, 0x00, 0x00}, {0x00, 0x07, 0x00, 0x07, 0x00}, {0x14, 0x7F, 0x14, 0x7F, 0x14},
   {0x24, 0x2A, 0x7F, 0x2A, 0x12}, {0x23, 0x13, 0x08, 0x64, 0x62}, {0x36, 0x49, 0x55, 0x22, 0x50}, {0x00, 0x05, 0x03, 0x00, 0x00},
   {0x00, 0x1C, 0x22, 0x41, 0x00}, {0x00, 0x41, 0x22, 0x1C, 0x00}, {0x14, 0x08, 0x3E, 0x08, 0x14}, {0x08, 0x08, 0x3E, 0x08, 0x08},
@@ -34,11 +34,11 @@ static const uint8_t screenFont[95][5] = {  // from the space to ~
   {0x44, 0x28, 0x10, 0x28, 0x44}, {0x0C, 0x50, 0x50, 0x50, 0x3C}, {0x44, 0x64, 0x54, 0x4C, 0x44}, {0x00, 0x08, 0x36, 0x41, 0x00},
   {0x00, 0x00, 0x7F, 0x00, 0x00}, {0x00, 0x41, 0x36, 0x08, 0x00}, {0x08, 0x08, 0x2A, 0x1C, 0x08},
 };
-static char screenWanted[SCREEN_LINES][SCREEN_COLUMNS + 1];
-static char screenShown[SCREEN_LINES][SCREEN_COLUMNS + 1];
-static bool screenConnected;
+static char screen_wanted[SCREEN_LINES][SCREEN_COLUMNS + 1];
+static char screen_shown[SCREEN_LINES][SCREEN_COLUMNS + 1];
+static bool screen_connected;
 
-static bool screenSend(uint8_t kind, const uint8_t *data, size_t length) {
+static bool screen_send(uint8_t kind, const uint8_t *data, size_t length) {
   Wire.beginTransmission(SCREEN_ADDRESS);
   Wire.write(kind);
   Wire.write(data, length);
@@ -46,51 +46,51 @@ static bool screenSend(uint8_t kind, const uint8_t *data, size_t length) {
 }
 
 // A byte is 8 pixels on top of each other. Takes some 4 ms.
-static bool screenDrawLine(int line, const char *text) {
+static bool screen_draw_line(int line, const char *text) {
   uint8_t cursor[] = {(uint8_t)(0xB0 + line), 0x00, 0x10};
   uint8_t pixels[132] = {0};  // the panel shows columns 2 to 129
   for (int i = 0; text[i]; i++) {
     char c = (text[i] < ' ' || text[i] > '~') ? '?' : text[i];
-    memcpy(&pixels[2 + 6 * i], screenFont[c - ' '], 5);
+    memcpy(&pixels[2 + 6 * i], SCREEN_FONT[c - ' '], 5);
   }
-  return screenSend(SCREEN_COMMANDS, cursor, sizeof(cursor)) && screenSend(SCREEN_PIXELS, pixels, sizeof(pixels));
+  return screen_send(SCREEN_COMMANDS, cursor, sizeof(cursor)) && screen_send(SCREEN_PIXELS, pixels, sizeof(pixels));
 }
 
-static bool screenConnect(void) {
+static bool screen_connect(void) {
   static const uint8_t init[] = {
     0xAE, 0xD5, 0x80, 0xA8, 0x3F, 0xD3, 0x00, 0x40, 0xAD, 0x8B, 0xA1, 0xC8,
     0xDA, 0x12, 0x81, 0x80, 0xD9, 0x22, 0xDB, 0x35, 0xA4, 0xA6};
-  static const uint8_t displayOn = 0xAF;
+  static const uint8_t DISPLAY_ON = 0xAF;
   Wire.begin();
   Wire.setClock(400000);
-  if (!screenSend(SCREEN_COMMANDS, init, sizeof(init))) return false;
-  memset(screenShown, 0, sizeof(screenShown));
+  if (!screen_send(SCREEN_COMMANDS, init, sizeof(init))) return false;
+  memset(screen_shown, 0, sizeof(screen_shown));
   for (int line = 0; line < SCREEN_LINES; line++) {
-    if (!screenDrawLine(line, "")) return false;
+    if (!screen_draw_line(line, "")) return false;
   }
-  return screenSend(SCREEN_COMMANDS, &displayOn, 1);
+  return screen_send(SCREEN_COMMANDS, &DISPLAY_ON, 1);
 }
 
 // Sets a line, like printf. What is too long is cut off.
-static void screenPrint(int line, const char *format, ...) {
+static void screen_print(int line, const char *format, ...) {
   va_list arguments;
   va_start(arguments, format);
-  vsnprintf(screenWanted[line], sizeof(screenWanted[line]), format, arguments);
+  vsnprintf(screen_wanted[line], sizeof(screen_wanted[line]), format, arguments);
   va_end(arguments);
 }
 
 // Draws one changed line at a time. Call it often.
-static void screenUpdate(void) {
-  static uint32_t lastConnect;
+static void screen_update(void) {
+  static uint32_t last_connect;
   static int line;
-  if (!screenConnected) {
-    if (lastConnect && millis() - lastConnect < 5000) return;
-    lastConnect = millis();
-    screenConnected = screenConnect();
+  if (!screen_connected) {
+    if (last_connect && millis() - last_connect < 5000) return;
+    last_connect = millis();
+    screen_connected = screen_connect();
     return;
   }
   line = (line + 1) % SCREEN_LINES;
-  if (strcmp(screenWanted[line], screenShown[line]) == 0) return;
-  screenConnected = screenDrawLine(line, screenWanted[line]);
-  strcpy(screenShown[line], screenWanted[line]);
+  if (strcmp(screen_wanted[line], screen_shown[line]) == 0) return;
+  screen_connected = screen_draw_line(line, screen_wanted[line]);
+  strcpy(screen_shown[line], screen_wanted[line]);
 }

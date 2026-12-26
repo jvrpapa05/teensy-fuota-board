@@ -29,9 +29,9 @@ An example for one board: cellular updates, with the board's own buttons, LEDs, 
 ## Make it yours
 
 - **Pins:** all in one block at the top of the sketch. What else the board has is [below](#not-used-by-the-example).
-- **Your code:** in `loop()`, where the comment says so. What must also go on during a check-in belongs in `runBackgroundTasks()`, which
+- **Your code:** in `loop()`, where the comment says so. What must also go on during a check-in belongs in `run_background_tasks()`, which
   must be quick and must not use the modem.
-- **The screen:** `screenPrint(4, "%.1f mm", rain)` sets one of 8 lines of 21 characters. The code is in the tab `screen.h`.
+- **The screen:** `screen_print(4, "%.1f mm", rain)` sets one of 8 lines of 21 characters. The code is in the tab `screen.h`.
 - **Testing crash reports:** with `#define CRASH_TEST 1`, the 10th press of your button crashes the board, like
   [exercise 8](../exercises/8-crash.md). Set it back to `0` for a real version: then that code is not in the firmware.
 

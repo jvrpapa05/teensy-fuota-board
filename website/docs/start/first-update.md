@@ -18,7 +18,7 @@ pip install smpmgr
 
 <div class="steps" markdown>
 
-1. Change the sketch: `FUOTA_VERSION` to `"2.0.0"`, and the number after `BLINK_MS` to `100`.
+1. Change the sketch: `FIRMWARE_VERSION` to `"2.0.0"`, and the number after `BLINK_MS` to `100`.
 2. Choose **Sketch > Export Compiled Binary**. Not Upload.
 
     ![The Sketch menu, with Export Compiled Binary marked](../assets/export/export-compiled-binary.png){ .shot width="600" }
@@ -49,6 +49,6 @@ pip install smpmgr
 
 !!! success "It worked if"
 
-    It ends with `Upgrade complete`, and some seconds later the LED blinks fast. The Serial Monitor shows `version 2.0.0`.
+    It ends with `Upgrade complete`, and some seconds later the LED blinks fast. The Serial Monitor shows `firmware 2.0.0`.
 
 [Next: the exercises](../exercises/index.md){ .md-button .md-button--primary }

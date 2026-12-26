@@ -1,6 +1,6 @@
 // Exercise 8: crashes on purpose at the 10th press of a button, and reports it to Tracegale.
 // First choose File > Save As, then set it up like 03_tracegale_cellular.
-#define FUOTA_VERSION "8.0.0"
+#define FIRMWARE_VERSION "8.0.0"
 #include <FUOTA.h>
 #include <FuotaTracegale.h>
 #include "tracegale_conf.h"    // made by the build, from tracegale.conf and tracegale_token.h
@@ -11,23 +11,23 @@
 #define MODEM           Serial7
 
 FuotaTracegale tracegale(MODEM, TRACEGALE_CONF);
-static uint8_t modemRxBuffer[4096];
-static int *volatile lastReading;  // the mistake: it never gets an address
+static uint8_t modem_rx_buffer[4096];
+static int *volatile last_reading;  // the mistake: it never gets an address
 
-__attribute__((noinline)) static void saveReading(int *reading) {
+__attribute__((noinline)) static void save_reading(int *reading) {
   *reading = 234;              // crashes here
 }
 
-static void checkButton(void) {
-  static bool wasPressed;
+static void check_button(void) {
+  static bool was_pressed;
   static int presses;
   bool pressed = digitalRead(PIN_BUTTON) == LOW;
-  if (pressed && !wasPressed) {
+  if (pressed && !was_pressed) {
     presses++;
     LOG_WRN("button: %d of 10", presses);
-    if (presses == 10) saveReading(lastReading);
+    if (presses == 10) save_reading(last_reading);
   }
-  wasPressed = pressed;
+  was_pressed = pressed;
 }
 
 void setup() {
@@ -37,15 +37,15 @@ void setup() {
   pinMode(LED_BUILTIN, OUTPUT);
   Serial.begin(115200);
   MODEM.begin(115200);
-  MODEM.addMemoryForRead(modemRxBuffer, sizeof(modemRxBuffer));
+  MODEM.addMemoryForRead(modem_rx_buffer, sizeof(modem_rx_buffer));
   tracegale.log = &Serial;
-  tracegale.intervalSeconds = 60;
-  tracegale.whileWaiting = checkButton;
+  tracegale.interval_seconds = 60;
+  tracegale.while_waiting = check_button;
 }
 
 void loop() {
   digitalWrite(LED_BUILTIN, millis() / 500 % 2);
-  checkButton();
-  if (tracegale.due()) tracegale.checkIn();
-  if (tracegale.updateReady()) FUOTA.restart();
+  check_button();
+  if (tracegale.due()) tracegale.check_in();
+  if (tracegale.update_ready()) FUOTA.restart();
 }

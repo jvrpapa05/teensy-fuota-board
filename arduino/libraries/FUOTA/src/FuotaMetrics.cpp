@@ -6,9 +6,9 @@ static fuota_metric *first;
 
 static void store(fuota_metric *metric, int32_t value) {
   metric->value = value;
-  metric->isNew = true;
-  if (metric->isListed) return;
-  metric->isListed = true;
+  metric->is_new = true;
+  if (metric->is_listed) return;
+  metric->is_listed = true;
   metric->next = first;
   first = metric;
 }
@@ -37,11 +37,11 @@ fuota_metric *fuota_metric_first() {
 
 bool fuota_metric_take(fuota_metric *metric) {
   uint32_t before = fuota_lock();
-  bool take = metric->isNew;
+  bool take = metric->is_new;
   if (take) {
     metric->sent = metric->value;
-    metric->isNew = false;
-    metric->isSending = true;
+    metric->is_new = false;
+    metric->is_sending = true;
   }
   fuota_unlock(before);
   return take;
@@ -50,10 +50,10 @@ bool fuota_metric_take(fuota_metric *metric) {
 // An interrupt may have changed it in the meantime: that belongs to the next report.
 void fuota_metric_done(fuota_metric *metric, bool delivered) {
   uint32_t before = fuota_lock();
-  if (metric->isSending) {
-    metric->isSending = false;
-    if (!delivered) metric->isNew = true;
-    else if (metric->isCounter) metric->value -= metric->sent;
+  if (metric->is_sending) {
+    metric->is_sending = false;
+    if (!delivered) metric->is_new = true;
+    else if (metric->is_counter) metric->value -= metric->sent;
   }
   fuota_unlock(before);
 }

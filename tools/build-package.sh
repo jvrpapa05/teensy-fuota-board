@@ -30,6 +30,8 @@ cp "${BOOTLOADER:-$REPO_DIR/prebuilt/mcuboot.hex}" "$to/mcuboot.hex"
 cp "$REPO_DIR/arduino/linker/imxrt1062_t41_slot0.ld" "$to/linker/"
 cp -r "$REPO_DIR"/arduino/libraries/FUOTA{,_TLS} "$to/libraries/"
 sed -i "s/^version=.*/version=$version/" "$to/libraries/FUOTA_TLS/library.properties"
+sed -i "s/^#define FUOTA_LIBRARY_VERSION .*/#define FUOTA_LIBRARY_VERSION \"$version\"/" "$to/libraries/FUOTA/src/FUOTA.h"
+grep -q "LIBRARY_VERSION \"$version\"" "$to/libraries/FUOTA/src/FUOTA.h" || die "FUOTA.h does not have the version"
 mkdir "$to/libraries/FUOTA/examples"
 cp -r "$REPO_DIR"/examples/* "$to/libraries/FUOTA/examples/"
 

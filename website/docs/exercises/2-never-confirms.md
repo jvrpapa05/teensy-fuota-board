@@ -10,7 +10,7 @@ icon: lucide/undo-2
 
 !!! success "You see"
 
-    `version 3.0.0, on trial`, with a slow LED. Then the board restarts by itself, and `version 2.0.0` is back.
+    `firmware 3.0.0` and `on trial`, with a slow LED. Then the board restarts by itself, and `firmware 2.0.0` is back.
 
 ??? question "Why?"
 

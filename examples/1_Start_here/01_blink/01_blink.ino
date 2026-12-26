@@ -6,7 +6,7 @@
 #define BLINK_MS 500
 #endif
 
-FLASHMEM void functionInFlash() {}
+FLASHMEM void function_in_flash() {}
 
 void setup() {
   pinMode(LED_BUILTIN, OUTPUT);
@@ -15,7 +15,8 @@ void setup() {
 
 void loop() {
   digitalToggle(LED_BUILTIN);
-  Serial.printf("millis=%lu, code in flash at %p (%s)\n", millis(), (void *)functionInFlash,
-                (uint32_t)functionInFlash >= 0x60040000 ? "slot0, by MCUboot" : "normal Arduino build");
+  Serial.printf("millis=%lu, code in flash at %p (%s), FUOTA %s\n", millis(), (void *)function_in_flash,
+                (uint32_t)function_in_flash >= 0x60040000 ? "slot0, by MCUboot" : "normal Arduino build",
+                FUOTA.library_version());
   delay(BLINK_MS);
 }

@@ -16,7 +16,7 @@ extern void ResetHandler(void);	// Teensyduino's own start
 __attribute__((section(".startup"), noinline, used))
 void fuota_guard(void)
 {
-	if (fuota_on_trial()) fuota_watchdog(300);	// FUOTA.trialSeconds
+	if (fuota_on_trial()) fuota_watchdog(300);	// FUOTA.TRIAL_SECONDS
 
 	// MCUboot's flash driver leaves "command done" set. Teensyduino's flash functions
 	// (EEPROM, LittleFS, ours) would take it for their own, and the first write would fail.

@@ -29,10 +29,19 @@ static const uint32_t REPLY_MS = 30000;
 // arrived. Then the pieces asked for are this large, until the board restarts.
 static const uint32_t SMALL_PIECE = 999;
 static const uint32_t DATA_OVERHEAD = 25;        // the most IMG_DATA adds
-static const uint32_t ERR_PENDING_APPROVAL = 14;
 
 enum { IDLE, DOWNLOADING, INSTALLING, RESULT };
-enum { INSTALLED = 1, NOT_STARTED, REVERTED, DAMAGED, TOO_LARGE, NOT_AN_IMAGE, DOWNGRADE, STORAGE, UNSUPPORTED_KIND };
+enum {  // short names for the outcomes in wire.h
+  INSTALLED = TG_WIRE_OUTCOME_INSTALLED,
+  NOT_STARTED = TG_WIRE_OUTCOME_NOT_STARTED,
+  REVERTED = TG_WIRE_OUTCOME_REVERTED,
+  DAMAGED = TG_WIRE_OUTCOME_DAMAGED,
+  TOO_LARGE = TG_WIRE_OUTCOME_TOO_LARGE,
+  NOT_AN_IMAGE = TG_WIRE_OUTCOME_NOT_AN_IMAGE,
+  DOWNGRADE = TG_WIRE_OUTCOME_DOWNGRADE,
+  STORAGE = TG_WIRE_OUTCOME_STORAGE,
+  UNSUPPORTED_KIND = TG_WIRE_OUTCOME_UNSUPPORTED_KIND,
+};
 
 static const char *explain(s76_result r) {
   switch (r) {
@@ -53,7 +62,7 @@ static const char *explain(s76_result r) {
   }
 }
 
-static const char *explainOutcome(uint8_t outcome) {
+static const char *explain_outcome(uint8_t outcome) {
   switch (outcome) {
     case INSTALLED: return "the update is installed";
     case NOT_STARTED: return "the update was not installed";
@@ -76,21 +85,21 @@ static void sha256(uint32_t addr, uint32_t len, uint8_t out[32]) {
 
 // The hash of all but the code: of the header, and of what follows the code. It is the same before
 // and after MCUboot has decrypted the code, and no two updates have the same.
-static bool imageId(uint32_t image, uint32_t size, uint8_t out[32]) {
+static bool image_id(uint32_t image, uint32_t size, uint8_t out[32]) {
   const uint8_t *data = (const uint8_t *)image;
-  uint32_t codeSize, headerSize = data[8] | data[9] << 8;
-  memcpy(&codeSize, data + 12, 4);
-  if (size < 32 || headerSize < 32 || headerSize >= size || codeSize >= size - headerSize) return false;
+  uint32_t code_size, header_size = data[8] | data[9] << 8;
+  memcpy(&code_size, data + 12, 4);
+  if (size < 32 || header_size < 32 || header_size >= size || code_size >= size - header_size) return false;
   tg_sha256 ctx;
   tg_sha256_init(&ctx);
   tg_sha256_update(&ctx, data, 32);
-  tg_sha256_update(&ctx, data + headerSize + codeSize, size - headerSize - codeSize);
+  tg_sha256_update(&ctx, data + header_size + code_size, size - header_size - code_size);
   tg_sha256_final(&ctx, out);
   return true;
 }
 
 // Looks for the only place in MCUboot with these bytes. Returns its address, or 0.
-static uint32_t inMcuboot(const uint8_t *bytes, uint32_t length, uint32_t room) {
+static uint32_t in_mcuboot(const uint8_t *bytes, uint32_t length, uint32_t room) {
   for (uint32_t at = MCUBOOT; at < FUOTA_SLOT0 - length - room; at++) {
     if (!memcmp((const void *)at, bytes, length)) return at;
   }
@@ -99,45 +108,45 @@ static uint32_t inMcuboot(const uint8_t *bytes, uint32_t length, uint32_t room) 
 
 // After the code: a head of 4 bytes, and then entries of type, length and data. Returns the data of
 // the one with this type and length, or NULL.
-static const uint8_t *imageEntry(uint32_t image, uint32_t size, uint32_t type, uint32_t length) {
+static const uint8_t *image_entry(uint32_t image, uint32_t size, uint32_t type, uint32_t length) {
   const uint8_t *data = (const uint8_t *)image;
-  uint32_t codeSize;
-  memcpy(&codeSize, data + 12, 4);
-  uint64_t at = (uint64_t)(data[8] | data[9] << 8) + codeSize + 4;
+  uint32_t code_size;
+  memcpy(&code_size, data + 12, 4);
+  uint64_t at = (uint64_t)(data[8] | data[9] << 8) + code_size + 4;
   while (at + 4 <= size) {
-    uint32_t entryType = data[at] | data[at + 1] << 8, entryLength = data[at + 2] | data[at + 3] << 8;
-    if (at + 4 + entryLength > size) return nullptr;
-    if (entryType == type) return entryLength == length ? data + at + 4 : nullptr;
-    at += 4 + entryLength;
+    uint32_t entry_type = data[at] | data[at + 1] << 8, entry_length = data[at + 2] | data[at + 3] << 8;
+    if (at + 4 + entry_length > size) return nullptr;
+    if (entry_type == type) return entry_length == length ? data + at + 4 : nullptr;
+    at += 4 + entry_length;
   }
   return nullptr;
 }
 
 // Is the update signed with the key that Upload put into MCUboot? MCUboot refuses any other,
 // but cannot say so. True also if that cannot be told.
-static bool signedForThisBoard(uint32_t image, uint32_t size) {
-  static const uint8_t keyStart[] = {  // how a P-256 public key begins
+static bool signed_for_this_board(uint32_t image, uint32_t size) {
+  static const uint8_t key_start[] = {  // how a P-256 public key begins
     0x30, 0x59, 0x30, 0x13, 0x06, 0x07, 0x2A, 0x86, 0x48, 0xCE, 0x3D, 0x02, 0x01, 0x06,
     0x08, 0x2A, 0x86, 0x48, 0xCE, 0x3D, 0x03, 0x01, 0x07, 0x03, 0x42, 0x00, 0x04};
   const uint32_t KEY_SIZE = 91;
-  uint32_t key = inMcuboot(keyStart, sizeof(keyStart), KEY_SIZE);
-  const uint8_t *signer = imageEntry(image, size, 0x01, 32);
+  uint32_t key = in_mcuboot(key_start, sizeof(key_start), KEY_SIZE);
+  const uint8_t *signer = image_entry(image, size, 0x01, 32);
   if (!key || !signer) return true;
   uint8_t hash[32];
   sha256(key, KEY_SIZE, hash);
   return !memcmp(signer, hash, sizeof(hash));
 }
 
-static void hmac(const uint8_t *key, uint32_t keyLength, const uint8_t *a, uint32_t aLength, const uint8_t *b, uint32_t bLength,
+static void hmac(const uint8_t *key, uint32_t key_length, const uint8_t *a, uint32_t a_length, const uint8_t *b, uint32_t b_length,
                  uint8_t out[32]) {
   uint8_t pad[64] = {};
-  memcpy(pad, key, keyLength);  // never more than 32 here
+  memcpy(pad, key, key_length);  // never more than 32 here
   tg_sha256 ctx;
   for (uint8_t &p : pad) p ^= 0x36;
   tg_sha256_init(&ctx);
   tg_sha256_update(&ctx, pad, sizeof(pad));
-  tg_sha256_update(&ctx, a, aLength);
-  tg_sha256_update(&ctx, b, bLength);
+  tg_sha256_update(&ctx, a, a_length);
+  tg_sha256_update(&ctx, b, b_length);
   tg_sha256_final(&ctx, out);
   for (uint8_t &p : pad) p ^= 0x36 ^ 0x5C;
   tg_sha256_init(&ctx);
@@ -148,20 +157,20 @@ static void hmac(const uint8_t *key, uint32_t keyLength, const uint8_t *a, uint3
 
 // Can MCUboot decrypt the update, with the key that Upload put into it? It does the same as
 // MCUboot up to the point where that shows: at the seal on the update's own key.
-static bool opensOnThisBoard(uint32_t image, uint32_t size) {
-  static const uint8_t keyStart[] = {  // how MCUboot keeps a private key
+static bool opens_on_this_board(uint32_t image, uint32_t size) {
+  static const uint8_t key_start[] = {  // how MCUboot keeps a private key
     0x30, 0x13, 0x06, 0x07, 0x2A, 0x86, 0x48, 0xCE, 0x3D, 0x02, 0x01, 0x06, 0x08, 0x2A, 0x86, 0x48, 0xCE, 0x3D, 0x03,
     0x01, 0x07, 0x04, 0x6D, 0x30, 0x6B, 0x02, 0x01, 0x01, 0x04, 0x20};
   uint32_t flags;
   memcpy(&flags, (const uint8_t *)image + 16, 4);
   if (!(flags & 0x04)) return true;  // not encrypted
-  uint32_t key = inMcuboot(keyStart, sizeof(keyStart), 32);
-  const uint8_t *entry = imageEntry(image, size, 0x32, 65 + 32 + 16);  // a public key, the seal, and the locked key
+  uint32_t key = in_mcuboot(key_start, sizeof(key_start), 32);
+  const uint8_t *entry = image_entry(image, size, 0x32, 65 + 32 + 16);  // a public key, the seal, and the locked key
   if (!key || !entry) return false;
-  uint8_t secret[32], first[32], second[32], seal[32], sealKey[32];
+  uint8_t secret[32], first[32], second[32], seal[32], seal_key[32];
   static const uint8_t none[32] = {}, info[] = "MCUBoot_ECIES_v1\x01";
   if (uECC_valid_public_key(entry + 1, uECC_secp256r1()) ||
-      !uECC_shared_secret(entry + 1, (const uint8_t *)key + sizeof(keyStart), secret, uECC_secp256r1())) return false;
+      !uECC_shared_secret(entry + 1, (const uint8_t *)key + sizeof(key_start), secret, uECC_secp256r1())) return false;
   hmac(none, 32, secret, 32, nullptr, 0, secret);  // HKDF
   hmac(secret, 32, info, 17, nullptr, 0, first);
   uint8_t more[32 + 17];
@@ -169,9 +178,9 @@ static bool opensOnThisBoard(uint32_t image, uint32_t size) {
   memcpy(more + 32, info, 16);
   more[48] = 2;
   hmac(secret, 32, more, sizeof(more), nullptr, 0, second);
-  memcpy(sealKey, first + 16, 16);
-  memcpy(sealKey + 16, second, 16);
-  hmac(sealKey, 32, entry + 65 + 32, 16, nullptr, 0, seal);
+  memcpy(seal_key, first + 16, 16);
+  memcpy(seal_key + 16, second, 16);
+  hmac(seal_key, 32, entry + 65 + 32, 16, nullptr, 0, seal);
   return !memcmp(seal, entry + 65, sizeof(seal));
 }
 
@@ -213,23 +222,23 @@ bool FuotaTracegale::save() {
 
 bool FuotaTracegale::start() {
   if (started) return true;
-  Entropy.Initialize();  // first: checkIn() needs random numbers also when this fails, and would wait for them for ever
+  Entropy.Initialize();  // first: check_in() needs random numbers also when this fails, and would wait for them for ever
   if (!FUOTA.available()) return fail("not started by MCUboot");
   state = State();
   for (uint32_t at : STATE_AT) {
     const State *s = (const State *)at;
-    if (s->magic == STATE_MAGIC && s->certLen <= sizeof(s->cert) && s->crc == crc32(s, offsetof(State, crc)) &&
+    if (s->magic == STATE_MAGIC && s->cert_len <= sizeof(s->cert) && s->crc == crc32(s, offsetof(State, crc)) &&
         s->count >= state.count) state = *s;
   }
   state.magic = STATE_MAGIC;
   char number[8];
   port = value("CONFIG_TRACEGALE_SERVER_PORT_MQTT", number, sizeof(number)) ? atoi(number) : 8883;
   if (!value("CONFIG_TRACEGALE_SERVER_HOST", host, sizeof(host)) ||
-      !(caLen = decoded("CONFIG_TRACEGALE_SERVER_CA", ca, sizeof(ca))))
+      !(ca_len = decoded("CONFIG_TRACEGALE_SERVER_CA", ca, sizeof(ca))))
     return fail("the server is missing in TRACEGALE_CONF");
-  messageId = Entropy.random();
-  bootNumber = Entropy.random();
-  noteCrash();
+  message_id = Entropy.random();
+  boot_number = Entropy.random();
+  note_crash();
   started = true;
   return true;
 }
@@ -284,30 +293,30 @@ const char *FuotaTracegale::serial() {
   return text;
 }
 
-const char *FuotaTracegale::deviceId() {
+const char *FuotaTracegale::device_id() {
   static char text[TG_IDENTITY_MAX + 1];
-  if (!start() || !state.certLen || tg_identity_from_cert(state.cert, state.certLen, text, sizeof(text))) return "";
+  if (!start() || !state.cert_len || tg_identity_from_cert(state.cert, state.cert_len, text, sizeof(text))) return "";
   return text;
 }
 
 // --- modem ---
 
-void FuotaTracegale::ioWrite(void *self, const uint8_t *data, size_t len) {
+void FuotaTracegale::io_write(void *self, const uint8_t *data, size_t len) {
   ((FuotaTracegale *)self)->io->write(data, len);
 }
 
-int FuotaTracegale::ioRead(void *self, uint32_t timeout) {
+int FuotaTracegale::io_read(void *self, uint32_t timeout) {
   FuotaTracegale *t = (FuotaTracegale *)self;
   uint32_t from = millis();
   while (!t->io->available()) {
     if (millis() - from >= timeout) return -1;
-    if (t->whileWaiting) t->whileWaiting();
+    if (t->while_waiting) t->while_waiting();
     yield();
   }
   return t->io->read();
 }
 
-uint32_t FuotaTracegale::ioNow(void *) { return millis(); }
+uint32_t FuotaTracegale::io_now(void *) { return millis(); }
 
 // Sends a command; true if OK came. All that came is in reply, as far as it fits.
 bool FuotaTracegale::command(const char *text, char *reply, uint32_t size) {
@@ -317,7 +326,7 @@ bool FuotaTracegale::command(const char *text, char *reply, uint32_t size) {
   io->write((const uint8_t *)"\r", 1);
   reply[0] = 0;
   while (millis() - from < 1000) {
-    int c = ioRead(this, 100);
+    int c = io_read(this, 100);
     if (c < 0) continue;
     if (n == size - 1) memmove(reply, reply + 1, --n);
     reply[n++] = c;
@@ -329,7 +338,7 @@ bool FuotaTracegale::command(const char *text, char *reply, uint32_t size) {
 }
 
 // The key as PKCS #8, with its public half.
-bool FuotaTracegale::keyFile(const uint8_t key[32], uint8_t out[KEY_FILE_SIZE]) {
+bool FuotaTracegale::key_file(const uint8_t key[32], uint8_t out[KEY_FILE_SIZE]) {
   static const uint8_t head[] = {0x30, 0x81, 0x87, 0x02, 0x01, 0x00, 0x30, 0x13, 0x06, 0x07, 0x2a, 0x86, 0x48, 0xce,
                                  0x3d, 0x02, 0x01, 0x06, 0x08, 0x2a, 0x86, 0x48, 0xce, 0x3d, 0x03, 0x01, 0x07, 0x04,
                                  0x6d, 0x30, 0x6b, 0x02, 0x01, 0x01, 0x04, 0x20};
@@ -341,20 +350,20 @@ bool FuotaTracegale::keyFile(const uint8_t key[32], uint8_t out[KEY_FILE_SIZE]) 
   return uECC_compute_public_key(key, out + sizeof(middle), uECC_secp256r1());
 }
 
-bool FuotaTracegale::open(const uint8_t *der, uint32_t derLen, const uint8_t key[32]) {
+bool FuotaTracegale::open(const uint8_t *der, uint32_t der_len, const uint8_t key[32]) {
   uint8_t pkcs8[KEY_FILE_SIZE];
   char identity[TG_IDENTITY_MAX + 1];
-  if (!keyFile(key, pkcs8) || tg_identity_from_cert(der, derLen, identity, sizeof(identity)))
+  if (!key_file(key, pkcs8) || tg_identity_from_cert(der, der_len, identity, sizeof(identity)))
     return fail("the stored certificate or key is damaged");
 
   if (link) {
     s76_result r = S76_ERR_CONNECT;
-    link->whileWaiting = whileWaiting;
+    link->while_waiting = while_waiting;
     for (int i = 0; i < 2; i++) {
-      r = link->open(host, port, identity, {ca, der, pkcs8, caLen, derLen, sizeof(pkcs8)});
+      r = link->open(host, port, identity, {ca, der, pkcs8, ca_len, der_len, sizeof(pkcs8)});
       if (r == S76_OK) break;
       link->close();
-      if (r == S76_ERR_REFUSED || (!i && !resetModem("no connection"))) break;
+      if (r == S76_ERR_REFUSED || (!i && !reset_modem("no connection"))) break;
     }
     memset(pkcs8, 0, sizeof(pkcs8));
     return r == S76_OK || fail(explain(r));
@@ -362,9 +371,9 @@ bool FuotaTracegale::open(const uint8_t *der, uint32_t derLen, const uint8_t key
 
   s76_io calls = {};
   calls.ctx = this;
-  calls.write = ioWrite;
-  calls.read = ioRead;
-  calls.now_ms = ioNow;
+  calls.write = io_write;
+  calls.read = io_read;
+  calls.now_ms = io_now;
   s76_result r = S76_ERR_NO_REPLY;
   for (int i = 0; i < 2; i++) {
     s76_config c = {};
@@ -373,27 +382,27 @@ bool FuotaTracegale::open(const uint8_t *der, uint32_t derLen, const uint8_t key
     c.local_port = 20000 + Entropy.random(40000);
     c.identity = identity;
     c.ca = ca;
-    c.ca_len = caLen;
+    c.ca_len = ca_len;
     c.cert = der;
-    c.cert_len = derLen;
+    c.cert_len = der_len;
     c.key = pkcs8;
     c.key_len = sizeof(pkcs8);
     // Written only when needed: it wears the modem's flash. Another modem may have been fitted.
-    c.stored = imei[0] && !strcmp(imei, filledImei) && !strcmp(identity, filledFor);
+    c.stored = imei[0] && !strcmp(imei, filled_imei) && !strcmp(identity, filled_for);
     c.keepalive_s = 300;
     c.register_timeout_ms = 60000;
     s76_mqtt_init(&mqtt, &calls);
     r = s76_mqtt_open(&mqtt, &c);
     if (r == S76_OK) {
-      strcpy(filledImei, imei);
-      strcpy(filledFor, identity);
+      strcpy(filled_imei, imei);
+      strcpy(filled_for, identity);
       break;
     }
     if (r == S76_ERR_NO_REPLY || r == S76_ERR_NOT_REGISTERED) break;
-    if (r == S76_ERR_TLS || r == S76_ERR_REFUSED || r == S76_ERR_CERT || i) filledFor[0] = 0;
+    if (r == S76_ERR_TLS || r == S76_ERR_REFUSED || r == S76_ERR_CERT || i) filled_for[0] = 0;
     if (mqtt.detail != S76_DETAIL_STUCK) {
       s76_mqtt_close(&mqtt);
-    } else if (!resetModem("the modem hangs in a connection")) {
+    } else if (!reset_modem("the modem hangs in a connection")) {
       memset(pkcs8, 0, sizeof(pkcs8));
       return fail("the modem hangs in a connection");
     }
@@ -409,16 +418,16 @@ bool FuotaTracegale::open(const uint8_t *der, uint32_t derLen, const uint8_t key
 void FuotaTracegale::close() {
   if (link) link->close();
   else s76_mqtt_close(&mqtt);
-  bool answerDue = lastResult == S76_ERR_TIMEOUT || lastResult == S76_ERR_SEND;
-  if (answerDue && !mqtt.modem_restarted) resetModem("an answer never came");
+  bool answer_due = last_result == S76_ERR_TIMEOUT || last_result == S76_ERR_SEND;
+  if (answer_due && !mqtt.modem_restarted) reset_modem("an answer never came");
 }
 
 // The sketch's way, or else the modem's own, which takes some 30 seconds.
-bool FuotaTracegale::resetModem(const char *why) {
-  void (*restart)() = restartModem ? restartModem : link ? link->port->restart : nullptr;
+bool FuotaTracegale::reset_modem(const char *why) {
+  void (*restart)() = restart_modem ? restart_modem : link ? link->port->restart : nullptr;
   if (link && !restart) return false;
   say("%s: restarting the modem", why);
-  extendTrial();
+  extend_trial();
   if (restart) {
     restart();
     return true;
@@ -426,7 +435,7 @@ bool FuotaTracegale::resetModem(const char *why) {
   char reply[64];
   if (!command("AT+CRESET", reply, sizeof(reply))) return false;
   uint32_t from = millis();
-  while (millis() - from < 20000) ioRead(this, 100);  // it still answers just before it goes down
+  while (millis() - from < 20000) io_read(this, 100);  // it still answers just before it goes down
   bool answers = false;
   for (int i = 0; i < 30 && !answers; i++) answers = command("AT", reply, sizeof(reply));
   if (answers && !echo) command("ATE0", reply, sizeof(reply));  // as the sketch had it
@@ -449,7 +458,7 @@ void FuotaTracegale::say(const char *format, ...) {
 // --- messages ---
 
 void FuotaTracegale::begin(tg_writer &w, uint32_t type, uint32_t fields) {
-  tg_write_begin(&w, buffer, sizeof(buffer), type, ++messageId, fields);
+  tg_write_begin(&w, buffer, sizeof(buffer), type, ++message_id, fields);
 }
 
 // The answer is in buffer. False also if the server answered with an error.
@@ -457,26 +466,26 @@ bool FuotaTracegale::exchange(tg_writer &w, tg_message &reply) {
   size_t len = 0;
   s76_result r = link ? link->exchange(buffer, w.len, buffer, sizeof(buffer), &len, REPLY_MS)
                       : s76_mqtt_exchange(&mqtt, buffer, w.len, buffer, sizeof(buffer), &len, REPLY_MS);
-  lastResult = r;
+  last_result = r;
   reply = tg_message();
-  errorCode = 0;
+  error_code = 0;
   if (r != S76_OK && mqtt.modem_restarted) {
-    retryAfter = 15;  // the modem needs a few seconds to start; then on at once
+    retry_after = 15;  // the modem needs a few seconds to start; then on at once
     return fail("the modem restarted by itself");
   }
   if (r != S76_OK) return fail(explain(r));
-  if (tg_read_message(buffer, len, &reply) || reply.id != messageId) return fail(explain(S76_ERR_BAD_REPLY));
+  if (tg_read_message(buffer, len, &reply) || reply.id != message_id) return fail(explain(S76_ERR_BAD_REPLY));
   if (reply.type == TG_ACK) {
     uint32_t bits = 0;
     tg_read_uint(&reply, 0, &bits);
-    if (bits & TG_PENDING_UPDATE) pendingUpdate = true;  // the answers to logs do not repeat it
+    if (bits & TG_PENDING_UPDATE) pending_update = true;  // the answers to logs do not repeat it
   }
   if (reply.type != TG_ERROR) return true;
   uint32_t code = 0;
   tg_read_uint(&reply, 0, &code);
-  tg_read_uint(&reply, 1, &retryAfter);
-  errorCode = code;
-  if (code == ERR_PENDING_APPROVAL) return fail("waiting for approval in the web app");
+  tg_read_uint(&reply, 1, &retry_after);
+  error_code = code;
+  if (code == TG_WIRE_ERR_PENDING_APPROVAL) return fail("waiting for approval in the web app");
   if (code == TG_WIRE_ERR_NOT_AUTHORIZED) return fail("the server refused this device");
   if (code == TG_WIRE_ERR_RATE_LIMITED || code == TG_WIRE_ERR_SERVER_BUSY) return fail("the server is busy");
   return fail("the server answered with an error");
@@ -490,27 +499,27 @@ bool FuotaTracegale::acknowledged(tg_writer &w) {
 // Reads the enrollment key's certificate into cert, and its secret from the token.
 uint32_t FuotaTracegale::enrollment(uint8_t key[33]) {
   char token[64];
-  uint32_t certLen = decoded("CONFIG_TRACEGALE_ENROLL_CERT", cert, sizeof(cert));
-  if (certLen && value("CONFIG_TRACEGALE_ENROLL_TOKEN", token, sizeof(token)) && !strncmp(token, "tge_", 4) &&
-      decode64(token + 4, key, 33) == 32) return certLen;
+  uint32_t cert_len = decoded("CONFIG_TRACEGALE_ENROLL_CERT", cert, sizeof(cert));
+  if (cert_len && value("CONFIG_TRACEGALE_ENROLL_TOKEN", token, sizeof(token)) && !strncmp(token, "tge_", 4) &&
+      decode64(token + 4, key, 33) == 32) return cert_len;
   fail("the token is missing in TRACEGALE_CONF");
   return 0;
 }
 
 // With the token of an enrollment key, the device gets a certificate for its own key.
 bool FuotaTracegale::enroll() {
-  uint8_t claimKey[33], point[65];
-  uint32_t certLen = enrollment(claimKey);
-  if (!certLen) return false;
-  if (!state.haveKey) {
+  uint8_t claim_key[33], point[65];
+  uint32_t cert_len = enrollment(claim_key);
+  if (!cert_len) return false;
+  if (!state.have_key) {
     if (!uECC_make_key(point + 1, state.key, uECC_secp256r1())) return fail("cannot make a key");
-    state.haveKey = 1;
+    state.have_key = 1;
     if (!save()) return false;
   }
   say("joining the server as %s", serial());
   point[0] = 4;
   if (!uECC_compute_public_key(state.key, point + 1, uECC_secp256r1())) return fail("the stored key is damaged");
-  if (!open(cert, certLen, claimKey)) return false;
+  if (!open(cert, cert_len, claim_key)) return false;
 
   tg_writer w;
   tg_message reply;
@@ -523,33 +532,33 @@ bool FuotaTracegale::enroll() {
   if (!ok) return false;
   const uint8_t *der, *key;
   const char *id;
-  size_t derLen, keyLen, idLen;
+  size_t der_len, key_len, id_len;
   char named[TG_IDENTITY_MAX + 1];
-  if (reply.type != TG_ENROLLED || !tg_read_text(&reply, 0, &id, &idLen) || !tg_read_bytes(&reply, 1, &der, &derLen) ||
-      derLen > sizeof(state.cert) || tg_der_cert_public_key(der, derLen, &key, &keyLen) || keyLen != sizeof(point) ||
-      memcmp(key, point, sizeof(point)) || tg_identity_from_cert(der, derLen, named, sizeof(named)) ||
-      strlen(named) != idLen || memcmp(named, id, idLen)) return fail("the server sent a wrong certificate");
-  memcpy(state.cert, der, derLen);
-  state.certLen = derLen;
+  if (reply.type != TG_ENROLLED || !tg_read_text(&reply, 0, &id, &id_len) || !tg_read_bytes(&reply, 1, &der, &der_len) ||
+      der_len > sizeof(state.cert) || tg_der_cert_public_key(der, der_len, &key, &key_len) || key_len != sizeof(point) ||
+      memcmp(key, point, sizeof(point)) || tg_identity_from_cert(der, der_len, named, sizeof(named)) ||
+      strlen(named) != id_len || memcmp(named, id, id_len)) return fail("the server sent a wrong certificate");
+  memcpy(state.cert, der, der_len);
+  state.cert_len = der_len;
   return save();
 }
 
-bool FuotaTracegale::report(uint32_t imageRef, uint8_t outcome) {
+bool FuotaTracegale::report(uint32_t image_ref, uint8_t outcome) {
   tg_writer w;
   begin(w, TG_IMG_RESULT, 2);
-  tg_write_uint(&w, 0, imageRef);
+  tg_write_uint(&w, 0, image_ref);
   tg_write_uint(&w, 1, outcome);
   return acknowledged(w);
 }
 
 // --- logs and crashes ---
 
-void FuotaTracegale::writeBuildId(tg_writer &w, uint32_t key) {
+void FuotaTracegale::write_build_id(tg_writer &w, uint32_t key) {
   const uint8_t *id = fuota_build_id();
   tg_write_bytes(&w, key, id ? id : buffer, id ? FUOTA_BUILD_ID_SIZE : 0);
 }
 
-static const char *explainCrash(uint32_t cfsr) {
+static const char *explain_crash(uint32_t cfsr) {
   if (cfsr & 0x02000000) return "division by zero";
   if (cfsr & 0x01000000) return "unaligned access";
   if (cfsr & 0x00010000) return "undefined instruction";
@@ -561,74 +570,74 @@ static const char *explainCrash(uint32_t cfsr) {
   return "fault";
 }
 
-void FuotaTracegale::noteCrash() {
+void FuotaTracegale::note_crash() {
   const fuota_crash *crash = fuota_crash_kept();
   if (!crash) return;
-  LOG_ERR("restarted after a crash: %s 0x%08lX, in the code at 0x%08lX, called from 0x%08lX", explainCrash(crash->cfsr),
+  LOG_ERR("restarted after a crash: %s 0x%08lX, in the code at 0x%08lX, called from 0x%08lX", explain_crash(crash->cfsr),
           (unsigned long)crash->address, (unsigned long)crash->pc, (unsigned long)crash->lr & ~1ul);
 }
 
 // What the sketch has measured, and in the first message what the library measures by itself.
-bool FuotaTracegale::sendMetrics() {
+bool FuotaTracegale::send_metrics() {
   const uint32_t MOST = 1400, MOST_OF_A_KIND = 128;  // in one message
   const uint32_t uptime = fuota_uptime() / 1000;
   fuota_metric *next = fuota_metric_first();
-  bool isFirst = true;
+  bool is_first = true;
   do {
     fuota_metric *from = next;
     uint32_t count[2] = {}, size = 0;  // of gauges and counters
     for (; next; next = next->next) {
       size += strlen(next->name) + 7;
-      if (size > MOST || count[next->isCounter] == MOST_OF_A_KIND) break;
-      if (fuota_metric_take(next)) count[next->isCounter]++;
+      if (size > MOST || count[next->is_counter] == MOST_OF_A_KIND) break;
+      if (fuota_metric_take(next)) count[next->is_counter]++;
     }
     tg_writer w;
-    begin(w, TG_METRICS, 1 + isFirst + !!count[0] + !!count[1]);
-    tg_write_uint(&w, 0, uptime - lastMetrics);
-    if (isFirst) {
+    begin(w, TG_METRICS, 1 + is_first + !!count[0] + !!count[1]);
+    tg_write_uint(&w, 0, uptime - last_metrics);
+    if (is_first) {
       tg_write_map(&w, 1, 6);
       tg_write_uint(&w, 1, uptime);
       tg_write_uint(&w, 2, fuota_heap_free());
       tg_write_uint(&w, 3, fuota_heap_low());
       tg_write_uint(&w, 4, fuota_stack_low());
-      tg_write_uint(&w, 8, failedSinceMetrics);
-      tg_write_uint(&w, 9, helloMs);
+      tg_write_uint(&w, 8, failed_since_metrics);
+      tg_write_uint(&w, 9, hello_ms);
     }
     for (int kind = 0; kind < 2; kind++) {
       if (!count[kind]) continue;
       tg_write_array(&w, 2 + kind, count[kind] * 2);
       for (fuota_metric *metric = from; metric != next; metric = metric->next) {
-        if (!metric->isSending || metric->isCounter != kind) continue;
+        if (!metric->is_sending || metric->is_counter != kind) continue;
         tg_write_item_text(&w, metric->name);
         tg_write_item_int(&w, metric->sent);
       }
     }
     bool ok = acknowledged(w);
     // What the server is there for, but refuses, is dropped: it would refuse it for ever.
-    bool isDone = ok || (errorCode && errorCode != TG_WIRE_ERR_RATE_LIMITED && errorCode != TG_WIRE_ERR_SERVER_BUSY);
-    for (fuota_metric *metric = from; metric != next; metric = metric->next) fuota_metric_done(metric, isDone);
-    if (isDone && isFirst) failedSinceMetrics = 0;
+    bool is_done = ok || (error_code && error_code != TG_WIRE_ERR_RATE_LIMITED && error_code != TG_WIRE_ERR_SERVER_BUSY);
+    for (fuota_metric *metric = from; metric != next; metric = metric->next) fuota_metric_done(metric, is_done);
+    if (is_done && is_first) failed_since_metrics = 0;
     if (!ok) {
-      if (!errorCode) return false;
-      if (isDone) lastMetrics = uptime;
-      retryAfter = 0;
+      if (!error_code) return false;
+      if (is_done) last_metrics = uptime;
+      retry_after = 0;
       problem = "";
       return true;
     }
-    isFirst = false;
+    is_first = false;
   } while (next);
-  lastMetrics = uptime;
+  last_metrics = uptime;
   return true;
 }
 
 // If the connection is lost here, the next check-in asks for an update before it tries again:
 // a report that never gets through must not keep an update away.
-bool FuotaTracegale::sendReports() {
-  reportsLost = !(sendCrash() && sendMetrics() && sendLogs());
-  return !reportsLost;
+bool FuotaTracegale::send_reports() {
+  reports_lost = !(send_crash() && send_metrics() && send_logs());
+  return !reports_lost;
 }
 
-bool FuotaTracegale::sendLogs() {
+bool FuotaTracegale::send_logs() {
   const uint32_t MOST = 1400;  // in one message
   for (;;) {
     fuota_log_record record;
@@ -642,7 +651,7 @@ bool FuotaTracegale::sendLogs() {
     if (!count) return true;
     tg_writer w;
     begin(w, TG_LOGS, dropped ? 4 : 3);
-    tg_write_uint(&w, 0, bootNumber);
+    tg_write_uint(&w, 0, boot_number);
     tg_write_uint64(&w, 1, fuota_uptime());
     tg_write_array(&w, 2, count);
     position = 0;
@@ -656,10 +665,10 @@ bool FuotaTracegale::sendLogs() {
     }
     if (dropped) tg_write_uint(&w, 3, dropped);
     if (!acknowledged(w)) {
-      if (!errorCode) return false;
+      if (!error_code) return false;
       // The server is there, but does not take them. That must not stop an update.
-      if (errorCode != TG_WIRE_ERR_RATE_LIMITED && errorCode != TG_WIRE_ERR_SERVER_BUSY) fuota_log_remove(last, dropped);
-      retryAfter = 0;
+      if (error_code != TG_WIRE_ERR_RATE_LIMITED && error_code != TG_WIRE_ERR_SERVER_BUSY) fuota_log_remove(last, dropped);
+      retry_after = 0;
       problem = "";
       return true;
     }
@@ -675,22 +684,22 @@ bool FuotaTracegale::transfer(tg_writer &w, uint32_t &id, uint32_t &offset, uint
 }
 
 // The server decodes it with the .elf file of the same build.
-bool FuotaTracegale::sendCrash() {
+bool FuotaTracegale::send_crash() {
   const fuota_crash *crash = fuota_crash_kept();
   if (!crash) return true;
-  static const uint8_t noId[FUOTA_BUILD_ID_SIZE] = {};
-  bool hasId = memcmp(crash->build_id, noId, sizeof(noId));
+  static const uint8_t no_id[FUOTA_BUILD_ID_SIZE] = {};
+  bool has_id = memcmp(crash->build_id, no_id, sizeof(no_id));
   uint8_t sha[32];
   sha256((uint32_t)(uintptr_t)crash->data, crash->length, sha);
   say("sending the crash report");
   tg_writer w;
   uint32_t id, offset, most;
   bool complete;
-  begin(w, TG_XFER_START, hasId ? 4 : 3);
+  begin(w, TG_XFER_START, has_id ? 4 : 3);
   tg_write_uint(&w, 0, TG_XFER_KIND_COREDUMP);
   tg_write_uint(&w, 1, crash->length);
   tg_write_bytes(&w, 2, sha, sizeof(sha));
-  if (hasId) tg_write_bytes(&w, 3, crash->build_id, sizeof(crash->build_id));
+  if (has_id) tg_write_bytes(&w, 3, crash->build_id, sizeof(crash->build_id));
   bool ok = transfer(w, id, offset, most, complete);
   for (int i = 0; ok && !complete && i < 100; i++) {
     if (offset >= crash->length || !most) return fail(explain(S76_ERR_BAD_REPLY));
@@ -708,18 +717,18 @@ bool FuotaTracegale::sendCrash() {
     fuota_crash_forget();
     return true;
   }
-  if (ok || !errorCode) return ok ? fail(explain(S76_ERR_BAD_REPLY)) : false;
+  if (ok || !error_code) return ok ? fail(explain(S76_ERR_BAD_REPLY)) : false;
   // The server is there, but does not take it. That must not stop an update.
-  if (errorCode == TG_WIRE_ERR_TOO_LARGE || errorCode == TG_WIRE_ERR_UNSUPPORTED_KIND) fuota_crash_forget();
+  if (error_code == TG_WIRE_ERR_TOO_LARGE || error_code == TG_WIRE_ERR_UNSUPPORTED_KIND) fuota_crash_forget();
   say("the server did not take the crash report");
-  retryAfter = 0;
+  retry_after = 0;
   problem = "";
   return true;
 }
 
 // Notes how the update ended; settle() tells the server.
 bool FuotaTracegale::conclude(uint8_t outcome) {
-  say("%s", explainOutcome(outcome));
+  say("%s", explain_outcome(outcome));
   state.phase = RESULT;
   state.outcome = outcome;
   if (outcome != INSTALLED) state.failures++;
@@ -733,8 +742,8 @@ bool FuotaTracegale::settle() {
     // An encrypted one is known by its id. A sketch from before 0.16.0 did not note that.
     uint8_t sha[32], id[32];
     sha256(FUOTA_SLOT0, state.size, sha);
-    if (!memcmp(sha, state.sha, 32) || (imageId(FUOTA_SLOT0, state.size, id) && !memcmp(id, state.id, 32))) {
-      if (FUOTA.onTrial()) return true;  // not known yet
+    if (!memcmp(sha, state.sha, 32) || (image_id(FUOTA_SLOT0, state.size, id) && !memcmp(id, state.id, 32))) {
+      if (FUOTA.on_trial()) return true;  // not known yet
       if (!conclude(INSTALLED)) return false;
     } else {
       // MCUboot erases an image that it refuses, and gives back one that ran.
@@ -743,19 +752,19 @@ bool FuotaTracegale::settle() {
     }
   }
   if (state.phase == RESULT) {
-    if (!report(state.imageRef, state.outcome)) return false;
+    if (!report(state.image_ref, state.outcome)) return false;
     state.phase = IDLE;
     return save();
   }
   return true;
 }
 
-bool FuotaTracegale::update(uint32_t maxSeconds) {
+bool FuotaTracegale::update(uint32_t max_seconds) {
   tg_writer w;
   tg_message reply;
   begin(w, TG_IMG_CHECK, 3);
-  tg_write_text(&w, 0, FUOTA.version());
-  writeBuildId(w, 1);
+  tg_write_text(&w, 0, FUOTA.firmware_version());
+  write_build_id(w, 1);
   tg_write_text(&w, 2, hardware);
   if (!exchange(w, reply)) return false;
   if (reply.type == TG_ACK) {
@@ -764,15 +773,15 @@ bool FuotaTracegale::update(uint32_t maxSeconds) {
   }
   uint32_t ref, size, kind;
   const uint8_t *sha;
-  size_t shaLen;
+  size_t sha_len;
   if (reply.type != TG_IMG_OFFER || !tg_read_uint(&reply, 0, &ref) || !tg_read_uint(&reply, 1, &size) ||
       !tg_read_uint(&reply, 2, &kind)) return fail(explain(S76_ERR_BAD_REPLY));
-  if (kind != 0 || size > FUOTA.maxSize) {
+  if (kind != 0 || size > FUOTA.MAX_SIZE) {
     uint8_t outcome = kind ? UNSUPPORTED_KIND : TOO_LARGE;
-    say("%s", explainOutcome(outcome));
+    say("%s", explain_outcome(outcome));
     return report(ref, outcome);
   }
-  if (!tg_read_bytes(&reply, 5, &sha, &shaLen) || shaLen != 32) return fail(explain(S76_ERR_BAD_REPLY));
+  if (!tg_read_bytes(&reply, 5, &sha, &sha_len) || sha_len != 32) return fail(explain(S76_ERR_BAD_REPLY));
 
   if (memcmp(sha, state.sha, 32) || size != state.size) {
     uint8_t running[32];
@@ -789,18 +798,18 @@ bool FuotaTracegale::update(uint32_t maxSeconds) {
     // It was here before. One that can never work, or failed three times, is not tried again.
     if (state.outcome == INSTALLED) return report(ref, INSTALLED);
     if (state.failures >= 3 || (state.outcome >= TOO_LARGE && state.outcome <= DOWNGRADE)) {
-      say("this update failed before, so it is not tried again: %s", explainOutcome(state.outcome));
+      say("this update failed before, so it is not tried again: %s", explain_outcome(state.outcome));
       return report(ref, state.outcome);
     }
   }
   if (state.phase != DOWNLOADING) state.checkpoint = 0;
-  if (state.phase != DOWNLOADING || state.imageRef != ref) {
+  if (state.phase != DOWNLOADING || state.image_ref != ref) {
     state.phase = DOWNLOADING;
-    state.imageRef = ref;
+    state.image_ref = ref;
     if (!save()) return false;
   }
   total = size;
-  bool ok = download(maxSeconds);
+  bool ok = download(max_seconds);
   // What is in flash now need not come again.
   uint32_t reached = FUOTA.written() / FUOTA_SECTOR * FUOTA_SECTOR;
   if (state.phase == DOWNLOADING && reached > state.checkpoint) {
@@ -810,7 +819,7 @@ bool FuotaTracegale::update(uint32_t maxSeconds) {
   return ok;
 }
 
-bool FuotaTracegale::download(uint32_t maxSeconds) {
+bool FuotaTracegale::download(uint32_t max_seconds) {
   uint32_t from = millis();
   if (!FUOTA.begin(state.size, state.checkpoint)) {
     if (!state.checkpoint) return fail(FUOTA.error());
@@ -820,27 +829,27 @@ bool FuotaTracegale::download(uint32_t maxSeconds) {
   say("%s an update of %lu KB", state.checkpoint ? "going on with" : "downloading", (unsigned long)(state.size + 1023) / 1024);
   uint32_t shown = FUOTA.written() * 10ull / state.size;
   while (FUOTA.written() < state.size) {
-    if (millis() - from >= maxSeconds * 1000) {
+    if (millis() - from >= max_seconds * 1000) {
       say("out of time, going on at the next check-in");
-      retryAfter = 10;
+      retry_after = 10;
       return true;
     }
     uint32_t at = FUOTA.written(), want = state.size - at, offset;
     if (want > sizeof(buffer) - DATA_OVERHEAD) want = sizeof(buffer) - DATA_OVERHEAD;
-    if (pieceMax && want > pieceMax) want = pieceMax;
+    if (piece_max && want > piece_max) want = piece_max;
     tg_writer w;
     tg_message reply;
     const uint8_t *data;
     size_t len;
     begin(w, TG_IMG_GET, 3);
-    tg_write_uint(&w, 0, state.imageRef);
+    tg_write_uint(&w, 0, state.image_ref);
     tg_write_uint(&w, 1, at);
     tg_write_uint(&w, 2, want);
     if (!exchange(w, reply)) {
       // A restart of the modem says nothing about the network.
-      if ((lastResult == S76_ERR_TIMEOUT || lastResult == S76_ERR_CONN_LOST) && want > SMALL_PIECE &&
+      if ((last_result == S76_ERR_TIMEOUT || last_result == S76_ERR_CONN_LOST) && want > SMALL_PIECE &&
           !mqtt.modem_restarted) {
-        pieceMax = SMALL_PIECE;
+        piece_max = SMALL_PIECE;
         say("a %lu-byte piece never arrived whole: asking for 1 KB at a time from now on", (unsigned long)want);
       }
       return false;
@@ -867,17 +876,17 @@ bool FuotaTracegale::download(uint32_t maxSeconds) {
   uint8_t sha[32];
   sha256(UPDATE, state.size, sha);
   if (memcmp(sha, state.sha, 32)) return conclude(DAMAGED) && settle();
-  if (!signedForThisBoard(UPDATE, state.size)) {
+  if (!signed_for_this_board(UPDATE, state.size)) {
     say("the update is signed with another key than this board has. Upload over USB once with your key");
     state.failures = 2;  // with this one 3: trying again cannot help
     return conclude(NOT_STARTED) && settle();
   }
-  if (!opensOnThisBoard(UPDATE, state.size)) {
+  if (!opens_on_this_board(UPDATE, state.size)) {
     say("the update is encrypted, and this board does not have the key for it. Upload over USB once with your encryption key");
     state.failures = 2;
     return conclude(NOT_STARTED) && settle();
   }
-  if (!imageId(UPDATE, state.size, state.id)) return conclude(NOT_AN_IMAGE) && settle();
+  if (!image_id(UPDATE, state.size, state.id)) return conclude(NOT_AN_IMAGE) && settle();
   // Noted first: after a power cut in between it counts as not started, and is tried again.
   state.phase = INSTALLING;
   total = 0;
@@ -885,55 +894,62 @@ bool FuotaTracegale::download(uint32_t maxSeconds) {
   if (!FUOTA.finish()) return fail(FUOTA.error());
   const uint8_t *version = (const uint8_t *)UPDATE + 20;  // in MCUboot's header
   say("version %u.%u.%u is complete, and is installed at the next restart", version[0], version[1], version[2] | version[3] << 8);
-  if (!memcmp(version, (const uint8_t *)FUOTA_SLOT0 + 20, 8)) say("it has the same number as this version: raise FUOTA_VERSION for every update");
+  if (!memcmp(version, (const uint8_t *)FUOTA_SLOT0 + 20, 8)) say("it has the same number as this version: raise FIRMWARE_VERSION for every update");
   return true;
 }
 
 // --- check-in ---
 
-bool FuotaTracegale::due() { return millis() - lastTry >= waitMs; }
+const char *FuotaTracegale::tls_version() {
+  if (!link) return "the modem's own";
+  return link->port->tls_version ? link->port->tls_version : "the sketch's own";
+}
+
+bool FuotaTracegale::due() { return millis() - last_try >= wait_ms; }
 
 // The network, or a modem that starts, may need longer than the watchdog allows.
-void FuotaTracegale::extendTrial() {
-  if (!FUOTA.onTrial() || millis() >= TRIAL_MS) return;
+void FuotaTracegale::extend_trial() {
+  if (!FUOTA.on_trial() || millis() >= TRIAL_MS) return;
   __disable_irq();
-  fuota_watchdog(FUOTA.trialSeconds);
+  fuota_watchdog(FUOTA.TRIAL_SECONDS);
   __enable_irq();
 }
 
-bool FuotaTracegale::checkIn(uint32_t maxSeconds) {
+bool FuotaTracegale::check_in(uint32_t max_seconds) {
   problem = "";
-  retryAfter = 0;
-  pendingUpdate = false;
-  extendTrial();
+  retry_after = 0;
+  pending_update = false;
+  extend_trial();
+  if (!introduced) say("FUOTA %s, encryption: %s", FUOTA.library_version(), tls_version());
+  introduced = true;
   say("checking in");
-  bool ok = start() && run(maxSeconds);
+  bool ok = start() && run(max_seconds);
   if (echo) {
     char reply[32];
     command("ATE1", reply, sizeof(reply));
     echo = false;
   }
   failed = ok ? 0 : failed + 1;
-  if (!ok) failedSinceMetrics++;
-  uint32_t wait = ok ? intervalSeconds : 60u << (failed > 6 ? 5 : failed - 1);
-  if (wait > intervalSeconds) wait = intervalSeconds;
-  if (FUOTA.onTrial() && wait > 60) wait = 60;
+  if (!ok) failed_since_metrics++;
+  uint32_t wait = ok ? interval_seconds : 60u << (failed > 6 ? 5 : failed - 1);
+  if (wait > interval_seconds) wait = interval_seconds;
+  if (FUOTA.on_trial() && wait > 60) wait = 60;
   // A random part, so that many boards do not all come back at the same moment after an outage:
   // up to a quarter sooner or later, but never sooner than the server asked for.
-  if (retryAfter) {
-    wait = retryAfter < 86400 ? retryAfter : 86400;
+  if (retry_after) {
+    wait = retry_after < 86400 ? retry_after : 86400;
     wait += Entropy.random(wait / 4 + 1);
   } else if (!ok) {
     wait = wait - wait / 4 + Entropy.random(wait / 2 + 1);
   }
-  waitMs = wait * 1000;
-  lastTry = millis();
+  wait_ms = wait * 1000;
+  last_try = millis();
   if (!ok) say("%s. Next try in %lu s", problem, (unsigned long)wait);
   return ok;
 }
 
 // A sketch's own code may count on the modem's echo, so it is turned on again at the end.
-bool FuotaTracegale::modemAnswers() {
+bool FuotaTracegale::modem_answers() {
   char reply[64];
   bool answers = false;
   for (int i = 0; i < 3 && !answers; i++) answers = command("AT", reply, sizeof(reply));
@@ -948,27 +964,27 @@ bool FuotaTracegale::modemAnswers() {
   return true;
 }
 
-bool FuotaTracegale::run(uint32_t maxSeconds) {
-  if (!link && !modemAnswers()) return false;
-  if (!state.certLen && !enroll()) return false;
+bool FuotaTracegale::run(uint32_t max_seconds) {
+  if (!link && !modem_answers()) return false;
+  if (!state.cert_len && !enroll()) return false;
   uint32_t from = millis();
-  if (!open(state.cert, state.certLen, state.key)) return false;
+  if (!open(state.cert, state.cert_len, state.key)) return false;
   tg_writer w;
   begin(w, TG_HELLO, 5);
-  tg_write_text(&w, 0, FUOTA.version());
-  writeBuildId(w, 1);
+  tg_write_text(&w, 0, FUOTA.firmware_version());
+  write_build_id(w, 1);
   tg_write_text(&w, 2, hardware);
   tg_write_uint(&w, 3, fuota_restart_reason());
   tg_write_uint(&w, 4, sizeof(buffer));
-  bool ok = acknowledged(w), updateFirst = reportsLost;
-  helloMs = millis() - from;
-  if (ok) say("connected as %s, with version %s", deviceId(), FUOTA.version());
+  bool ok = acknowledged(w), update_first = reports_lost;
+  hello_ms = millis() - from;
+  if (ok) say("connected as %s, with firmware %s", device_id(), FUOTA.firmware_version());
   if (ok) fuota_restart_reported();
-  if (ok && confirmWhenOnline && !FUOTA.confirm()) ok = fail(FUOTA.error());
-  ok = ok && settle() && (updateFirst || sendReports());
-  if (ok && !pendingUpdate) say("no update");
-  if (ok && pendingUpdate && !FUOTA.pending() && !FUOTA.onTrial()) ok = update(maxSeconds);
-  if (ok && updateFirst) ok = sendReports();
+  if (ok && confirm_when_online && !FUOTA.confirm()) ok = fail(FUOTA.error());
+  ok = ok && settle() && (update_first || send_reports());
+  if (ok && !pending_update) say("no update");
+  if (ok && pending_update && !FUOTA.pending() && !FUOTA.on_trial()) ok = update(max_seconds);
+  if (ok && update_first) ok = send_reports();
   close();
   return ok;
 }

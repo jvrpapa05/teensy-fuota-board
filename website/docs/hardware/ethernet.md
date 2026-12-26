@@ -32,11 +32,12 @@ The Teensy 4.1 has Ethernet built in. With it you can try everything without a m
     The Serial Monitor shows this. The first time, approve the board in the web app if your enrollment key asks for it.
 
     ``` text
-    INF: started, version 1.0.2
+    INF: started, firmware 1.0.2, with FUOTA 0.18.0 and Mbed TLS 4.1.2
     INF: network: 192.168.8.207
+    Tracegale: FUOTA 0.18.0, encryption: Mbed TLS 4.1.2
     Tracegale: checking in
     Tracegale: joining the server as teensy-18211780
-    Tracegale: connected as dev-8f9a..., with version 1.0.2
+    Tracegale: connected as dev-8f9a..., with firmware 1.0.2
     Tracegale: no update
     ```
 
@@ -51,8 +52,8 @@ The Teensy 4.1 has Ethernet built in. With it you can try everything without a m
 
 ## Wi-Fi
 
-`fuotaTls()` works with any Arduino `Client`. For a Wi-Fi module, put the `Client` of its library in place of
-`EthernetClient`, and its own way to connect into `networkReady()`.
+`fuota_tls()` works with any Arduino `Client`. For a Wi-Fi module, put the `Client` of its library in place of
+`EthernetClient`, and its own way to connect into `network_ready()`.
 
 ## The encryption
 
@@ -62,7 +63,37 @@ The connection uses Mbed TLS 4.1, which gets security fixes until March 2029. It
 
     The test on a board above was with the encryption library of 0.16. The new one has only run in our simulator so far.
 
-??? question "Why is there an older Mbed TLS in my sketch too?"
+### Why FUOTA brings its own { #why-its-own }
 
-    Teensy's Ethernet library brings one from 2018 along. FUOTA does not use it. Your own code does, if it calls
-    `EthernetClient`'s `connect(host, port, true)`.
+Teensy already has an Mbed TLS, in its Ethernet library, but it is version 2.12 from 2018. We added a current one next to it:
+
+- **It gets security fixes.** Known weaknesses in the old version are never repaired. This matters most for a device that installs new firmware
+  over the internet.
+- **You get the fixes with a FUOTA update.** We look for new versions every week, and don't have to wait for a new Teensy package.
+- **Nothing of yours breaks.** Teensy's version stays, and both can be in one sketch. Your own code that uses it works as before.
+- **You see which one is used.** It's in the sketch, not in a menu, so the same sketch uses the same one on every PC.
+  [`tls_version()`](../reference/tracegale.md#versions) and the end of each build say it.
+
+The price is about 75 KB of the 2 MB for the sketch.
+
+??? question "My sketch is from before 0.17.0. Does it use it?"
+
+    No, it has its own copy of the old code, in the tab `tls_port.h`. The easiest way is to start from the new example:
+
+    1. Open **01_ethernet** again, and choose **File > Save As**.
+    2. Copy `tracegale.conf` and `tracegale_token.h` into the new folder, and your own code into the sketch.
+    3. Give it a higher `FIRMWARE_VERSION` than the board has.
+
+??? question "I have to use Teensy's own Mbed TLS"
+
+    You can, if you must. It is from 2018, so do this only if you know why, and not for boards on the internet.
+
+    1. Add a tab `tls_port.h` to the sketch, with the code below.
+    2. Take out `#include <FuotaTls.h>`, and put `#include "tls_port.h"` right **after** the line with `EthernetClient network`.
+    3. Write `tls_port` in place of `fuota_tls(network)`.
+
+    The Serial Monitor then says `encryption: Teensy's mbedTLS 2.12, from 2018`.
+
+    ``` cpp title="tls_port.h"
+    --8<-- "includes/tls_port.h"
+    ```

@@ -7,15 +7,16 @@ icon: lucide/library
 `#include <FUOTA.h>` makes the object `FUOTA`. It puts updates into flash, whatever way they arrive.
 
 The version
-:   `#define FUOTA_VERSION "1.2"` in the sketch, and [each build counts up](../guides/version.md) the third number. `"1.2.3"` is exactly that
+:   `#define FIRMWARE_VERSION "1.2"` in the sketch, and [each build counts up](../guides/version.md) the third number. `"1.2.3"` is exactly that
     version. Without it, the version is 1.0.0.
 
 ## Every sketch
 
 | | |
 | --- | --- |
-| `FUOTA.version()` | The running version, such as `"1.2.3"` |
-| `FUOTA.onTrial()` | `true` until this version is confirmed |
+| `FUOTA.firmware_version()` | The version of your sketch, such as `"1.2.3"` |
+| `FUOTA.library_version()` | The version of FUOTA itself, such as `"0.18.0"` |
+| `FUOTA.on_trial()` | `true` until this version is confirmed |
 | `FUOTA.confirm()` | Keep this version |
 | `FUOTA.restart()` | Restart the board, and install an update that is ready |
 | `FUOTA.pending()` | `true` if an update will be installed by a restart |

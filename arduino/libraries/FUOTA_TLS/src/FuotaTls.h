@@ -5,7 +5,7 @@
 //   #include <NativeEthernet.h>
 //   #include <FuotaTls.h>
 //   static EthernetClient network;
-//   FuotaTracegale tracegale(fuotaTls(network), TRACEGALE_CONF);
+//   FuotaTracegale tracegale(fuota_tls(network), TRACEGALE_CONF);
 //
 // A modem that makes secure connections by itself does not need this.
 #pragma once
@@ -13,4 +13,4 @@
 #include <FuotaPort.h>
 
 // There is only one connection at a time, so also only one network.
-const fuota_port &fuotaTls(Client &network);
+const fuota_port &fuota_tls(Client &network);

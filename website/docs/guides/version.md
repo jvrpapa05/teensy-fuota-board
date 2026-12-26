@@ -7,7 +7,7 @@ icon: lucide/arrow-up-1-0
 Write two numbers, and each build adds the third:
 
 ``` cpp
-#define FUOTA_VERSION "3.4"
+#define FIRMWARE_VERSION "3.4"
 ```
 
 | You do | Version |
@@ -16,7 +16,7 @@ Write two numbers, and each build adds the third:
 | Each one after that | 3.4.1, 3.4.2, ... |
 | Change it to `"3.5"` | 3.5.0 |
 
-The end of the build says which one it is: `FUOTA: version 3.4.2, signed`. A build that fails does not count.
+The end of the build says which one it is: `FUOTA: firmware 3.4.2, signed`. A build that fails does not count.
 
 !!! warning "Roll out the newest export"
 
@@ -38,12 +38,12 @@ Those of earlier exports stay. The files without a version are always of the las
 
 ## Where it counts
 
-In `fuota_version.txt`, in the sketch's folder. Keep it with the sketch, and in Git if you use it: without it, the count starts
+In `firmware_version.txt`, in the sketch's folder. Keep it with the sketch, and in Git if you use it: without it, the count starts
 at 0 again. Two people who build the same sketch on two computers can get the same number, so make releases on one.
 
 ## Automatic builds
 
-[GitHub](automatic-builds.md) adds the number of its run to the last one in `fuota_version.txt`.
+[GitHub](automatic-builds.md) adds the number of its run to the last one in `firmware_version.txt`.
 
 ## Your own number
 

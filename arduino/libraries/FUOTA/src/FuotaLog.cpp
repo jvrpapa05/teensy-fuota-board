@@ -9,12 +9,12 @@ static const uint32_t HEAD = offsetof(fuota_log_record, text);
 uint8_t fuota_log_level = LOG_LEVEL_INF;
 // LOG_... may be called in an interrupt, so all of these are used between fuota_lock() and fuota_unlock().
 static uint8_t records[4096];  // one after the other, each only as long as its text
-static uint32_t used, nextNumber, dropped;
+static uint32_t used, next_number, dropped;
 
-static uint32_t sizeAt(uint32_t position) { return HEAD + records[position + offsetof(fuota_log_record, length)]; }
+static uint32_t size_at(uint32_t position) { return HEAD + records[position + offsetof(fuota_log_record, length)]; }
 
-static void removeFirst() {
-  uint32_t size = sizeAt(0);
+static void remove_first() {
+  uint32_t size = size_at(0);
   used -= size;
   memmove(records, records + size, used);
 }
@@ -41,13 +41,13 @@ void fuota_log(uint8_t level, const char *format, ...) {
   for (int i = 0; i < length; i++) {
     if (record.text[i] < ' ' || record.text[i] > '~') record.text[i] = '?';
   }
-  bool inInterrupt = false;
+  bool in_interrupt = false;
 #if defined(__arm__)
   uint32_t exception;
   asm volatile("mrs %0, ipsr" : "=r"(exception));
-  inInterrupt = exception;
+  in_interrupt = exception;
 #endif
-  if (!inInterrupt) {
+  if (!in_interrupt) {
     char line[sizeof(record.text) + 8];
     Serial.write((const uint8_t *)line, snprintf(line, sizeof(line), "%s: %.*s\r\n", names[level], length, record.text));
   }
@@ -57,9 +57,9 @@ void fuota_log(uint8_t level, const char *format, ...) {
   record.length = length;
   record.uptime = fuota_uptime();
   uint32_t before = fuota_lock();
-  record.number = nextNumber++;
+  record.number = next_number++;
   while (used + HEAD + length > sizeof(records)) {
-    removeFirst();
+    remove_first();
     dropped++;
   }
   memcpy(records + used, &record, HEAD + length);
@@ -71,7 +71,7 @@ bool fuota_log_next(uint32_t *position, fuota_log_record *record) {
   uint32_t before = fuota_lock();
   bool there = *position < used;
   if (there) {
-    uint32_t size = sizeAt(*position);
+    uint32_t size = size_at(*position);
     memcpy(record, records + *position, size);
     *position += size;
   }
@@ -79,14 +79,14 @@ bool fuota_log_next(uint32_t *position, fuota_log_record *record) {
   return there;
 }
 
-void fuota_log_remove(uint32_t lastNumber, uint32_t droppedReported) {
+void fuota_log_remove(uint32_t last_number, uint32_t dropped_reported) {
   uint32_t before = fuota_lock(), number;
   while (used) {
     memcpy(&number, records, sizeof(number));
-    if (number > lastNumber) break;
-    removeFirst();
+    if (number > last_number) break;
+    remove_first();
   }
-  dropped -= droppedReported;
+  dropped -= dropped_reported;
   fuota_unlock(before);
 }
 

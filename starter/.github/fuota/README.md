@@ -23,7 +23,7 @@ Never put a key or the token into Git. `tracegale.conf` has no secret: it belong
 
 ## Every release
 
-1. Push. With `FUOTA_VERSION "1.2"`, each build has a new third number; raise `"1.2.3"` yourself.
+1. Push. With `FIRMWARE_VERSION "1.2"`, each build has a new third number; raise `"1.2.3"` yourself.
 2. Open the build under **Actions** and download **firmware**:
 
 | File | For |

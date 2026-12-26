@@ -38,7 +38,7 @@ For encrypted updates, also set `UPDATES: encrypted` in `firmware.yml`.
 
 ## Every release
 
-1. Push to `main`. With `FUOTA_VERSION "1.2"`, the third number [comes from the build](version.md#automatic-builds). Otherwise raise it first.
+1. Push to `main`. With `FIRMWARE_VERSION "1.2"`, the third number [comes from the build](version.md#automatic-builds). Otherwise raise it first.
 2. Open the build under **Actions** and download **firmware**.
 
 | File | For |

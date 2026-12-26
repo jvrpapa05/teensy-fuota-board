@@ -27,15 +27,17 @@ for "SSL" and "client certificate" in the AT command manual. Its own MQTT or HTT
 
     | | |
     | --- | --- |
-    | `myConnect` | Opens the secure connection |
-    | `mySend` | Sends bytes |
-    | `myReceive` | Gives back what has come, without waiting |
-    | `myDisconnect` | Closes it |
-    | `myRestart` | Restarts the modem. May be left out |
+    | `my_connect` | Opens the secure connection |
+    | `my_send` | Sends bytes |
+    | `my_receive` | Gives back what has come, without waiting |
+    | `my_disconnect` | Closes it |
+    | `my_restart` | Restarts the modem. May be left out |
+    | `"My modem 1.0"` | What does the encryption, for [`tls_version()`](../reference/tracegale.md#versions). May be left out |
 
 3. **Upload** it, and open the Serial Monitor. The sketch tries your functions one by one:
 
     ``` text
+    FUOTA 0.18.0, encryption: My modem 1.0
     Testing the port with tracegale.example.com:8883
     connect()                          ok
     receive() when nothing has come    ok
@@ -56,7 +58,7 @@ for "SSL" and "client certificate" in the AT command manual. Its own MQTT or HTT
 ??? question "Why does it try a wrong CA?"
 
     A modem that does not check the server connects to anybody who pretends to be it. The test changes one bit of the CA and
-    expects your `myConnect` to refuse.
+    expects your `my_connect` to refuse.
 
 ??? question "My modem wants the certificates as text"
 

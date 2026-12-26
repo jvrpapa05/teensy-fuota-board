@@ -7,7 +7,7 @@
 //   TRACEGALE_METRIC_SET(battery_mv, 3712);
 //   TRACEGALE_METRIC_ADD(door_opened, 1);
 //
-// The next tracegale.checkIn() sends them. Names are up to 32 letters, digits and _, and
+// The next tracegale.check_in() sends them. Names are up to 32 letters, digits and _, and
 // values are whole numbers: 3712 mV, not 3.712 V. Both also work in an interrupt.
 #pragma once
 #include <assert.h>
@@ -20,16 +20,16 @@
 #define TRACEGALE_METRIC_SET(name, value) fuota_metric_set(&tracegale_metric_##name, value)
 #define TRACEGALE_METRIC_ADD(name, value) fuota_metric_add(&tracegale_metric_##name, value)
 
-#define FUOTA_METRIC_DEFINE(name, isCounter) \
+#define FUOTA_METRIC_DEFINE(name, is_counter) \
   static_assert(sizeof(#name) <= 33, "the name of a metric has at most 32 characters"); \
-  struct fuota_metric tracegale_metric_##name = {#name, isCounter, false, false, false, 0, 0, 0}
+  struct fuota_metric tracegale_metric_##name = {#name, is_counter, false, false, false, 0, 0, 0}
 
 struct fuota_metric {
   const char *name;
-  bool isCounter;
-  bool isListed;                // it has had a value
-  bool isNew;                   // it has a value that the server does not have
-  bool isSending;               // `sent` is on its way
+  bool is_counter;
+  bool is_listed;                // it has had a value
+  bool is_new;                   // it has a value that the server does not have
+  bool is_sending;               // `sent` is on its way
   int32_t value, sent;
   struct fuota_metric *next;
 };

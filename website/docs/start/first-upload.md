@@ -19,7 +19,7 @@ icon: lucide/upload
 
 !!! success "It worked if"
 
-    The LED changes every half second, and the Serial Monitor shows `version 1.0.0` every 2 seconds.
+    The LED changes every half second, and the Serial Monitor shows `firmware 1.0.0` every 2 seconds.
 
 !!! danger "Back up your key now"
 
@@ -51,7 +51,7 @@ icon: lucide/upload
 ## The sketch
 
 ``` cpp
-#define FUOTA_VERSION "1.0.0" // (1)!
+#define FIRMWARE_VERSION "1.0.0" // (1)!
 #include <FUOTA.h>
 #include <FuotaSMP.h>
 
@@ -60,7 +60,7 @@ FuotaSMP smp(Serial); // (2)!
 void loop() {
   smp.poll(); // (3)!
 
-  if (millis() > 10000 && FUOTA.onTrial()) {
+  if (millis() > 10000 && FUOTA.on_trial()) {
     FUOTA.confirm(); // (4)!
   }
 }

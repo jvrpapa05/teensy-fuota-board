@@ -33,52 +33,52 @@ void FuotaSMP::poll() {
   while (io.available() > 0) {
     char c = io.read();
     if (c == '\n') {
-      lineDone();
-      lineLen = 0;
-    } else if (lineLen < sizeof(line)) {
-      line[lineLen++] = c;
+      line_done();
+      line_len = 0;
+    } else if (line_len < sizeof(line)) {
+      line[line_len++] = c;
     }
   }
 }
 
-void FuotaSMP::lineDone() {
-  if (lineLen && line[lineLen - 1] == '\r') lineLen--;
-  if (lineLen < 2 || lineLen == sizeof(line)) return;
+void FuotaSMP::line_done() {
+  if (line_len && line[line_len - 1] == '\r') line_len--;
+  if (line_len < 2 || line_len == sizeof(line)) return;
   if (line[0] == 6 && line[1] == 9) {
-    inPacket = true;
-    packetLen = 0;
-  } else if (!(inPacket && line[0] == 4 && line[1] == 20)) {
+    in_packet = true;
+    packet_len = 0;
+  } else if (!(in_packet && line[0] == 4 && line[1] == 20)) {
     return;
   }
-  for (uint32_t i = 2; i + 4 <= lineLen; i += 4) {
+  for (uint32_t i = 2; i + 4 <= line_len; i += 4) {
     int v[4], pad = 0;
     for (int k = 0; k < 4; k++) {
       v[k] = sextet(line[i + k]);
       if (v[k] < 0) {
         if (line[i + k] != '=' || k < 2) {
-          inPacket = false;
+          in_packet = false;
           return;
         }
         v[k] = 0;
         pad++;
       }
     }
-    if (packetLen + 3 > sizeof(packet)) {
-      inPacket = false;
+    if (packet_len + 3 > sizeof(packet)) {
+      in_packet = false;
       return;
     }
     uint32_t bits = v[0] << 18 | v[1] << 12 | v[2] << 6 | v[3];
-    packet[packetLen] = bits >> 16;
-    packet[packetLen + 1] = bits >> 8;
-    packet[packetLen + 2] = bits;
-    packetLen += 3 - pad;
+    packet[packet_len] = bits >> 16;
+    packet[packet_len + 1] = bits >> 8;
+    packet[packet_len + 2] = bits;
+    packet_len += 3 - pad;
   }
-  if (packetLen < 2) return;
+  if (packet_len < 2) return;
   uint32_t want = 2 + (packet[0] << 8 | packet[1]);
-  if (packetLen < want) return;
-  inPacket = false;
+  if (packet_len < want) return;
+  in_packet = false;
   // A CRC over data and its own CRC is zero.
-  if (packetLen == want && want >= 2 + HEADER + 2 && crc16(packet + 2, want - 2) == 0) request();
+  if (packet_len == want && want >= 2 + HEADER + 2 && crc16(packet + 2, want - 2) == 0) request();
 }
 
 void FuotaSMP::respond(uint32_t len) {
@@ -114,12 +114,12 @@ void FuotaSMP::respond(uint32_t len) {
 void FuotaSMP::request() {
   static uint8_t out[512];
   uint8_t *head = packet + 2;
-  uint32_t bodyLen = head[2] << 8 | head[3], group = head[4] << 8 | head[5];
+  uint32_t body_len = head[2] << 8 | head[3], group = head[4] << 8 | head[5];
   uint32_t got = (packet[0] << 8 | packet[1]) - 2 - HEADER, len = 0;
   uint8_t op = head[0] & 7;
-  if (bodyLen != got || (op != READ && op != WRITE)) return;
-  if (group == 0) len = osGroup(head + HEADER, bodyLen, out, sizeof(out));
-  if (group == 1) len = imageGroup(head + HEADER, bodyLen, out, sizeof(out));
+  if (body_len != got || (op != READ && op != WRITE)) return;
+  if (group == 0) len = os_group(head + HEADER, body_len, out, sizeof(out));
+  if (group == 1) len = image_group(head + HEADER, body_len, out, sizeof(out));
   if (!len) {
     ZCBOR_STATE_E(z, 1, out, sizeof(out), 1);
     zcbor_map_start_encode(z, 1);
@@ -133,7 +133,7 @@ void FuotaSMP::request() {
   head[3] = len;
   memcpy(head + HEADER, out, len);
   respond(HEADER + len);
-  if (restartAfter) FUOTA.restart();
+  if (restart_after) FUOTA.restart();
 }
 
 // {"rc": code, "rsn": why}
@@ -149,7 +149,7 @@ static uint32_t answer(uint8_t *out, uint32_t space, uint32_t code, const char *
   return zcbor_map_end_encode(z, 2) ? z->payload - out : 0;
 }
 
-uint32_t FuotaSMP::osGroup(const uint8_t *body, uint32_t len, uint8_t *out, uint32_t space) {
+uint32_t FuotaSMP::os_group(const uint8_t *body, uint32_t len, uint8_t *out, uint32_t space) {
   const uint8_t op = packet[2] & 7, command = packet[2 + 7];
   if (command == 0) {  // echo
     zcbor_string text = {};
@@ -163,14 +163,14 @@ uint32_t FuotaSMP::osGroup(const uint8_t *body, uint32_t len, uint8_t *out, uint
     return ok ? z->payload - out : answer(out, space, INVALID, "too long");
   }
   if (command == 5 && op == WRITE) {  // reset
-    restartAfter = true;
+    restart_after = true;
     return answer(out, space, 0);
   }
   if (command == 6 && op == READ) {  // how large requests may be
     ZCBOR_STATE_E(z, 1, out, space, 1);
     zcbor_map_start_encode(z, 2);
     zcbor_tstr_put_lit(z, "buf_size");
-    zcbor_uint32_put(z, packetSize);
+    zcbor_uint32_put(z, PACKET_SIZE);
     zcbor_tstr_put_lit(z, "buf_count");
     zcbor_uint32_put(z, 1);
     return zcbor_map_end_encode(z, 2) ? z->payload - out : 0;
@@ -185,11 +185,11 @@ static uint32_t load32(uint32_t addr) {
 }
 
 // The SHA-256 that identifies the image at addr, or null if there is no whole image.
-static const uint8_t *imageHash(uint32_t addr, uint32_t limit) {
+static const uint8_t *image_hash(uint32_t addr, uint32_t limit) {
   if (load32(addr) != FUOTA_IMAGE) return nullptr;
-  uint32_t headerLen = load32(addr + 8) & 0xFFFF, size = load32(addr + 12);
-  if (size > FUOTAClass::maxSize) return nullptr;
-  uint32_t at = addr + headerLen + size, info = load32(at);
+  uint32_t header_len = load32(addr + 8) & 0xFFFF, size = load32(addr + 12);
+  if (size > FUOTAClass::MAX_SIZE) return nullptr;
+  uint32_t at = addr + header_len + size, info = load32(at);
   if ((info & 0xFFFF) != 0x6907) return nullptr;
   uint32_t end = at + (info >> 16);
   if (end > limit) return nullptr;
@@ -200,15 +200,15 @@ static const uint8_t *imageHash(uint32_t addr, uint32_t limit) {
 }
 
 // The update in slot1, or the version that was replaced, which MCUboot puts at its start.
-static uint32_t otherImage() {
+static uint32_t other_image() {
   return load32(FUOTA_SLOT1) == FUOTA_IMAGE ? FUOTA_SLOT1 : FUOTA_SLOT1 + FUOTA_SECTOR;
 }
 
-static const uint8_t *otherHash() {
-  return imageHash(otherImage(), FUOTA_SLOT1 + FUOTA_SLOT_SIZE);
+static const uint8_t *other_hash() {
+  return image_hash(other_image(), FUOTA_SLOT1 + FUOTA_SLOT_SIZE);
 }
 
-static void putImage(zcbor_state_t *z, uint32_t slot, uint32_t addr, const uint8_t *hash, bool pending,
+static void put_image(zcbor_state_t *z, uint32_t slot, uint32_t addr, const uint8_t *hash, bool pending,
                      bool confirmed) {
   char version[24];
   const uint8_t *v = (const uint8_t *)(uintptr_t)addr + 20;
@@ -232,25 +232,25 @@ static void putImage(zcbor_state_t *z, uint32_t slot, uint32_t addr, const uint8
   zcbor_map_end_encode(z, 8);
 }
 
-static uint32_t listImages(uint8_t *out, uint32_t space) {
-  const uint8_t *running = imageHash(FUOTA_SLOT0, FUOTA_SLOT0 + FUOTA_SLOT_SIZE), *other = otherHash();
+static uint32_t list_images(uint8_t *out, uint32_t space) {
+  const uint8_t *running = image_hash(FUOTA_SLOT0, FUOTA_SLOT0 + FUOTA_SLOT_SIZE), *other = other_hash();
   ZCBOR_STATE_E(z, 3, out, space, 1);
   zcbor_map_start_encode(z, 1);
   zcbor_tstr_put_lit(z, "images");
   zcbor_list_start_encode(z, 2);
-  if (running) putImage(z, 0, FUOTA_SLOT0, running, false, !FUOTA.onTrial());
-  if (other) putImage(z, 1, otherImage(), other, FUOTA.pending(), false);
+  if (running) put_image(z, 0, FUOTA_SLOT0, running, false, !FUOTA.on_trial());
+  if (other) put_image(z, 1, other_image(), other, FUOTA.pending(), false);
   zcbor_list_end_encode(z, 2);
   return zcbor_map_end_encode(z, 1) ? z->payload - out : 0;
 }
 
-uint32_t FuotaSMP::imageGroup(const uint8_t *body, uint32_t len, uint8_t *out, uint32_t space) {
+uint32_t FuotaSMP::image_group(const uint8_t *body, uint32_t len, uint8_t *out, uint32_t space) {
   const uint8_t op = packet[2] & 7, command = packet[2 + 7];
   size_t found;
   ZCBOR_STATE_D(d, 2, body, len, 1, 0);
   if (!FUOTA.available()) return answer(out, space, BAD_STATE, "not started by MCUboot");
 
-  if (command == 0 && op == READ) return listImages(out, space);
+  if (command == 0 && op == READ) return list_images(out, space);
 
   if (command == 0) {  // {"hash": which, "confirm": false: try it once, true: keep it}
     zcbor_string hash = {};
@@ -260,20 +260,20 @@ uint32_t FuotaSMP::imageGroup(const uint8_t *body, uint32_t len, uint8_t *out, u
       ZCBOR_MAP_DECODE_KEY_DECODER("confirm", zcbor_bool_decode, &confirm),
     };
     if (zcbor_map_decode_bulk(d, keys, 2, &found)) return answer(out, space, INVALID);
-    const uint8_t *running = imageHash(FUOTA_SLOT0, FUOTA_SLOT0 + FUOTA_SLOT_SIZE), *other = otherHash();
-    bool isRunning = !hash.len || (hash.len == 32 && running && !memcmp(hash.value, running, 32));
-    bool isOther = hash.len == 32 && other && !memcmp(hash.value, other, 32);
-    if (confirm && isRunning) {
+    const uint8_t *running = image_hash(FUOTA_SLOT0, FUOTA_SLOT0 + FUOTA_SLOT_SIZE), *other = other_hash();
+    bool is_running = !hash.len || (hash.len == 32 && running && !memcmp(hash.value, running, 32));
+    bool is_other = hash.len == 32 && other && !memcmp(hash.value, other, 32);
+    if (confirm && is_running) {
       if (!FUOTA.confirm()) return answer(out, space, FAILED, FUOTA.error());
-    } else if (isOther && confirm) {
+    } else if (is_other && confirm) {
       // Without a trial there would be no way back.
       return answer(out, space, BAD_STATE, "it must run on trial first");
-    } else if (isOther) {
+    } else if (is_other) {
       if (!FUOTA.pending() && !FUOTA.finish()) return answer(out, space, BAD_STATE, FUOTA.error());
     } else {
       return answer(out, space, INVALID, "no such image");
     }
-    return listImages(out, space);
+    return list_images(out, space);
   }
 
   if (command == 1 && op == WRITE) {  // {"off", "data", and at first "len", "image"}

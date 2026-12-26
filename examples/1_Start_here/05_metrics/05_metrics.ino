@@ -1,7 +1,7 @@
 // Your own measurements as charts in the Tracegale web app.
 // Set it up like 03_tracegale_cellular. It needs no sensor: it measures the Teensy's own
 // temperature, and counts how often you touch pin 2 with a wire from GND.
-#define FUOTA_VERSION "1.0"  // each build adds a number: 1.0.0, 1.0.1, ...
+#define FIRMWARE_VERSION "1.0"  // each build adds a number: 1.0.0, 1.0.1, ...
 #include <FUOTA.h>
 #include <FuotaTracegale.h>
 #include "tracegale_conf.h"    // made by the build, from tracegale.conf and tracegale_token.h
@@ -16,13 +16,13 @@ TRACEGALE_METRIC_GAUGE_DEFINE(cpu_temperature_c10);
 TRACEGALE_METRIC_COUNTER_DEFINE(button_presses);
 
 FuotaTracegale tracegale(MODEM, TRACEGALE_CONF);
-static uint8_t modemRxBuffer[4096];
+static uint8_t modem_rx_buffer[4096];
 
 // An interrupt, so that no press is missed during a check-in.
-static void buttonPressed(void) {
-  static uint32_t lastPress;
-  if (millis() - lastPress < 50) return;  // the contact bounces
-  lastPress = millis();
+static void button_pressed(void) {
+  static uint32_t last_press;
+  if (millis() - last_press < 50) return;  // the contact bounces
+  last_press = millis();
   TRACEGALE_METRIC_ADD(button_presses, 1);
 }
 
@@ -35,24 +35,24 @@ static void measure(void) {
 void setup() {
   pinMode(LED_BUILTIN, OUTPUT);
   pinMode(PIN_BUTTON, INPUT_PULLUP);
-  attachInterrupt(digitalPinToInterrupt(PIN_BUTTON), buttonPressed, FALLING);
+  attachInterrupt(digitalPinToInterrupt(PIN_BUTTON), button_pressed, FALLING);
   Serial.begin(115200);
   MODEM.begin(115200);
-  MODEM.addMemoryForRead(modemRxBuffer, sizeof(modemRxBuffer));
+  MODEM.addMemoryForRead(modem_rx_buffer, sizeof(modem_rx_buffer));
   tracegale.log = &Serial;
-  tracegale.intervalSeconds = 600;  // one point in the chart every 10 minutes
+  tracegale.interval_seconds = 600;  // one point in the chart every 10 minutes
   measure();
 }
 
 void loop() {
-  static uint32_t lastMeasurement;
+  static uint32_t last_measurement;
   digitalWrite(LED_BUILTIN, millis() / 500 % 2);
 
-  if (millis() - lastMeasurement >= MEASURE_INTERVAL_MS) {
-    lastMeasurement = millis();
+  if (millis() - last_measurement >= MEASURE_INTERVAL_MS) {
+    last_measurement = millis();
     measure();
   }
 
-  if (tracegale.due()) tracegale.checkIn();        // sends the metrics too
-  if (tracegale.updateReady()) FUOTA.restart();
+  if (tracegale.due()) tracegale.check_in();        // sends the metrics too
+  if (tracegale.update_ready()) FUOTA.restart();
 }

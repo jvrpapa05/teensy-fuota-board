@@ -17,8 +17,8 @@ FuotaTracegale tracegale(Serial7, TRACEGALE_CONF);
 void loop() {
   sendMyMeasurements(); // (1)!
 
-  if (tracegale.due()) tracegale.checkIn(); // (2)!
-  if (tracegale.updateReady()) FUOTA.restart(); // (3)!
+  if (tracegale.due()) tracegale.check_in(); // (2)!
+  if (tracegale.update_ready()) FUOTA.restart(); // (3)!
 }
 ```
 
@@ -38,7 +38,7 @@ void loop() {
 === "Limit the time"
 
     ``` cpp
-    tracegale.checkIn(60); // a longer download goes on next time
+    tracegale.check_in(60); // a longer download goes on next time
     ```
 
 === "Do something meanwhile"
@@ -47,7 +47,7 @@ void loop() {
     void readSensors() { /* must not use the modem */ }
 
     void setup() {
-      tracegale.whileWaiting = readSensors;
+      tracegale.while_waiting = readSensors;
     }
     ```
 
@@ -56,14 +56,14 @@ void loop() {
 When a connection hangs inside the modem, or an answer never came, the library restarts the modem with its own command. That
 takes some 30 seconds, and your own connections and unsaved settings are lost.
 
-Set `restartModem` if your modem needs settings again after a restart, or if your board can switch its power:
+Set `restart_modem` if your modem needs settings again after a restart, or if your board can switch its power:
 
 ``` cpp
-void restartModem() {
+void restart_modem() {
   // restart it, wait until it answers again, and send your settings
 }
 
 void setup() {
-  tracegale.restartModem = restartModem;
+  tracegale.restart_modem = restart_modem;
 }
 ```

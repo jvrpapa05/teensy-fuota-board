@@ -18,17 +18,17 @@ public:
   void poll();  // never waits for input
 
 private:
-  static const uint32_t packetSize = 4096;  // largest request, told to the tool
-  void lineDone();
+  static const uint32_t PACKET_SIZE = 4096;  // largest request, told to the tool
+  void line_done();
   void request();
-  uint32_t osGroup(const uint8_t *body, uint32_t len, uint8_t *out, uint32_t space);
-  uint32_t imageGroup(const uint8_t *body, uint32_t len, uint8_t *out, uint32_t space);
+  uint32_t os_group(const uint8_t *body, uint32_t len, uint8_t *out, uint32_t space);
+  uint32_t image_group(const uint8_t *body, uint32_t len, uint8_t *out, uint32_t space);
   void respond(uint32_t len);
 
   Stream &io;
   char line[160];
-  uint32_t lineLen = 0;
-  uint8_t packet[packetSize + 4 + 4];  // with length and checksum
-  uint32_t packetLen = 0;
-  bool inPacket = false, restartAfter = false;
+  uint32_t line_len = 0;
+  uint8_t packet[PACKET_SIZE + 4 + 4];  // with length and checksum
+  uint32_t packet_len = 0;
+  bool in_packet = false, restart_after = false;
 };

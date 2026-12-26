@@ -7,7 +7,7 @@ times for each build, as platform.txt says:
     fuota.py size   at the end: reports what the sketch takes
 
 Plain Python, 3.9 or newer, with nothing to install. It uses no network and starts no other
-program. It writes into the build folder, and only two files elsewhere: fuota_version.txt next
+program. It writes into the build folder, and only two files elsewhere: firmware_version.txt next
 to the sketch, and a new signing key in your home folder if you have none yet.
 """
 import os

@@ -16,8 +16,8 @@ sketch by itself. A version that does not work is replaced by the old one.</p>
 
 ``` cpp title="In your sketch"
 void loop() {
-  if (tracegale.due()) tracegale.checkIn();
-  if (tracegale.updateReady()) FUOTA.restart();
+  if (tracegale.due()) tracegale.check_in();
+  if (tracegale.update_ready()) FUOTA.restart();
 }
 ```
 
@@ -29,18 +29,18 @@ void loop() {
 <p class="monitor-title">Serial Monitor</p>
 
 ``` text
-INF: started, version 1.0.0
+INF: started, firmware 1.0.0
 Tracegale: checking in
-Tracegale: connected as dev-05d3..., with version 1.0.0
+Tracegale: connected as dev-05d3..., with firmware 1.0.0
 Tracegale: downloading an update of 83 KB
 Tracegale: 10%
 Tracegale: 50%
 Tracegale: 100%
 Tracegale: version 2.0.0 is complete, and is installed at the next restart
 
-INF: started, version 2.0.0
+INF: started, firmware 2.0.0
 Tracegale: checking in
-Tracegale: connected as dev-05d3..., with version 2.0.0
+Tracegale: connected as dev-05d3..., with firmware 2.0.0
 Tracegale: the update is installed
 ```
 

@@ -11,10 +11,10 @@ extern "C" {
 class FuotaLink {
 public:
   const fuota_port *port = nullptr;
-  void (*whileWaiting)() = nullptr;
+  void (*while_waiting)() = nullptr;
 
   virtual s76_result open(const char *host, uint16_t number, const char *identity, const fuota_credentials &credentials) = 0;
-  virtual s76_result exchange(const uint8_t *message, uint32_t length, uint8_t *answer, uint32_t size, size_t *answerLength,
+  virtual s76_result exchange(const uint8_t *message, uint32_t length, uint8_t *answer, uint32_t size, size_t *answer_length,
                               uint32_t timeout) = 0;
   virtual void close() = 0;
 };

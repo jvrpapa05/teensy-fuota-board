@@ -44,7 +44,7 @@ bool FUOTAClass::available() {
   return (uint32_t)&ResetHandler >= FUOTA_SLOT0;
 }
 
-bool FUOTAClass::onTrial() {
+bool FUOTAClass::on_trial() {
   return available() && fuota_on_trial();
 }
 
@@ -53,7 +53,7 @@ bool FUOTAClass::pending() {
   return available() && memcmp((const void *)FUOTA_MAGIC(FUOTA_SLOT1), magic, sizeof(magic)) == 0;
 }
 
-const char *FUOTAClass::version() {
+const char *FUOTAClass::firmware_version() {
   static char text[16];
   if (!available()) return "?";
   const uint8_t *v = (const uint8_t *)FUOTA_SLOT0 + 20;
@@ -66,8 +66,8 @@ bool FUOTAClass::begin(uint32_t size, uint32_t from) {
   receiving = false;
   if (!available()) return fail("not started by MCUboot");
   // slot1 still holds the version to go back to.
-  if (onTrial()) return fail("confirm this version first");
-  if (size < 1024 || size > maxSize) return fail("wrong size");
+  if (on_trial()) return fail("confirm this version first");
+  if (size < 1024 || size > MAX_SIZE) return fail("wrong size");
   // The end first: without it, MCUboot ignores whatever else is in slot1.
   if (!fuota_erase(LAST_SECTOR) || !fuota_erase(FUOTA_SLOT1)) return fail("flash erase failed");
   if (from && (from % FUOTA_SECTOR || from >= size || *(const uint32_t *)UPDATE != FUOTA_IMAGE)) return fail("nothing to continue");
@@ -77,7 +77,7 @@ bool FUOTAClass::begin(uint32_t size, uint32_t from) {
   return true;
 }
 
-bool FUOTAClass::flushPage() {
+bool FUOTAClass::flush_page() {
   uint32_t len = received % sizeof(page) ? received % sizeof(page) : sizeof(page);
   uint32_t addr = UPDATE + received - len;
   while (len % 8) page[len++] = 0xFF;
@@ -102,7 +102,7 @@ bool FUOTAClass::write(const void *data, uint32_t len) {
     from += n;
     len -= n;
     received += n;
-    if ((received % sizeof(page) == 0 || received == total) && !flushPage()) return false;
+    if ((received % sizeof(page) == 0 || received == total) && !flush_page()) return false;
   }
   return true;
 }
@@ -118,7 +118,7 @@ bool FUOTAClass::finish() {
 }
 
 bool FUOTAClass::confirm() {
-  if (!onTrial()) return true;
+  if (!on_trial()) return true;
   const uint8_t ok[8] = {1, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
   if (!fuota_program(FUOTA_IMAGE_OK(FUOTA_SLOT0), ok, sizeof(ok))) return fail("flash write failed");
   __disable_irq();

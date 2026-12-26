@@ -14,7 +14,7 @@ icon: lucide/shield-x
 
 !!! success "You see"
 
-    `smpmgr` says `Upgrade complete`, because the file did arrive. But the board comes back with `version 2.0.0`.
+    `smpmgr` says `Upgrade complete`, because the file did arrive. But the board comes back with `firmware 2.0.0`.
 
 ??? question "Why?"
 

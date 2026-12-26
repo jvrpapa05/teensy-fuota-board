@@ -16,7 +16,7 @@ LOG_DBG("raw value %d", value);
 ```
 
 Each shows on the Serial Monitor right away, and in the web app after the next check-in. `LOG_DBG` is only sent with
-`tracegale.logLevel = LOG_LEVEL_DBG;` in `setup()`.
+`tracegale.log_level = LOG_LEVEL_DBG;` in `setup()`.
 
 - **Length:** up to 119 characters. Others than plain ASCII become `?`.
 - **Space:** 4 KB, some 80 short messages. When it is full, the oldest go, and the web app shows how many.

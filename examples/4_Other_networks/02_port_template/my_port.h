@@ -3,7 +3,7 @@
 #pragma once
 
 // Called once, from setup(): switch your modem on, open its serial port, wait for the network.
-static void myBegin(void) {
+static void my_begin(void) {
   // TODO
 }
 
@@ -15,15 +15,15 @@ static void myBegin(void) {
 //
 // They are in DER form. Does your modem want PEM, the form with "-----BEGIN CERTIFICATE-----"?
 //   static char text[2048];
-//   fuota_pem("CERTIFICATE", credentials->ca, credentials->caLength, text, sizeof(text));
-//   fuota_pem("PRIVATE KEY", credentials->key, credentials->keyLength, text, sizeof(text));
-static bool myConnect(const char *host, uint16_t port, const struct fuota_credentials *credentials) {
+//   fuota_pem("CERTIFICATE", credentials->ca, credentials->ca_length, text, sizeof(text));
+//   fuota_pem("PRIVATE KEY", credentials->key, credentials->key_length, text, sizeof(text));
+static bool my_connect(const char *host, uint16_t port, const struct fuota_credentials *credentials) {
   // TODO
   return false;
 }
 
 // Sends all `length` bytes. They can have any value, also 0, so this is no text.
-static bool mySend(const uint8_t *data, uint32_t length) {
+static bool my_send(const uint8_t *data, uint32_t length) {
   // TODO
   return false;
 }
@@ -31,20 +31,20 @@ static bool mySend(const uint8_t *data, uint32_t length) {
 // Puts what has come into `data`, at most `size` bytes, and returns how many. It does not wait:
 //   0    nothing is there yet
 //   -1   the connection is closed
-static int myReceive(uint8_t *data, uint32_t size) {
+static int my_receive(uint8_t *data, uint32_t size) {
   // TODO
   return -1;
 }
 
 // Closes the connection. Also called when it is broken already, or was never open.
-static void myDisconnect(void) {
+static void my_disconnect(void) {
   // TODO
 }
 
 // Restarts the modem and waits until it has its network again. Called when an answer never came.
 // If you cannot restart it, delete this and write NULL below.
-static void myRestart(void) {
+static void my_restart(void) {
   // TODO
 }
 
-static const struct fuota_port myPort = {myConnect, mySend, myReceive, myDisconnect, myRestart};
+static const struct fuota_port my_port = {my_connect, my_send, my_receive, my_disconnect, my_restart, "My modem 1.0"};

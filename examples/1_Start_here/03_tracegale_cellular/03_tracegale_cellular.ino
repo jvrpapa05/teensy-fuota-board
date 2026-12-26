@@ -4,7 +4,7 @@
 //   1. File > Save As.
 //   2. Put tracegale.conf into the new folder.
 //   3. Paste your token into the tab tracegale_token.h.
-#define FUOTA_VERSION "1.0"  // each build adds a number: 1.0.0, 1.0.1, ...
+#define FIRMWARE_VERSION "1.0"  // each build adds a number: 1.0.0, 1.0.1, ...
 #include <FUOTA.h>
 #include <FuotaTracegale.h>
 #include "tracegale_conf.h"    // made by the build, from 2 and 3
@@ -12,16 +12,16 @@
 #define MODEM Serial7          // RX7 is pin 28, TX7 is pin 29
 
 FuotaTracegale tracegale(MODEM, TRACEGALE_CONF);
-static uint8_t modemRxBuffer[4096];
+static uint8_t modem_rx_buffer[4096];
 
 void setup() {
   pinMode(LED_BUILTIN, OUTPUT);
   Serial.begin(115200);
   MODEM.begin(115200);
-  MODEM.addMemoryForRead(modemRxBuffer, sizeof(modemRxBuffer));
+  MODEM.addMemoryForRead(modem_rx_buffer, sizeof(modem_rx_buffer));
   tracegale.log = &Serial;            // shows each step
-  tracegale.intervalSeconds = 600;
-  LOG_INF("started, version %s", FUOTA.version());  // also in the web app, after a check-in
+  tracegale.interval_seconds = 600;
+  LOG_INF("started, firmware %s", FUOTA.firmware_version());  // also in the web app, after a check-in
 }
 
 void loop() {
@@ -29,6 +29,6 @@ void loop() {
 
   // Your own code. It must be done with the modem here.
 
-  if (tracegale.due()) tracegale.checkIn();        // also downloads an update
-  if (tracegale.updateReady()) FUOTA.restart();    // installs it
+  if (tracegale.due()) tracegale.check_in();        // also downloads an update
+  if (tracegale.update_ready()) FUOTA.restart();    // installs it
 }

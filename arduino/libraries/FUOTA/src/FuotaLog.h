@@ -6,7 +6,7 @@
 //   LOG_INF("sensor started");
 //   LOG_DBG("raw value %d", value);
 //
-// They wait in RAM for the next tracegale.checkIn(). When the 4 KB are full, the oldest go.
+// They wait in RAM for the next tracegale.check_in(). When the 4 KB are full, the oldest go.
 #pragma once
 #include <stdint.h>
 
@@ -34,5 +34,5 @@ struct fuota_log_record {
 extern uint8_t fuota_log_level;                       // up to this level they are kept
 uint64_t fuota_uptime();                              // in ms; does not start again after 49 days
 bool fuota_log_next(uint32_t *position, struct fuota_log_record *record);  // from position 0 on
-void fuota_log_remove(uint32_t lastNumber, uint32_t dropped);
+void fuota_log_remove(uint32_t last_number, uint32_t dropped);
 uint32_t fuota_log_dropped();

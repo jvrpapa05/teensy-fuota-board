@@ -15,12 +15,13 @@ sketch.
 | | |
 | --- | --- |
 | `due()` | `true` when it is time to check in |
-| `checkIn(maxSeconds = 600)` | Checks in, and downloads an update if there is one. `false` if it failed |
-| `updateReady()` | `true` if a restart will install an update |
+| `check_in(max_seconds = 600)` | Checks in, and downloads an update if there is one. `false` if it failed |
+| `update_ready()` | `true` if a restart will install an update |
 | `error()` | Why the last check-in failed |
-| `deviceId()` | The board's name on the server, empty until it is enrolled |
+| `device_id()` | The board's name on the server, empty until it is enrolled |
 | `serial()` | As the web app lists it, such as `teensy-18211780` |
-| `downloaded()`, `downloadSize()` | How far a download is, in bytes |
+| `tls_version()` | What does the encryption, such as `Mbed TLS 4.1.2`. See [versions](#versions) |
+| `downloaded()`, `download_size()` | How far a download is, in bytes |
 
 ## Settings
 
@@ -28,15 +29,15 @@ Set them in `setup()`.
 
 | | Default | |
 | --- | --- | --- |
-| `intervalSeconds` | `3600` | Time between check-ins |
+| `interval_seconds` | `3600` | Time between check-ins |
 | `hardware` | `"teensy41"` | Must be the release's **Hardware** in the web app |
-| `confirmWhenOnline` | `true` | Set to `false` to call `FUOTA.confirm()` yourself |
-| `logLevel` | `LOG_LEVEL_INF` | Which [log messages](../guides/logs-and-crashes.md) are sent: `LOG_LEVEL_ERR`, `_WRN`, `_INF`, `_DBG` or `_NONE` |
+| `confirm_when_online` | `true` | Set to `false` to call `FUOTA.confirm()` yourself |
+| `log_level` | `LOG_LEVEL_INF` | Which [log messages](../guides/logs-and-crashes.md) are sent: `LOG_LEVEL_ERR`, `_WRN`, `_INF`, `_DBG` or `_NONE` |
 | `log` | none | Where to report each step: `&Serial` |
-| `whileWaiting` | none | A function to call meanwhile |
-| `restartModem` | The modem's own command | Your own function to restart the modem when it hangs, or when an answer never came. See [Share the modem](../guides/share-the-modem.md) |
+| `while_waiting` | none | A function to call meanwhile |
+| `restart_modem` | The modem's own command | Your own function to restart the modem when it hangs, or when an answer never came. See [Share the modem](../guides/share-the-modem.md) |
 
-After a failure it tries again in about 1 minute, then 2, 4 and so on, up to half an hour, or `intervalSeconds` if that is shorter. On
+After a failure it tries again in about 1 minute, then 2, 4 and so on, up to half an hour, or `interval_seconds` if that is shorter. On
 trial it tries about every minute. Each wait is a little shorter or longer, at random, so that many boards do not all come back at
 the same moment after an outage.
 
@@ -45,8 +46,9 @@ the same moment after an outage.
 With `tracegale.log = &Serial;` in `setup()`, the Serial Monitor shows each step:
 
 ``` text
+Tracegale: FUOTA 0.18.0, encryption: Mbed TLS 4.1.2
 Tracegale: checking in
-Tracegale: connected as dev-05d3..., with version 1.0.0
+Tracegale: connected as dev-05d3..., with firmware 1.0.0
 Tracegale: downloading an update of 83 KB
 Tracegale: 10%
 Tracegale: 20%
@@ -59,7 +61,7 @@ and after the restart:
 
 ``` text
 Tracegale: checking in
-Tracegale: connected as dev-05d3..., with version 2.0.0
+Tracegale: connected as dev-05d3..., with firmware 2.0.0
 Tracegale: the update is installed
 Tracegale: no update
 ```
@@ -70,7 +72,7 @@ Tracegale: no update
 | the update is encrypted, and this board does not have the key for it | See [Encrypted updates](../guides/encrypted-updates.md) |
 | the update was not installed | Without the line above: it was damaged, or the power was cut. It is tried again, 3 times at most |
 | the new version did not work, so the old one is back | It restarted, or did not reach the server in time |
-| it has the same number as this version | Raise `FUOTA_VERSION`, or you cannot tell the two apart |
+| it has the same number as this version | Raise `FIRMWARE_VERSION`, or you cannot tell the two apart |
 
 ## Errors
 
@@ -85,3 +87,20 @@ Tracegale: no update
 | the token is missing in TRACEGALE_CONF | Put the token into `tracegale_token.h` |
 | connection lost, the server does not answer | Nothing: it goes on next time |
 | the modem restarted by itself | Nothing: it goes on 15 s later, where it stopped. If it happens often, check the modem's power supply: it draws up to 2 A in short bursts |
+
+## Versions
+
+``` cpp
+Serial.println(FUOTA.firmware_version());  // your sketch: 1.2.3
+Serial.println(FUOTA.library_version());   // FUOTA: 0.18.0
+Serial.println(tracegale.tls_version());   // the encryption: Mbed TLS 4.1.2
+```
+
+You don't have to: the first check-in after each start says all three, and so does the end of a build.
+
+| `tls_version()` | |
+| --- | --- |
+| `Mbed TLS 4.1.2` | The sketch uses `fuota_tls()` |
+| `the modem's own` | The sketch gave a serial port, and the modem does the encryption |
+| `the sketch's own` | A [port](../hardware/porting.md) that doesn't say its version, or the old tab `tls_port.h` |
+| Anything else | What the port gives as its last entry |
