@@ -4,7 +4,7 @@
 
 A board for Arduino IDE whose **Upload** puts [MCUboot](https://github.com/mcu-tools/mcuboot)
 and your signed sketch on a Teensy 4.1 together. After that the sketch can be updated without
-Upload, over USB or 4G, and a new version that does not work is rolled back.
+Upload, over USB or a cellular network, and a new version that does not work is rolled back.
 
 ## Install
 
@@ -47,4 +47,10 @@ gh attestation verify fuota-VERSION.zip --repo jvrpapa05/teensy-fuota-board
 It is in the zip `fuota-board-VERSION.zip`: open `docs/index.html`. The pages are also in
 [website/](website/docs/index.md).
 
-See [NOTICE](NOTICE) for what this is made from.
+## License
+
+[PolyForm Noncommercial 1.0.0](LICENSE.md): use it, change it and share it for free, but not to
+make money. Hobby projects, schools and government institutions are fine. For anything
+commercial, ask [PHITES](https://innotech.ph) for a license.
+
+Some parts belong to others and keep their own licenses: see [NOTICE](NOTICE).

@@ -25,7 +25,7 @@ Push your sketch to GitHub, and GitHub builds it and signs it with your key. You
 | Secret | Contents |
 | --- | --- |
 | `FUOTA_SIGNING_KEY` | All of [`fuota-signing-key.pem`](signing-key.md), the key your boards have |
-| `TRACEGALE_TOKEN` | Only for [updates over 4G](tracegale.md): the token, `tge_...` |
+| `TRACEGALE_TOKEN` | Only for [cellular updates](tracegale.md): the token, `tge_...` |
 
 !!! danger "Never put the key or the token into Git"
 

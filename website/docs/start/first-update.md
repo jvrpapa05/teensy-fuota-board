@@ -16,6 +16,8 @@ pip install smpmgr
 
 ## Every time
 
+<div class="steps" markdown>
+
 1. Change the sketch: `FUOTA_VERSION` to `"2.0.0"`, and the number after `BLINK_MS` to `100`.
 2. Choose **Sketch > Export Compiled Binary**. Not Upload.
 3. **Close the Serial Monitor.** Only one program can use the port.
@@ -39,6 +41,8 @@ pip install smpmgr
         ``` sh
         smpmgr --port /dev/ttyACM0 upgrade 02_serial_update.ino.2.0.0.update.bin
         ```
+
+</div>
 
 !!! success "It worked if"
 

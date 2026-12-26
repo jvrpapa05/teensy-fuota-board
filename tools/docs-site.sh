@@ -18,7 +18,7 @@ fi
 out="$REPO_DIR/build/docs"
 rm -rf "$out"; mkdir -p "$out"
 cp -r "$REPO_DIR/website" "$out/src"
-cp "$REPO_DIR/arduino/board/public/NOTICE" "$out/src/"
+cp "$REPO_DIR"/arduino/board/public/{NOTICE,LICENSE.md} "$out/src/"
 cd "$out/src"
 [[ "${1:-}" != --serve ]] || exec "$venv/bin/zensical" serve
 "$venv/bin/zensical" build --clean --strict
@@ -31,8 +31,11 @@ get() {
 }
 js=docs/assets/javascripts; mkdir -p "$js"
 get mermaid@12.4.1/dist/mermaid.min.js "$js/mermaid.min.js" 9b5293fd4b93ee841010d1089147c585d2a29a7f9605070d2a0d8d3c32f90820
+get glightbox@3.3.1/dist/js/glightbox.min.js "$js/glightbox.min.js" c67c59cdf980793b0216c9de9c6ebf688418838822af1e50b09439e3aa289ff3
+get glightbox@3.3.1/dist/css/glightbox.min.css docs/stylesheets/glightbox.min.css 6d3f62d4d17969f9c70e9438cf671004725019e868123f2ebc295a006f8d5d2d
 get iframe-worker@1.0.4/shim/index.js "$js/shim.js" e8e412dbcfea9b7e31b5ffa288d7b6035915e714c542f4176a0cdbe262fc9609
-sed -i -e 's|^extra_css = .*|&\nextra_javascript = ["assets/javascripts/mermaid.min.js"]|' \
+sed -i -e 's|^extra_css = \[|&"stylesheets/glightbox.min.css", |' \
+	-e 's|^extra_css = .*|&\nextra_javascript = ["assets/javascripts/mermaid.min.js", "assets/javascripts/glightbox.min.js"]|' \
 	-e '/"navigation.instant/d' -e 's|^\[project.theme\]|[project.plugins.offline]\nenabled = true\n\n&\nfont = false|' zensical.toml
 "$venv/bin/zensical" build --clean --strict
 python3 - <<'PY'

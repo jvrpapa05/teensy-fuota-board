@@ -12,24 +12,29 @@
 // TLS context 1 and uses the modem's AT+CCH... service; HTTP, MQTT (AT+CMQTT...) and TLS
 // context 0 stay as they were.
 //
-// A check-in also sends what LOG_ERR(), LOG_WRN() and LOG_INF() have noted (FuotaLog.h), and
-// the last crash, if there was one.
+// A check-in also sends what LOG_ERR(), LOG_WRN() and LOG_INF() have noted (FuotaLog.h), your
+// own measurements (FuotaMetrics.h), and the last crash, if there was one.
 //
 // A new version is confirmed once the server has answered it. If that does not happen
 // within 15 to 20 minutes, the old one comes back.
 #pragma once
 #include "FUOTA.h"
 #include "FuotaLog.h"
+#include "FuotaMetrics.h"
 
 extern "C" {
 #include "fuota_crash.h"
+#include "fuota_memory.h"
 #include "tracegale/s76_mqtt.h"
 #include "tracegale/wire.h"
 }
 
 class FuotaTracegale {
 public:
-  FuotaTracegale(Stream &modem, const char *conf) : io(modem), conf(conf) { fuota_crash_begin(); }
+  FuotaTracegale(Stream &modem, const char *conf) : io(modem), conf(conf) {
+    fuota_crash_begin();
+    fuota_stack_begin();
+  }
 
   bool due();                          // it is time for the next checkIn()
   bool checkIn(uint32_t maxSeconds = 600);  // false: see error(). A download goes on next time
@@ -76,6 +81,8 @@ private:
   bool exchange(tg_writer &w, tg_message &reply);
   bool acknowledged(tg_writer &w);
   bool report(uint32_t imageRef, uint8_t outcome);
+  bool sendReports();
+  bool sendMetrics();
   bool sendLogs();
   bool sendCrash();
   bool transfer(tg_writer &w, uint32_t &id, uint32_t &offset, uint32_t &most, bool &complete);
@@ -103,6 +110,8 @@ private:
   bool started = false, pendingUpdate = false, echo = false;
   uint32_t total = 0, messageId = 0, bootNumber = 0, errorCode = 0;
   uint32_t lastTry = 0, waitMs = 0, retryAfter = 0, failed = 0;
+  uint32_t lastMetrics = 0, failedSinceMetrics = 0, helloMs = 0;  // for sendMetrics()
+  bool reportsLost = false;
   // 0, or the most of the image asked for at a time: see download().
   uint32_t pieceMax = 0;
   s76_result lastResult = S76_OK;

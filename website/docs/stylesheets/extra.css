@@ -12,7 +12,58 @@
   --md-accent-fg-color: #9be3c8;
   --md-typeset-a-color: #6fcfae;
 }
+
+/* Cards: two by two on a wide screen, and the figures in a row. */
+.md-typeset .grid.cards > ul > li { border-radius: 8px; transition: border-color .15s, box-shadow .15s; }
+.md-typeset .grid.cards > ul > li:hover { border-color: var(--md-typeset-a-color); }
+.md-typeset .grid.cards .twemoji { color: var(--md-typeset-a-color); }
 @media screen and (min-width: 60em) {
   .md-typeset .grid.cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .md-typeset .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
-.md-typeset .hero-lead { font-size: 1.1rem; max-width: 46rem; }
+.md-typeset .stat { display: block; font-size: 1.5rem; line-height: 1.2; color: var(--md-typeset-a-color); }
+
+/* The home page: what it is, beside what it looks like. */
+.md-typeset .hero-lead { font-size: 1.1rem; line-height: 1.5; }
+.md-typeset .hero { display: grid; gap: 1.6rem; align-items: center; margin-bottom: 1.6rem; }
+.md-typeset .hero > * { min-width: 0; }
+@media screen and (min-width: 60em) { .md-typeset .hero { grid-template-columns: 1fr 1fr; } }
+
+/* The Serial Monitor, dark in both colour schemes. */
+.md-typeset .monitor { border-radius: 8px; overflow: hidden; background: #0c1814; box-shadow: 0 4px 18px rgba(12, 24, 20, .25); }
+.md-typeset .monitor .monitor-title { margin: 0; padding: .5rem .9rem; font-size: .65rem; font-weight: 700; color: #cfe9df; background: #12231d; }
+.md-typeset .monitor pre { margin: 0; }
+.md-typeset .monitor pre > code { background: transparent; color: #cfe9df; font-size: .62rem; line-height: 1.75; white-space: pre-wrap; }
+.md-typeset .monitor .md-code__nav { display: none; }
+
+/* Screenshots stand out from the page. A click shows them full size. */
+.md-typeset img.shot {
+  display: block;
+  margin: .8rem 0 1.2rem;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 8px;
+  box-shadow: 0 2px 12px rgba(12, 24, 20, .14);
+}
+
+/* Steps to follow: big numbers, joined by a line. */
+.md-typeset .steps > ol { counter-reset: step; list-style: none; margin-left: 0; padding-left: 0; }
+.md-typeset .steps > ol > li { counter-increment: step; position: relative; margin: 0; padding: .1rem 0 1.1rem 2.4rem; }
+.md-typeset .steps > ol > li::before {
+  content: counter(step);
+  position: absolute; left: 0; top: 0; z-index: 1;
+  width: 1.5rem; height: 1.5rem; border-radius: 50%;
+  font-size: .72rem; font-weight: 700; line-height: 1.5rem; text-align: center;
+  color: #fff; background: #12664f;
+}
+.md-typeset .steps > ol > li:not(:last-child)::after {
+  content: ""; position: absolute; left: calc(.75rem - 1px); top: 1.5rem; bottom: 0;
+  border-left: 2px solid var(--md-default-fg-color--lightest);
+}
+.md-typeset .steps > ol > li > :first-child { margin-top: 0; }
+
+/* A long line that must be copied whole is shown whole. */
+.md-typeset .wrap pre > code { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* A table with nothing in its heading row has no heading row. */
+.md-typeset table:not([class]) thead:not(:has(th:not(:empty))) { display: none; }
+.md-typeset dt { font-weight: 700; }

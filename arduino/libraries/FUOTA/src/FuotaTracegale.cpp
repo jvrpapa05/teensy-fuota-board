@@ -460,6 +460,66 @@ void FuotaTracegale::noteCrash() {
           (unsigned long)crash->address, (unsigned long)crash->pc, (unsigned long)crash->lr & ~1ul);
 }
 
+// What the sketch has measured, and in the first message what the library measures by itself.
+bool FuotaTracegale::sendMetrics() {
+  const uint32_t MOST = 1400, MOST_OF_A_KIND = 128;  // in one message
+  const uint32_t uptime = fuota_uptime() / 1000;
+  fuota_metric *next = fuota_metric_first();
+  bool isFirst = true;
+  do {
+    fuota_metric *from = next;
+    uint32_t count[2] = {}, size = 0;  // of gauges and counters
+    for (; next; next = next->next) {
+      size += strlen(next->name) + 7;
+      if (size > MOST || count[next->isCounter] == MOST_OF_A_KIND) break;
+      if (fuota_metric_take(next)) count[next->isCounter]++;
+    }
+    tg_writer w;
+    begin(w, TG_METRICS, 1 + isFirst + !!count[0] + !!count[1]);
+    tg_write_uint(&w, 0, uptime - lastMetrics);
+    if (isFirst) {
+      tg_write_map(&w, 1, 6);
+      tg_write_uint(&w, 1, uptime);
+      tg_write_uint(&w, 2, fuota_heap_free());
+      tg_write_uint(&w, 3, fuota_heap_low());
+      tg_write_uint(&w, 4, fuota_stack_low());
+      tg_write_uint(&w, 8, failedSinceMetrics);
+      tg_write_uint(&w, 9, helloMs);
+    }
+    for (int kind = 0; kind < 2; kind++) {
+      if (!count[kind]) continue;
+      tg_write_array(&w, 2 + kind, count[kind] * 2);
+      for (fuota_metric *metric = from; metric != next; metric = metric->next) {
+        if (!metric->isSending || metric->isCounter != kind) continue;
+        tg_write_item_text(&w, metric->name);
+        tg_write_item_int(&w, metric->sent);
+      }
+    }
+    bool ok = acknowledged(w);
+    // What the server is there for, but refuses, is dropped: it would refuse it for ever.
+    bool isDone = ok || (errorCode && errorCode != TG_WIRE_ERR_RATE_LIMITED && errorCode != TG_WIRE_ERR_SERVER_BUSY);
+    for (fuota_metric *metric = from; metric != next; metric = metric->next) fuota_metric_done(metric, isDone);
+    if (isDone && isFirst) failedSinceMetrics = 0;
+    if (!ok) {
+      if (!errorCode) return false;
+      if (isDone) lastMetrics = uptime;
+      retryAfter = 0;
+      problem = "";
+      return true;
+    }
+    isFirst = false;
+  } while (next);
+  lastMetrics = uptime;
+  return true;
+}
+
+// If the connection is lost here, the next check-in asks for an update before it tries again:
+// a report that never gets through must not keep an update away.
+bool FuotaTracegale::sendReports() {
+  reportsLost = !(sendCrash() && sendMetrics() && sendLogs());
+  return !reportsLost;
+}
+
 bool FuotaTracegale::sendLogs() {
   const uint32_t MOST = 1400;  // in one message
   for (;;) {
@@ -739,6 +799,7 @@ bool FuotaTracegale::checkIn(uint32_t maxSeconds) {
     echo = false;
   }
   failed = ok ? 0 : failed + 1;
+  if (!ok) failedSinceMetrics++;
   uint32_t wait = ok ? intervalSeconds : 60u << (failed > 6 ? 5 : failed - 1);
   if (wait > intervalSeconds) wait = intervalSeconds;
   if (FUOTA.onTrial() && wait > 60) wait = 60;
@@ -764,6 +825,7 @@ bool FuotaTracegale::run(uint32_t maxSeconds) {
   }
 
   if (!state.certLen && !enroll()) return false;
+  uint32_t from = millis();
   if (!open(state.cert, state.certLen, state.key)) return false;
   tg_writer w;
   begin(w, TG_HELLO, 5);
@@ -772,12 +834,14 @@ bool FuotaTracegale::run(uint32_t maxSeconds) {
   tg_write_text(&w, 2, hardware);
   tg_write_uint(&w, 3, 0);
   tg_write_uint(&w, 4, sizeof(buffer));
-  bool ok = acknowledged(w);
+  bool ok = acknowledged(w), updateFirst = reportsLost;
+  helloMs = millis() - from;
   if (ok) say("connected as %s, with version %s", deviceId(), FUOTA.version());
   if (ok && confirmWhenOnline && !FUOTA.confirm()) ok = fail(FUOTA.error());
-  ok = ok && settle() && sendCrash() && sendLogs();
+  ok = ok && settle() && (updateFirst || sendReports());
   if (ok && !pendingUpdate) say("no update");
   if (ok && pendingUpdate && !FUOTA.pending() && !FUOTA.onTrial()) ok = update(maxSeconds);
+  if (ok && updateFirst) ok = sendReports();
   close();
   return ok;
 }

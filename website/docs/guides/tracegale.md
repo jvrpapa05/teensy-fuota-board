@@ -2,7 +2,7 @@
 icon: lucide/radio-tower
 ---
 
-# Updates over 4G with Tracegale
+# Cellular updates with Tracegale
 
 The board asks your [Tracegale](https://jvrpapa05.github.io/tracegale-firmware/) server for updates, through a SIM7600.
 

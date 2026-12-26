@@ -66,7 +66,7 @@ for f in python.exe "$name.dll" "$name.zip" "$name._pth" vcruntime140.dll vcrunt
 done
 chmod 644 "$to"/tools/*.py "$to"/tools/python/*
 
-cp "$src/public/NOTICE" "$to/"
+cp "$src"/public/{NOTICE,LICENSE.md} "$to/"
 [[ ${1:-} != --board-only ]] || { echo "Made $out/hardware"; exit; }
 "$REPO_DIR/tools/docs-site.sh"
 rm -rf "$out/zip"; mkdir "$out/zip"

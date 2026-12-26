@@ -1,8 +1,15 @@
-This package contains or is made from:
+Teensy 4.1 (FUOTA)
+Copyright (c) 2026 PHITES Embedded Research and Development on Engineering
+https://innotech.ph
+
+Our own work is under the PolyForm Noncommercial License 1.0.0, in LICENSE.md: the library, the
+scripts, the examples, the documentation, and the settings for MCUboot.
+
+These parts belong to others, or are under another license, which applies to them instead:
 
   MCUboot, with zcbor          Apache-2.0   https://github.com/mcu-tools/mcuboot
   TinyCrypt, from MCUboot      its own terms, in libraries/FUOTA/src/tinycrypt/LICENSE
-  Tracegale's message code     Apache-2.0   PHITES
+  Tracegale's message code     Apache-2.0   PHITES, in libraries/FUOTA/src/tracegale/LICENSE
   Zephyr, inside mcuboot.hex   Apache-2.0   https://github.com/zephyrproject-rtos/zephyr
   Python for Windows           its own terms, in tools/python/LICENSE.txt   https://www.python.org
   Teensyduino: boards.txt and the linker script, changed

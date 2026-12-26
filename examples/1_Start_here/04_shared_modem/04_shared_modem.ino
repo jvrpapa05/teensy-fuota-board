@@ -1,4 +1,4 @@
-// Your own code and updates over 4G, taking turns on one SIM7600.
+// Your own code and cellular updates, taking turns on one SIM7600.
 // Your code here is a ping every 30 seconds. Set it up like 03_tracegale_sim7600.
 #define FUOTA_VERSION "1.0"  // each build adds a number: 1.0.0, 1.0.1, ...
 #include <FUOTA.h>

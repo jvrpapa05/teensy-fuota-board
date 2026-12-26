@@ -18,7 +18,7 @@ icon: lucide/book-open
 
     GitHub builds and signs every version that you push.
 
--   :lucide-radio-tower:{ .lg .middle } **[Updates over 4G](tracegale.md)**
+-   :lucide-radio-tower:{ .lg .middle } **[Cellular updates](tracegale.md)**
 
     ---
 
@@ -29,6 +29,12 @@ icon: lucide/book-open
     ---
 
     What your boards report, and the line where one crashed.
+
+-   :lucide-chart-line:{ .lg .middle } **[Metrics](metrics.md)**
+
+    ---
+
+    Your own measurements as charts, and free memory by itself.
 
 -   :lucide-arrow-left-right:{ .lg .middle } **[Share the modem](share-the-modem.md)**
 

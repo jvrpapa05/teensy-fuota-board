@@ -17,6 +17,19 @@ icon: lucide/life-buoy
     On Windows the package brings Python itself, unchanged from [python.org](https://www.python.org/downloads/windows/), as
     `tools/python/python.exe`. Right-click it: **Properties > Digital Signatures** shows the Python Software Foundation.
 
+??? failure "An Application Control policy has blocked this file"
+
+    Windows blocks a program that it cannot trust. The message names it:
+
+    - **`fuota.exe`:** update to FUOTA 0.13.0 or newer, which has no such file.
+    - **`arm-none-eabi-gcc.exe`:** Teensy's own compiler. In Teensy 1.62.0 its digital signature is damaged. The normal
+      **Teensy 4.1** board fails on that PC too.
+
+    On a company's PC, ask the administrator to allow the folder `AppData\Local\Arduino15\packages\teensy`. On your own, it is
+    probably **Smart App Control**, in **Windows Security > App & browser control**. It allows no exceptions for single programs,
+    and turning it off lowers the protection of the whole PC. Or leave that PC as it is, and let
+    [GitHub build](../guides/automatic-builds.md) the sketch.
+
 ??? failure "python3 is not found, on a Mac or Linux"
 
     The package uses the computer's own Python, 3.9 or newer. On a Mac, `xcode-select --install` in the Terminal installs it,
@@ -62,7 +75,7 @@ icon: lucide/life-buoy
     | Linux | `~/.arduino15` |
 
     This is only for a board installed with the Boards Manager. If you copied the `hardware` folder, replace that folder as
-    under [Install](../start/install.md#2-the-fuota-board).
+    under [Install](../start/install.md).
 
 ??? question "Is this the official MCUboot?"
     Yes. It is built from an unchanged commit of [mcu-tools/mcuboot](https://github.com/mcu-tools/mcuboot),

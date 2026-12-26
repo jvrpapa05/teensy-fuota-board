@@ -1,4 +1,4 @@
-// PTSA MCB Rev A/B: updates over 4G, with the board's buttons, LEDs, modem power and screen.
+// PTSA MCB Rev A/B: updates over a cellular network, with the board's buttons, LEDs, modem power and screen.
 // First choose File > Save As, then set it up like 03_tracegale_sim7600.
 #define FUOTA_VERSION "1.0"  // of your firmware, not of the board; each build adds a number: 1.0.0, 1.0.1, ...
 #include <FUOTA.h>

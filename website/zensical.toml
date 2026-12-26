@@ -10,6 +10,7 @@ extra_css = ["stylesheets/extra.css"]
 nav = [
   { "Home" = "index.md" },
   { "Get started" = [
+    "start/index.md",
     "start/install.md",
     "start/first-upload.md",
     "start/first-update.md",
@@ -32,6 +33,7 @@ nav = [
     "guides/automatic-builds.md",
     "guides/tracegale.md",
     "guides/logs-and-crashes.md",
+    "guides/metrics.md",
     "guides/share-the-modem.md",
     "guides/ptsa-mcb.md",
   ] },
@@ -40,11 +42,12 @@ nav = [
     "concepts/flash.md",
   ] },
   { "Reference" = [
+    "reference/index.md",
     "reference/fuota.md",
     "reference/smp.md",
     "reference/tracegale.md",
     "reference/troubleshooting.md",
-    "reference/notices.md",
+    "reference/license.md",
   ] },
 ]
 
@@ -63,6 +66,7 @@ features = [
   "navigation.indexes",
   "navigation.instant",
   "navigation.instant.prefetch",
+  "navigation.instant.progress",
   "navigation.path",
   "navigation.sections",
   "navigation.tabs",
@@ -95,6 +99,7 @@ attr_list = {}
 def_list = {}
 footnotes = {}
 md_in_html = {}
+sane_lists = {}
 tables = {}
 toc.permalink = true
 pymdownx.details = {}
@@ -114,6 +119,9 @@ emoji_generator = "zensical.extensions.emoji.to_svg"
 base_path = [".", ".."]
 auto_append = ["includes/glossary.md"]
 check_paths = true
+
+# A screenshot opens full size.
+[project.markdown_extensions."zensical.extensions.glightbox"]
 
 [project.markdown_extensions."pymdownx.superfences"]
 custom_fences = [{ name = "mermaid", class = "mermaid", format = "pymdownx.superfences.fence_code_format" }]

@@ -1,6 +1,6 @@
-// Updates over 4G from a Tracegale server, with a SIM7600.
+// Updates over a cellular network from a Tracegale server, with a SIM7600.
 //
-// Before the first Upload ("Updates over 4G" in the documentation explains it):
+// Before the first Upload ("Cellular updates" in the documentation explains it):
 //   1. File > Save As.
 //   2. Put tracegale.conf into the new folder.
 //   3. Paste your token into the tab tracegale_token.h.

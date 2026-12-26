@@ -1,0 +1,26 @@
+---
+icon: lucide/scale
+---
+
+# License
+
+FUOTA is under the **PolyForm Noncommercial License 1.0.0**. In short, though only the full text counts:
+
+| | |
+| --- | --- |
+| :lucide-check: **You may** | Use it, read it, change it and share it, for any purpose that is not commercial |
+| :lucide-check: **Allowed by name** | Hobby projects, study, schools, charities, public research, and government institutions |
+| :lucide-x: **You may not** | Make money with it, such as in a product that you sell |
+| :lucide-info: **If you share it** | Pass on the license, and the lines in it that begin with "Required Notice" |
+
+**For a commercial product**, ask [PHITES](https://innotech.ph) for a license.
+
+??? note "The full text"
+
+    --8<-- "LICENSE.md"
+
+## Parts that belong to others
+
+``` text
+--8<-- "NOTICE"
+```

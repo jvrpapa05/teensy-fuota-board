@@ -8,10 +8,14 @@ icon: lucide/upload
 
     The old sketch goes, and so do files in flash. Updates do not do that.
 
+<div class="steps" markdown>
+
 1. Connect the Teensy, and choose **Tools > Board > Teensy with FUOTA > Teensy 4.1 (FUOTA)**.
 2. Choose it under **Tools > Port**.
 3. Open **File > Examples > 01.FUOTA > 1_Start_here > 02_serial_update**.
 4. Press **Upload** (++ctrl+u++).
+
+</div>
 
 !!! success "It worked if"
 
@@ -33,11 +37,12 @@ icon: lucide/upload
 | **1_Start_here** | **Build your product on one of these** |
 | `01_blink` | The smallest sketch: no updates, only Upload |
 | `02_serial_update` | Updates over USB |
-| `03_tracegale_sim7600` | [Updates over 4G](../guides/tracegale.md), with a SIM7600G and Tracegale |
+| `03_tracegale_sim7600` | [Cellular updates](../guides/tracegale.md), with a SIM7600G and Tracegale |
 | `04_shared_modem` | The same, when [your own code uses the modem too](../guides/share-the-modem.md) |
+| `05_metrics` | [Your own measurements](../guides/metrics.md) as charts in Tracegale |
 | **2_Exercises_that_fail** | **Only for the [exercises](../exercises/index.md)**: they fail on purpose |
 | **3_Board_specific** | **For one board, with its wiring** |
-| `PTSA_MCB_Rev_AB` | Updates over 4G on the [PTSA MCB](../guides/ptsa-mcb.md), with its buttons, LEDs and screen |
+| `PTSA_MCB_Rev_AB` | Cellular updates on the [PTSA MCB](../guides/ptsa-mcb.md), with its buttons, LEDs and screen |
 
 ## The sketch
 
