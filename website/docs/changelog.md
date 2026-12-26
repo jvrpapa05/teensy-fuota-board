@@ -8,6 +8,13 @@ description: What changed in each version of the board package.
 To get a new version, open **Tools > Board > Boards Manager** in the Arduino IDE, search for **FUOTA**, and press **Update**. Boards in the
 field get it with their next update, except where it says **needs an Upload**.
 
+## 0.19.0 – 27 December 2026
+
+- **New:** [Tools > Flash layout](guides/flash-layout.md). Give your files 5.5 MB, or your sketch 3.7 MB. **Standard** is as before, so you don't have
+  to do anything.
+- A sketch that is too large now gets a clear message, and says if another layout has room for it.
+- `LittleFS_Program` can no longer write over the board's identity by accident. It can have up to 3520 KB in the Standard layout.
+
 ## 0.18.0 – 26 December 2026
 
 - **New names. Please change your sketches:** `FUOTA_VERSION` is now `FIRMWARE_VERSION`, because it's your firmware's version, not FUOTA's. All functions

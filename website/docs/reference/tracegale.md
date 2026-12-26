@@ -30,7 +30,7 @@ Set them in `setup()`.
 | | Default | |
 | --- | --- | --- |
 | `interval_seconds` | `3600` | Time between check-ins |
-| `hardware` | `"teensy41"` | Must be the release's **Hardware** in the web app |
+| `hardware` | `"teensy41"`, or [another for each flash layout](../guides/flash-layout.md) | Must be the release's **Hardware** in the web app |
 | `confirm_when_online` | `true` | Set to `false` to call `FUOTA.confirm()` yourself |
 | `log_level` | `LOG_LEVEL_INF` | Which [log messages](../guides/logs-and-crashes.md) are sent: `LOG_LEVEL_ERR`, `_WRN`, `_INF`, `_DBG` or `_NONE` |
 | `log` | none | Where to report each step: `&Serial` |

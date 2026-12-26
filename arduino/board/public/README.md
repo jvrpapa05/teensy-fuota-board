@@ -26,8 +26,8 @@ the source in this repository, for everybody to see under
 [Actions](https://github.com/jvrpapa05/teensy-fuota-board/actions/workflows/release.yml):
 
 1. It downloads MCUboot, checks that it is the official source, unchanged, and builds
-   `mcuboot.hex`. The result must be the known one, byte for byte.
-2. It puts the package together: that `mcuboot.hex`, the library, the examples, and the Python
+   one `mcuboot.hex` for each flash layout. Each must be the known one, byte for byte.
+2. It puts the package together: those `mcuboot.hex` files, the library, the examples, and the Python
    scripts that sign your sketch. On Windows, Python itself comes from python.org.
 3. It puts the zips on the [Releases](https://github.com/jvrpapa05/teensy-fuota-board/releases) page and adds the version to the list for the
    Boards Manager.

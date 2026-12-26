@@ -860,6 +860,10 @@ bool FuotaTracegale::download(uint32_t max_seconds) {
       uint32_t magic;
       memcpy(&magic, data, 4);
       if (len < 32 || magic != FUOTA_IMAGE) return conclude(NOT_AN_IMAGE) && settle();
+      if (len >= FUOTA_LAYOUT_UPDATE + 16 && fuota_layout(data + FUOTA_LAYOUT_UPDATE) != FUOTA_SLOT_KB) {
+        say(FUOTA_OTHER_LAYOUT);
+        return conclude(TOO_LARGE) && settle();  // for which the web app says to check the hardware name
+      }
       if (older(data + 20, (const uint8_t *)FUOTA_SLOT0 + 20)) return conclude(DOWNGRADE) && settle();
     }
     if (!FUOTA.write(data, len)) {

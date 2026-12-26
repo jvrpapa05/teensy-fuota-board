@@ -3,7 +3,7 @@
 #
 #   tools/build-package.sh [--board-only]
 #
-# BOOTLOADER names another MCUboot .hex than prebuilt/mcuboot.hex.
+# BOOTLOADER_DIR names another folder with MCUboot's three .hex files than prebuilt/.
 #
 # Into build/package/:
 #   hardware/fuota/avr/    to copy into Documents/Arduino/, or
@@ -26,8 +26,18 @@ rm -rf "$out"; mkdir -p "$to/keys" "$to/libraries" "$to/tools" "$to/linker"
 
 sed -e "s/@VERSION@/$version/" -e "s/@TEENSY@/$TEENSY_CORE_VERSION/" "$src/platform.txt" > "$to/platform.txt"
 cp "$src/keys/development-key.pem" "$to/keys/"
-cp "${BOOTLOADER:-$REPO_DIR/prebuilt/mcuboot.hex}" "$to/mcuboot.hex"
-cp "$REPO_DIR/arduino/linker/imxrt1062_t41_slot0.ld" "$to/linker/"
+# Tools > Flash layout: a bootloader and a linker script for each. In step with Layout in fuota_common.py.
+boot="${BOOTLOADER_DIR:-$REPO_DIR/prebuilt}"
+for layout in standard:2048 files:1024 sketch:3824; do
+	name=${layout%:*} slot_kb=${layout#*:}
+	[[ $name == standard ]] && hex=mcuboot.hex || hex=mcuboot-$name.hex
+	cp "$boot/$hex" "$to/mcuboot-$name.hex"
+	# The largest length for all: fuota_pack.py says it better than the linker if a sketch is too large.
+	# LittleFS_Program takes all below _flashimagelen as the program: up to the end of Tracegale's 32 KB.
+	sed -e "s/LENGTH = 1983K/LENGTH = 3759K/" -e "s/_flashimagelen = 0x440000;/_flashimagelen = $(printf '0x%x' $((0x40000 + slot_kb * 2048 + 32768)));/" \
+		"$REPO_DIR/arduino/linker/imxrt1062_t41_slot0.ld" > "$to/linker/$name.ld"
+	[[ $(grep -cE "LENGTH = 3759K|_flashimagelen = 0x[0-9a-f]*8000;|_flashimagelen = 0x7c0000;" "$to/linker/$name.ld") == 2 ]] || die "the linker script has changed"
+done
 cp -r "$REPO_DIR"/arduino/libraries/FUOTA{,_TLS} "$to/libraries/"
 sed -i "s/^version=.*/version=$version/" "$to/libraries/FUOTA_TLS/library.properties"
 sed -i "s/^#define FUOTA_LIBRARY_VERSION .*/#define FUOTA_LIBRARY_VERSION \"$version\"/" "$to/libraries/FUOTA/src/FUOTA.h"
@@ -42,14 +52,16 @@ cp -r "$REPO_DIR"/examples/* "$to/libraries/FUOTA/examples/"
 	echo "menu.fuotakey=Signing key"
 	echo "menu.fuotaencryptionkey=Encryption key"
 	echo "menu.fuotaupdates=Updates"
+	echo "menu.fuotalayout=Flash layout"
 	grep '^menu\.' "$teensy/boards.txt"
 	grep '^teensy41\.' "$teensy/boards.txt" |
 		sed -e 's/^teensy41\.name=.*/teensy41.name=Teensy 4.1 (FUOTA)/' \
 		    -e 's/^teensy41\.build\.core=teensy4$/teensy41.build.core=teensy:teensy4/' \
 		    -e 's/^teensy41\.upload\.tool\(.*\)=teensyloader$/teensy41.upload.tool\1=teensy:teensyloader/' \
-		    -e 's/"-T{build.core.path}\/imxrt1062_t41.ld"/"-T{runtime.platform.path}\/linker\/imxrt1062_t41_slot0.ld"/' \
+		    -e 's/"-T{build.core.path}\/imxrt1062_t41.ld"/"-T{runtime.platform.path}\/linker\/{build.fuota.layout}.ld"/' \
 		    -e 's/^teensy41\.build\.flags\.ld=-Wl,/&--build-id=sha1,/' \
-		    -e 's/^teensy41\.build\.flags\.cpp=/&"-I{build.path}\/fuota" /'
+		    -e 's/^teensy41\.build\.flags\.cpp=/&"-I{build.path}\/fuota" /' \
+		    -e 's/^teensy41\.build\.flags\.defs=.*/& -DFUOTA_SLOT_KB={build.fuota.slot_kb}/'
 	# The development key is not in the menu, only for automatic tests:
 	# --build-property build.fuota.key=dev
 	echo "teensy41.menu.fuotakey.own=Hide public key"
@@ -64,8 +76,15 @@ cp -r "$REPO_DIR"/examples/* "$to/libraries/FUOTA/examples/"
 	echo "teensy41.menu.fuotaencryptionkey.use.build.fuota.encryptionkey=use"
 	echo "teensy41.menu.fuotaencryptionkey.create=Create one"
 	echo "teensy41.menu.fuotaencryptionkey.create.build.fuota.encryptionkey=create"
+	for layout in "standard:2048:Standard (2 MB sketch, 3.5 MB files)" "files:1024:More files (1 MB sketch, 5.5 MB files)" \
+		"sketch:3824:Largest sketch (3.7 MB sketch, no files)"; do
+		IFS=: read -r name slot_kb text <<< "$layout"
+		echo "teensy41.menu.fuotalayout.$name=$text"
+		echo "teensy41.menu.fuotalayout.$name.build.fuota.layout=$name"
+		echo "teensy41.menu.fuotalayout.$name.build.fuota.slot_kb=$slot_kb"
+	done
 } > "$to/boards.txt"
-for want in 'core=teensy:teensy4' 'imxrt1062_t41_slot0.ld' 'tool=teensy:teensyloader' 'flags.cpp="-I{build.path}/fuota"'; do
+for want in 'core=teensy:teensy4' 'linker/{build.fuota.layout}.ld' 'FUOTA_SLOT_KB={build.fuota.slot_kb}' 'tool=teensy:teensyloader' 'flags.cpp="-I{build.path}/fuota"'; do
 	grep -q "$want" "$to/boards.txt" || die "Teensy's boards.txt has changed: no $want"
 done
 

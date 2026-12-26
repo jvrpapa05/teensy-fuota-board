@@ -37,7 +37,7 @@ Long delays
 :   They make `smpmgr` give up. Compare `millis()` instead, as the examples do.
 
 Size
-:   The sketch may use up to 1984 KB of flash.
+:   The sketch may use up to 1984 KB of flash, or more with another [flash layout](../guides/flash-layout.md).
 
 Interrupts
 :   While an update arrives, writing flash blocks them, for up to 0.4 s at a time.

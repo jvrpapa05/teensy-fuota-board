@@ -53,7 +53,9 @@ public:
 
   // To change before the first check_in().
   uint32_t interval_seconds = 3600;
-  const char *hardware = "teensy41";   // must be the release's "Hardware" in the web app
+  // Must be the release's "Hardware" in the web app. Another for each flash layout, so that a board is
+  // not offered an update that it cannot use.
+  const char *hardware = FUOTA_SLOT_KB == 1024 ? "teensy41-more-files" : FUOTA_SLOT_KB == 3824 ? "teensy41-largest-sketch" : "teensy41";
   bool confirm_when_online = true;     // false: the sketch calls FUOTA.confirm() itself
   uint8_t &log_level = fuota_log_level;  // what is sent: LOG_LEVEL_ERR, _WRN, _INF, _DBG or _NONE
   Print *log = nullptr;                // where to report each step, such as &Serial

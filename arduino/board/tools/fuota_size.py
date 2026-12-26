@@ -12,8 +12,7 @@ import re
 from collections import Counter
 from pathlib import Path
 
-from fuota_common import (EEPROM, EEPROM_SIZE, FLASH, SLOT0, SLOT1, SLOT_SIZE, STORAGE, USABLE, Elf, fail, options, read_hex,
-                          teensy_version)
+from fuota_common import EEPROM, EEPROM_SIZE, FLASH, SLOT0, Elf, Layout, fail, options, read_hex, teensy_version
 from fuota_pack import versioned_files
 
 RAM_SIZE, RAM_BLOCK = 512 * 1024, 32 * 1024
@@ -28,7 +27,8 @@ def kb_down(n):
 
 
 def size(args):
-    o = options("size", args, "elf", "boot", "name", "build", "core")
+    o = options("size", args, "elf", "boot", "name", "build", "core", "layout")
+    layout = Layout(o.layout)
     updates = [f for f in versioned_files(o.name) if f.suffix == ".bin"]
     if not updates:
         fail(f"there is no {o.name}.VERSION.update.bin")
@@ -51,9 +51,11 @@ def size(args):
     lines = ["flash, 8 MB"]
     for name, at, length, text in (
             ("MCUboot", FLASH, SLOT0 - FLASH, f"{kb(len(read_hex(o.boot)))} used, the bootloader"),
-            ("slot0", SLOT0, SLOT_SIZE, f"{kb(used)} used ({100 * used / USABLE:.1f}%), {kb_down(USABLE - used)} free: this sketch"),
-            ("slot1", SLOT1, SLOT_SIZE, "the next update, or the version before"),
-            ("files", STORAGE, EEPROM - STORAGE, "LittleFS, and Tracegale's 8 KB"),
+            ("slot0", SLOT0, layout.slot_size,
+             f"{kb(used)} used ({100 * used / layout.usable:.1f}%), {kb_down(layout.usable - used)} free: this sketch"),
+            ("slot1", layout.slot1, layout.slot_size, "the next update, or the version before"),
+            ("files", layout.storage, EEPROM - layout.storage,
+             f"Tracegale 32 KB, LittleFS {layout.for_files // 1024} KB" if layout.for_files else "only for Tracegale"),
             ("EEPROM", EEPROM, EEPROM_SIZE, "the EEPROM library")):
         lines.append(f"  {name:<9} 0x{at:08X}  {length // 1024:4} KB  {text}")
     lines.append("RAM")
@@ -78,7 +80,7 @@ def size(args):
         answer = {"severity": "warning"}
     answer["output"] = "\n".join(f"FUOTA: {line}" for line in lines)
     answer["sections"] = [{"name": name, "size": taken, "max_size": most} for name, taken, most in (
-        ("slot0", used, USABLE), ("RAM1", code_blocks + variables1, RAM_SIZE), ("RAM2", variables2, RAM_SIZE))]
+        ("slot0", used, layout.usable), ("RAM1", code_blocks + variables1, RAM_SIZE), ("RAM2", variables2, RAM_SIZE))]
     print(json.dumps(answer))
 
 

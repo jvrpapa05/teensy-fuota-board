@@ -10,13 +10,28 @@
 
 extern void ResetHandler(void);	// Teensyduino's own start
 
+// Restart, before anything of the sketch has run.
+__attribute__((section(".startup"), noinline, noreturn, used))
+void fuota_go_back(void)
+{
+	__asm__ volatile("dsb");
+	SCB_AIRCR = 0x05FA0004;
+	while (1) ;
+}
+
 // A new version on trial gets the watchdog before any of its own code runs, so that
 // MCUboot can bring the old one back whatever is wrong with the new one.
 // Like fuota_reset() this runs before RAM is filled: only flash, registers and the stack.
 __attribute__((section(".startup"), noinline, used))
 void fuota_guard(void)
 {
-	if (fuota_on_trial()) fuota_watchdog(300);	// FUOTA.TRIAL_SECONDS
+	uint32_t slot_kb = fuota_board_slot_kb();
+	if (fuota_on_trial(slot_kb)) {
+		// An update for another flash layout: its files could be where the old version is kept.
+		// At the restart MCUboot brings that one back.
+		if (slot_kb != FUOTA_SLOT_KB) fuota_go_back();
+		fuota_watchdog(300);	// FUOTA.TRIAL_SECONDS
+	}
 
 	// MCUboot's flash driver leaves "command done" set. Teensyduino's flash functions
 	// (EEPROM, LittleFS, ours) would take it for their own, and the first write would fail.

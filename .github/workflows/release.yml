@@ -52,16 +52,19 @@ jobs:
 
       - name: Build MCUboot
         run: |
+          # One for each choice of Tools > Flash layout.
           bootloader/build.sh
-          (cd build/bootloader && sha256sum mcuboot.hex) | tee mcuboot.sha256
+          bootloader/build.sh --files
+          bootloader/build.sh --sketch
+          (cd build/bootloader && sha256sum mcuboot.hex mcuboot-files.hex mcuboot-sketch.hex) | tee mcuboot.sha256
           # A board keeps its bootloader for life, so it must not change by accident.
-          cmp build/bootloader/mcuboot.hex prebuilt/mcuboot.hex
+          for f in mcuboot.hex mcuboot-files.hex mcuboot-sketch.hex; do cmp build/bootloader/$f prebuilt/$f; done
 
       - name: Put the board package together
         id: package
         run: |
           tools/setup.sh
-          BOOTLOADER=build/bootloader/mcuboot.hex tools/build-package.sh
+          BOOTLOADER_DIR=$PWD/build/bootloader tools/build-package.sh
           version=$(sed -n 's/^version=//p' arduino/libraries/FUOTA/library.properties)
           echo "version=$version" >> "$GITHUB_OUTPUT"
           mkdir release

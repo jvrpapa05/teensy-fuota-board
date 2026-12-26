@@ -19,12 +19,13 @@
 #endif
 
 #include <Arduino.h>
+#include "fuota_flash.h"
 
 #define FUOTA_LIBRARY_VERSION "development"  // tools/build-package.sh puts the real one here
 
 class FUOTAClass {
 public:
-  static const uint32_t MAX_SIZE = 0x1F0000;
+  static const uint32_t MAX_SIZE = FUOTA_SLOT_SIZE - 0x10000;  // the rest is MCUboot's
   static const uint32_t TRIAL_SECONDS = 300;
 
   // All of these return false if it did not work; error() then says why.

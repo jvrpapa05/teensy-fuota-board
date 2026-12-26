@@ -40,12 +40,20 @@ bool FUOTAClass::fail(const char *why) {
   return false;
 }
 
+uint32_t fuota_layout(const void *record) {
+  uint32_t slot_kb;
+  if (memcmp(record, "FUOTA layout", 12)) return 2048;
+  memcpy(&slot_kb, (const uint8_t *)record + 12, 4);
+  return slot_kb;
+}
+
+// Never with a sketch for another flash layout: it would look for updates in the wrong place.
 bool FUOTAClass::available() {
-  return (uint32_t)&ResetHandler >= FUOTA_SLOT0;
+  return (uint32_t)&ResetHandler >= FUOTA_SLOT0 && fuota_board_slot_kb() == FUOTA_SLOT_KB;
 }
 
 bool FUOTAClass::on_trial() {
-  return available() && fuota_on_trial();
+  return available() && fuota_on_trial(FUOTA_SLOT_KB);
 }
 
 bool FUOTAClass::pending() {
@@ -111,6 +119,7 @@ bool FUOTAClass::finish() {
   if (!receiving) return *problem ? false : fail("begin() is missing");
   if (received != total) return fail("the update is incomplete");
   if (*(const uint32_t *)UPDATE != FUOTA_IMAGE) return fail("this is not an update.bin");
+  if (fuota_layout((const void *)(UPDATE + FUOTA_LAYOUT_UPDATE)) != FUOTA_SLOT_KB) return fail(FUOTA_OTHER_LAYOUT);
   receiving = false;
   // MCUboot checks the signature itself, at the restart.
   const uint32_t magic[4] = {FUOTA_MAGIC_0, FUOTA_MAGIC_1, FUOTA_MAGIC_2, FUOTA_MAGIC_3};

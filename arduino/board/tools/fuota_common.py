@@ -9,13 +9,37 @@ from pathlib import Path
 
 FLASH = 0x60000000
 SLOT0 = 0x60040000
-SLOT_SIZE = 0x200000
 HEADER = 0x400
-USABLE = SLOT_SIZE - 0x10000  # the rest is MCUboot's
-SLOT1 = SLOT0 + SLOT_SIZE
-STORAGE = SLOT1 + SLOT_SIZE
 EEPROM = 0x607C0000
 EEPROM_SIZE = 252 * 1024
+# In the free end of MCUboot's 256 KB, the layout that Upload gave the board. In an update, the same
+# text is in the header, behind the part that MCUboot uses: signed, but never encrypted.
+LAYOUT_AT = 0x6003F000
+LAYOUT_IN_HEADER = 32
+LAYOUT_TEXT = b"FUOTA layout"
+
+
+class Layout:
+    """Tools > Flash layout: how many KB slot0 and slot1 have, each. The rest is for files."""
+    SLOT_KB = {"standard": 2048, "files": 1024, "sketch": 3824}
+
+    def __init__(self, name):
+        self.name = name or "standard"
+        if self.name not in self.SLOT_KB:
+            fail(f"there is no flash layout {self.name}")
+        self.slot_kb = self.SLOT_KB[self.name]
+        self.slot_size = self.slot_kb * 1024
+        self.usable = self.slot_size - 0x10000  # the rest is MCUboot's
+        self.slot1 = SLOT0 + self.slot_size
+        self.storage = self.slot1 + self.slot_size
+        self.for_files = (EEPROM - self.storage - TRACEGALE) // 0x10000 * 0x10000  # LittleFS has blocks of 64 KB
+
+    def record(self):
+        """How a board and an update name it. Standard is without, as before 0.19.0."""
+        return b"" if self.name == "standard" else LAYOUT_TEXT + struct.pack("<I", self.slot_kb)
+
+
+TRACEGALE = 32 * 1024  # at the start of the storage; the library uses 8 KB of it
 
 
 def fail(text):

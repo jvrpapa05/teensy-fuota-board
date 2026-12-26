@@ -4,12 +4,15 @@ icon: lucide/memory-stick
 
 # What is where in flash
 
+This is the **Standard** layout. [Tools > Flash layout](../guides/flash-layout.md) has two others, with other sizes for the slots and the files.
+
 | Address | Size | What | Erased by |
 | --- | --- | --- | --- |
 | `0x60000000` | 256 KB | MCUboot | Upload |
 | `0x60040000` | 2 MB | slot0: the sketch that runs | Upload, updates |
 | `0x60240000` | 2 MB | slot1: an update, or the version before | Upload, updates |
-| `0x60440000` | 3.5 MB | Yours, for `LittleFS_Program` | Upload |
+| `0x60440000` | 32 KB | Tracegale: the board's identity | Upload |
+| `0x60448000` | 3.5 MB | Yours, for `LittleFS_Program` | Upload |
 | `0x607C0000` | 252 KB | The `EEPROM` library | See below[^1] |
 
 [^1]: Updates do not touch it. Do not count on it after an Upload.
@@ -23,7 +26,7 @@ FUOTA: flash, 8 MB
 FUOTA:   MCUboot   0x60000000   256 KB  51 KB used, the bootloader
 FUOTA:   slot0     0x60040000  2048 KB  83 KB used (4.2%), 1901 KB free: this sketch
 FUOTA:   slot1     0x60240000  2048 KB  the next update, or the version before
-FUOTA:   files     0x60440000  3584 KB  LittleFS, and Tracegale's 8 KB
+FUOTA:   files     0x60440000  3584 KB  Tracegale 32 KB, LittleFS 3520 KB
 FUOTA:   EEPROM    0x607C0000   252 KB  the EEPROM library
 FUOTA: RAM
 FUOTA:   RAM1      98 KB of 512 KB used: code 64 KB, variables 34 KB. 414 KB free for local variables
@@ -38,6 +41,6 @@ FUOTA:   RAM2      13 KB of 512 KB used: DMAMEM variables. 499 KB free for mallo
 
 A build fails if the sketch does not fit, and warns if less than 16 KB of RAM1 is left.
 
-!!! warning "With Tracegale"
+!!! info "The most for your files"
 
-    The board's identity is kept in the first 8 KB at `0x60440000`. Do not give `LittleFS_Program` more than 3.4 MB.
+    `LittleFS_Program` can have up to 3520 KB, or 5568 KB with **More files**. It refuses more, so it cannot reach the board's identity or the update.

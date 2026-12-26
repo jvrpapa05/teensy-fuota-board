@@ -16,42 +16,47 @@ import re
 import struct
 from pathlib import Path
 
-from fuota_common import FLASH, HEADER, SLOT0, SLOT_SIZE, USABLE, Elf, fail, notice, options, read_hex, sketch_sources, write_hex
+from fuota_common import (FLASH, HEADER, LAYOUT_AT, LAYOUT_IN_HEADER, SLOT0, Elf, Layout, fail, notice, options, read_hex,
+                          sketch_sources, write_hex)
 from fuota_encrypt import PLACEHOLDER, encrypt
 from fuota_key import PUBLIC_START, load_encryption_key, load_key
 
 
 def pack(args):
-    o = options("pack", args, "elf", "boot", "key", "devkey", "sketch", "hex", "name", "updates", "encryptionkey")
-    code = load_sketch(o.elf)
+    o = options("pack", args, "elf", "boot", "key", "devkey", "sketch", "hex", "name", "updates", "encryptionkey", "layout")
+    layout = Layout(o.layout)
+    code = load_sketch(o.elf, layout)
     key = load_key("own" if o.key == "show" else o.key or "dev", o.devkey, o.sketch)
     encryption_key = load_encryption_key("dev" if o.key in ("dev", "") else "own", o.devkey, o.sketch, o.updates,
                                          o.encryptionkey == "create")
     version = find_version(o.sketch)
-    image = signed(code, version, key)
+    image = signed(code, version, key, layout)
     boot = with_encryption_key(with_key(read_hex(o.boot), key), encryption_key)
     encrypted = o.updates == "encrypted"
-    write_versioned(o.name, version, o.elf, signed(code, version, key, encryption_key) if encrypted else image)
-    write_hex(o.hex, [(FLASH, boot), (SLOT0, image)])
+    write_versioned(o.name, version, o.elf, signed(code, version, key, layout, encryption_key) if encrypted else image)
+    write_hex(o.hex, [(FLASH, boot), *([(LAYOUT_AT, layout.record())] if layout.record() else []), (SLOT0, image)])
     how = "signed with the public DEVELOPMENT key, only for tests" if o.key in ("dev", "") else "signed"
     notice("firmware %d.%d.%d, " % version + how + (" and ENCRYPTED" if encrypted else ""))
     if o.key == "show":
         notice("public key for the Tracegale web app, all 4 lines:\n" + key.public_pem().rstrip())
 
 
-def load_sketch(path):
+def load_sketch(path, layout):
     """The sketch as it is in flash, after checking that MCUboot can start it."""
     elf = Elf(path)
     if "fuota_reset" not in elf.symbols:
         fail("add this line to the top of the sketch:  #include <FUOTA.h>")
+    if layout.for_files <= 0 and any("LittleFS_Program5begin" in name for name in elf.symbols):
+        fail("the sketch uses LittleFS_Program, and this flash layout has no room for files.\n"
+             "             Choose another one under Tools > Flash layout, or use an SD card")
     code = bytearray()
     for name, kind, flags, address, offset, size in elf.sections:
         if kind == Elf.NOBITS or not flags & Elf.ALLOC or not size or name == ".eeprom":
             continue  # takes no flash
         to = elf.in_flash(address, offset, size)
-        if to < SLOT0 + HEADER or to + size > SLOT0 + USABLE:
-            if SLOT0 + HEADER <= to < SLOT0 + SLOT_SIZE:
-                fail(f"the sketch is too large: at most {USABLE - HEADER} bytes fit")
+        if to < SLOT0 + HEADER or to + size > SLOT0 + layout.usable:
+            if SLOT0 + HEADER <= to < SLOT0 + layout.slot_size:
+                too_large(to + size - SLOT0, layout)
             fail(f"{name} is outside the sketch's flash, at {to:#x}")
         start = to - SLOT0 - HEADER
         code.extend(b"\xff" * (start + size - len(code)))
@@ -64,7 +69,7 @@ def load_sketch(path):
     # RAM is still empty when MCUboot jumps.
     for name in ("fuota_reset", "fuota_guard", "ResetHandler"):
         at = elf.symbols.get(name, 0)
-        if not SLOT0 + HEADER <= at < SLOT0 + USABLE:
+        if not SLOT0 + HEADER <= at < SLOT0 + layout.usable:
             fail(f"{name} is not in flash: {at:#x}")
     return code
 
@@ -72,11 +77,19 @@ def load_sketch(path):
 ENCRYPTED_AES128 = 4  # a flag in the header
 
 
-def signed(code, version, key, encryption_key=None):
+def too_large(size, layout):
+    text = f"the sketch is too large: {size} bytes; at most {layout.usable} fit"
+    if layout.usable < size <= Layout("sketch").usable:
+        text += ".\n             Tools > Flash layout > Largest sketch has more room"
+    fail(text)
+
+
+def signed(code, version, key, layout, encryption_key=None):
     """What `imgtool sign` makes: header, code, then its hash, the key's hash and the signature. With an
     encryption key as `imgtool sign -E`: the hash and the signature are of the code before that."""
     flags = ENCRYPTED_AES128 if encryption_key else 0
-    image = bytearray(struct.pack("<2I2H2I2BH", 0x96F3B83D, 0, HEADER, 0, len(code), flags, *version).ljust(HEADER, b"\0"))
+    image = bytearray(struct.pack("<2I2H2I2BH", 0x96F3B83D, 0, HEADER, 0, len(code), flags, *version).ljust(LAYOUT_IN_HEADER, b"\0"))
+    image = (image + layout.record()).ljust(HEADER, b"\0")
     image += code
     digest = hashlib.sha256(image).digest()
     parts = [(0x10, digest), (0x01, hashlib.sha256(key.public_der()).digest()), (0x22, key.sign(digest))]
@@ -85,8 +98,8 @@ def signed(code, version, key, encryption_key=None):
         parts.append((0x32, locked_key))
     entries = b"".join(struct.pack("<2H", kind, len(data)) + data for kind, data in parts)
     image += struct.pack("<2H", 0x6907, 4 + len(entries)) + entries
-    if len(image) > USABLE:
-        fail(f"the sketch is too large: {len(image)} bytes; at most {USABLE} fit")
+    if len(image) > layout.usable:
+        too_large(len(image), layout)
     return image
 
 

@@ -31,6 +31,7 @@ nav = [
   { "Guides" = [
     "guides/index.md",
     "guides/version.md",
+    "guides/flash-layout.md",
     "guides/signing-key.md",
     "guides/encrypted-updates.md",
     "guides/automatic-builds.md",
