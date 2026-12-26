@@ -29,7 +29,8 @@ the source in this repository, for everybody to see under
    `mcuboot.hex`. The result must be the known one, byte for byte.
 2. It puts the package together: that `mcuboot.hex`, the library, the examples, and the Python
    scripts that sign your sketch. On Windows, Python itself comes from python.org.
-3. It commits the zip and adds it to the list for the Boards Manager.
+3. It puts the zips on the [Releases](https://github.com/jvrpapa05/teensy-fuota-board/releases) page and adds the version to the list for the
+   Boards Manager.
 
 | Source | |
 | --- | --- |
@@ -48,7 +49,8 @@ gh attestation verify fuota-VERSION.zip --repo jvrpapa05/teensy-fuota-board
 
 **https://jvrpapa05.github.io/teensy-fuota-board/**
 
-To read it without internet, open `docs/index.html` in `fuota-board-VERSION.zip`.
+To read it without internet, open `docs/index.html` in `fuota-board-VERSION.zip`, from the
+[Releases](https://github.com/jvrpapa05/teensy-fuota-board/releases) page.
 
 ## License
 

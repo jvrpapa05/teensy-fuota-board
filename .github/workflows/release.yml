@@ -2,8 +2,8 @@
 #
 # On every push: MCUboot is built from its official source, and must be the known one, byte for
 # byte. Then the board package is put together around it. If its version (version= in
-# arduino/libraries/FUOTA/library.properties) is new, the zips and the list for the Boards
-# Manager are committed. Nobody uploads them by hand.
+# arduino/libraries/FUOTA/library.properties) is new, the zips become a release, and the list for
+# the Boards Manager is committed. Nobody uploads them by hand.
 name: Release
 
 on:
@@ -66,9 +66,13 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
           mkdir release
           cp "build/package/site/fuota-$version.zip" build/package/site/package_fuota_index.json "build/package/fuota-board-$version.zip" release/
-          if [[ -f fuota-$version.zip ]]; then
+          url=$(python3 -c 'import json, sys
+          for p in json.load(open("package_fuota_index.json"))["packages"][0]["platforms"]:
+              if p["version"] == sys.argv[1]: print(p["url"])' "$version")
+          if [[ -n $url ]]; then
             echo "new=false" >> "$GITHUB_OUTPUT"
-            cmp "fuota-$version.zip" "release/fuota-$version.zip" && same="**identical** to" || same="different from"
+            curl -fsSL -o released.zip "$url"
+            cmp released.zip "release/fuota-$version.zip" && same="**identical** to" || same="different from"
             what="Version $version is released already. What was built now is $same it. To release a change, raise the version."
           else
             echo "new=true" >> "$GITHUB_OUTPUT"
@@ -116,13 +120,23 @@ jobs:
         with:
           subject-path: release/*.zip
 
-      - name: Commit it
+      - name: Release it
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes="Install it with the [Boards Manager](https://jvrpapa05.github.io/teensy-fuota-board/start/install/). \`fuota-board-$VERSION.zip\` is for installing without it, and has the documentation to read offline."
+          gh release create "v$VERSION" release/*.zip --target "$GITHUB_SHA" --title "$VERSION" --notes "$notes" ||
+            gh release upload "v$VERSION" release/*.zip --clobber  # it is there from a run that broke off
+          # Only a file that everybody can download goes into the list.
+          curl -fsSL --retry 5 --retry-all-errors -o downloaded.zip "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/v$VERSION/fuota-$VERSION.zip"
+          cmp downloaded.zip "release/fuota-$VERSION.zip"
+
+      - name: Offer it in the Boards Manager
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git rm -q fuota-board-*.zip
-          mv release/* .
-          git add "fuota-$VERSION.zip" "fuota-board-$VERSION.zip" package_fuota_index.json
+          mv release/package_fuota_index.json .
+          git add package_fuota_index.json
           git commit -m "Version $VERSION, built from ${GITHUB_SHA:0:7}"
           git pull -q --rebase origin main  # somebody may have pushed since the build began
           git push

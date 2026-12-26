@@ -9,7 +9,8 @@ Push your sketch to GitHub, and GitHub builds it and signs it with your key. You
 ## Set it up once
 
 1. Make a **private** repository on GitHub with your sketch's folder in it.
-2. Copy `.github` and `.gitignore` from the `starter` folder of `fuota-board-VERSION.zip` into the repository. The names
+2. Copy `.github` and `.gitignore` from the `starter` folder of `fuota-board-VERSION.zip`
+   ([Releases](https://github.com/jvrpapa05/teensy-fuota-board/releases)) into the repository. The names
    start with a dot, so your PC may hide them.
 3. Put `fuota-board-VERSION.zip` itself into `.github/fuota/`.
 4. In `.github/workflows/firmware.yml`, set your sketch and its libraries:

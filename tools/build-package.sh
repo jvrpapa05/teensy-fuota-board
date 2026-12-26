@@ -8,7 +8,7 @@
 # Into build/package/:
 #   hardware/fuota/avr/    to copy into Documents/Arduino/, or
 #   fuota-board-VERSION.zip, the same with docs/, and starter/ for a GitHub repository
-#   site/                  for Boards Manager: what must be at $BOARD_URL, besides older versions
+#   site/                  for Boards Manager: its list, and the zip for the release
 #
 # --board-only makes just hardware/, and needs no access to the release repository.
 set -euo pipefail
@@ -85,5 +85,5 @@ else
 	gh api -H "Accept: application/vnd.github.raw" repos/jvrpapa05/teensy-fuota-board/contents/package_fuota_index.json \
 		> "$out/site/package_fuota_index.json" || die "can't get the released package_fuota_index.json (gh auth?)"
 fi
-python3 "$REPO_DIR/tools/board-index.py" "$to" "$version" "${BOARD_URL:-$DEFAULT_BOARD_URL}" "$out/site"
+python3 "$REPO_DIR/tools/board-index.py" "$to" "$version" "$BOARD_REPOSITORY" "$out/site"
 cp "$src"/public/* "$out/site/"

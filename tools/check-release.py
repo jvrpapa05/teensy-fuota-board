@@ -26,9 +26,14 @@ need(version not in [p["version"] for p in before], f"{version} is released alre
 need(tuple(map(int, version.split("."))) > max(tuple(map(int, p["version"].split("."))) for p in before),
      f"{version} is not newer than the others")
 for platform in after:
-    at = folder if platform["version"] == version else old_path.parent
-    path = at / platform["archiveFileName"]
-    need(platform["url"].endswith(f"/{path.name}") and path.is_file(), f"{path.name} is missing")
+    new_one = platform["version"] == version
+    path = (folder if new_one else old_path.parent) / platform["archiveFileName"]
+    # Up to 0.15.0 the zips are in the repository itself. Later ones are releases.
+    released = f"/releases/download/v{platform['version']}/{path.name}"
+    need(platform["url"].endswith(released if new_one else f"/{path.name}"), f"{platform['url']} is not where {path.name} will be")
+    if not new_one and platform["url"].endswith(released):
+        continue
+    need(path.is_file(), f"{path.name} is missing")
     data = path.read_bytes()
     need(platform["checksum"] == f"SHA-256:{hashlib.sha256(data).hexdigest()}" and platform["size"] == str(len(data)),
          f"{path.name} is not the file in the list")

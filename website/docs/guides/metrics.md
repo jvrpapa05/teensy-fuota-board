@@ -43,6 +43,16 @@ Nothing is lost when a check-in fails: the next one sends it. A restart loses wh
 
 There is nothing to do in the sketch.
 
+## Why it restarted
+
+On the device's page, **Last restart** says why the board last started:
+
+| | |
+| --- | --- |
+| **Power on** | The power came back. Also after an Upload, or the button on the Teensy |
+| **Software** | The sketch did it, such as to install an update. Also after a crash, which then has [a report](logs-and-crashes.md#crashes) |
+| **Watchdog** | The sketch was stuck, and the watchdog restarted the board |
+
 ## Where to see them
 
 Open a device, then **Metrics**. **Metrics** in the menu shows all your boards together, and compares firmware versions.

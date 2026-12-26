@@ -867,11 +867,12 @@ bool FuotaTracegale::run(uint32_t maxSeconds) {
   tg_write_text(&w, 0, FUOTA.version());
   writeBuildId(w, 1);
   tg_write_text(&w, 2, hardware);
-  tg_write_uint(&w, 3, 0);
+  tg_write_uint(&w, 3, fuota_restart_reason());
   tg_write_uint(&w, 4, sizeof(buffer));
   bool ok = acknowledged(w), updateFirst = reportsLost;
   helloMs = millis() - from;
   if (ok) say("connected as %s, with version %s", deviceId(), FUOTA.version());
+  if (ok) fuota_restart_reported();
   if (ok && confirmWhenOnline && !FUOTA.confirm()) ok = fail(FUOTA.error());
   ok = ok && settle() && (updateFirst || sendReports());
   if (ok && !pendingUpdate) say("no update");

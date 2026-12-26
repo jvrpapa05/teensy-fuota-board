@@ -14,8 +14,8 @@ ZEPHYR_MODULES="mcuboot hal_nxp cmsis cmsis_6 mbedtls tf-psa-crypto"
 ZEPHYR_SDK_VERSION=1.0.1
 WEST_VERSION=1.5.0
 
-# Where Boards Manager would get our board. It only works while that is public; now it is not.
-DEFAULT_BOARD_URL=https://raw.githubusercontent.com/jvrpapa05/teensy-fuota-board/main
+# Where people get our board: the list for the Boards Manager is in it, and the zips are its releases.
+BOARD_REPOSITORY=https://github.com/jvrpapa05/teensy-fuota-board
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TOOLS_DIR="$REPO_DIR/.tools"

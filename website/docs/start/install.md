@@ -74,7 +74,7 @@ You need a **Teensy 4.1**, a USB cable, and **[Arduino IDE 2](https://www.arduin
 
 ??? question "Install from the zip, without the Boards Manager"
 
-    If somebody gave you `fuota-board-VERSION.zip`: add only the first address above, install **Teensy 1.62.0**, and then
+    Download `fuota-board-VERSION.zip` from the [Releases](https://github.com/jvrpapa05/teensy-fuota-board/releases) page, add only the first address above, install **Teensy 1.62.0**, and then
 
     1. Unzip `fuota-board-VERSION.zip`.
     2. Copy its `hardware` folder into your Arduino folder:

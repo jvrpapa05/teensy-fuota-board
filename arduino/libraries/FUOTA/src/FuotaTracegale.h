@@ -30,6 +30,7 @@
 extern "C" {
 #include "fuota_crash.h"
 #include "fuota_memory.h"
+#include "fuota_restart.h"
 #include "tracegale/s76_mqtt.h"
 #include "tracegale/wire.h"
 }
@@ -81,6 +82,7 @@ private:
   static void early() {
     fuota_crash_begin();
     fuota_stack_begin();
+    fuota_restart_begin();
   }
   bool start();
   uint32_t enrollment(uint8_t key[33]);
