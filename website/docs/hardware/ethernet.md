@@ -7,10 +7,10 @@ description: Updates over the Teensy 4.1's own Ethernet, without a modem and wit
 
 The Teensy 4.1 has Ethernet built in. With it you can try everything without a modem, and there is nothing to install.
 
-!!! info "Not tested with a cable yet"
+!!! success "Tested on a board"
 
-    In our tests this example runs in a simulated Teensy, with a real TLS server. If you try it on a board, please
-    [tell us](https://github.com/jvrpapa05/teensy-fuota-board/issues) how it went.
+    A Teensy 4.1 with the Ethernet kit joined a real Tracegale server, checked in and sent its logs. A whole update over Ethernet has
+    so far only run in our simulator.
 
 ## What you need
 
@@ -29,8 +29,21 @@ The Teensy 4.1 has Ethernet built in. With it you can try everything without a m
 
 !!! success "It worked if"
 
-    The Serial Monitor shows `network:` with an address, and then `Tracegale: connected as dev-...`. The secure connection takes
-    the Teensy a few seconds.
+    The Serial Monitor shows this. The first time, approve the board in the web app if your enrollment key asks for it.
+
+    ``` text
+    INF: started, version 1.0.2
+    INF: network: 192.168.8.207
+    Tracegale: checking in
+    Tracegale: joining the server as teensy-18211780
+    Tracegale: connected as dev-8f9a..., with version 1.0.2
+    Tracegale: no update
+    ```
+
+??? failure "It says `network: no address. Is the cable in?`"
+
+    It asks the router for an address, again and again, so you can plug the cable in at any time. If it keeps saying so, look at the
+    solder joints of the kit, and whether the router gives out addresses (DHCP).
 
 ??? failure "It says `cannot connect to the server`"
 
