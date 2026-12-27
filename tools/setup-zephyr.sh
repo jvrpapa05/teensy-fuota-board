@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Download what bootloader/build.sh needs, into .tools/zephyrproject: Zephyr at the pinned
-# revision, MCUboot and the few modules it uses, and the ARM toolchain of the Zephyr SDK.
+# revision, MCUboot and the few modules it uses, and the ARM toolchain and QEMU of the Zephyr SDK.
 # Not needed to build sketches. Safe to re-run. Debian/Ubuntu x86-64.
 #
-# Needs: git cmake ninja-build device-tree-compiler gperf file xz-utils python3-venv
+# Needs: git curl wget cmake ninja-build device-tree-compiler gperf file xz-utils python3-venv
 set -euo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/versions.sh"
 ws="$TOOLS_DIR/zephyrproject" sdk="$HOME/zephyr-sdk-$ZEPHYR_SDK_VERSION"
 
-for c in git cmake ninja dtc gperf file xz; do
+for c in git curl wget cmake ninja dtc gperf file xz; do
 	command -v "$c" > /dev/null || die "$c is missing; see the list at the top of $0"
 done
 
@@ -28,7 +28,7 @@ cd "$ws"
 .venv/bin/west update --narrow -o=--depth=1 $ZEPHYR_MODULES
 .venv/bin/pip install -q -r zephyr/scripts/requirements-base.txt -r bootloader/mcuboot/scripts/requirements.txt
 
-if [[ ! -d "$sdk" ]]; then
+if [[ ! -x "$sdk/gnu/arm-zephyr-eabi/bin/arm-zephyr-eabi-gcc" || ! -d "$sdk/hosttools/sysroots" ]]; then # or only half of it
 	tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 	base="https://github.com/zephyrproject-rtos/sdk-ng/releases/download/v$ZEPHYR_SDK_VERSION"
 	tarball="zephyr-sdk-${ZEPHYR_SDK_VERSION}_linux-x86_64_minimal.tar.xz"

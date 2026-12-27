@@ -5,6 +5,8 @@
 // through the same wire. Here all input goes through modem_read(), which keeps the two apart.
 #pragma once
 
+LOG_MODULE_REGISTER(modem);        // where the LOG_... lines of this tab come from
+
 static char line[128];             // the modem's last message
 static uint32_t line_length;
 static uint8_t received[6144];     // the server's data that nobody has fetched yet
@@ -88,7 +90,7 @@ static bool sim7600_connect(const char *host, uint16_t port, const struct fuota_
   char command[300];
   modem_command("ATE0", "OK", 2000);        // no echo
   if (!modem_command("AT", "OK", 2000)) {
-    LOG_WRN("modem: no answer");
+    LOG_WRN("no answer");
     return false;
   }
   uint32_t start = millis();
@@ -98,7 +100,7 @@ static bool sim7600_connect(const char *host, uint16_t port, const struct fuota_
     modem_wait_for("OK", 1000);
   }
   if (!registered) {
-    LOG_WRN("modem: no mobile network");
+    LOG_WRN("no mobile network");
     return false;
   }
   sim7600_disconnect();                     // left over from before
@@ -115,7 +117,7 @@ static bool sim7600_connect(const char *host, uint16_t port, const struct fuota_
   is_open = true;                           // until a message says otherwise
   snprintf(command, sizeof(command), "AT+CCHOPEN=0,\"%s\",%u,2,%u", host, port, (unsigned)(20000 + millis() % 40000));
   if (!modem_command(command, "+CCHOPEN: 0,", 60000) || strcmp(line, "+CCHOPEN: 0,0")) is_open = false;
-  if (!is_open) LOG_WRN("modem: no secure connection, %s", line);
+  if (!is_open) LOG_WRN("no secure connection, %s", line);
   return is_open;
 }
 

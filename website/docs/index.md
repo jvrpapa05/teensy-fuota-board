@@ -29,7 +29,7 @@ void loop() {
 <p class="monitor-title">Serial Monitor</p>
 
 ``` text
-INF: started, firmware 1.0.0
+INF: main: started, firmware 1.0.0
 Tracegale: checking in
 Tracegale: connected as dev-05d3..., with firmware 1.0.0
 Tracegale: downloading an update of 83 KB
@@ -38,7 +38,7 @@ Tracegale: 50%
 Tracegale: 100%
 Tracegale: version 2.0.0 is complete, and is installed at the next restart
 
-INF: started, firmware 2.0.0
+INF: main: started, firmware 2.0.0
 Tracegale: checking in
 Tracegale: connected as dev-05d3..., with firmware 2.0.0
 Tracegale: the update is installed

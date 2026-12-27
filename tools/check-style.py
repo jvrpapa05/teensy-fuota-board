@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-OTHERS = set("""_VectorsRam __VA_ARGS__ addMemoryForRead attachInterrupt beginTransmission default_CSPRNG digitalPinToInterrupt
+OTHERS = set("""_VectorsRam __COUNTER__ __FILE_NAME__ __FUNCTION__ __VA_ARGS__ addMemoryForRead attachInterrupt beginTransmission default_CSPRNG digitalPinToInterrupt
 digitalRead digitalToggle digitalWrite digitalWriteFast endTransmission localIP pinMode setClock setTimeout tempmonGetTemp""".split())
 ours = [f for folder, pattern in (("arduino/libraries/FUOTA/src", "*.*"), ("arduino/libraries/FUOTA_TLS/src", "*.*"), ("examples", "**/*.*"),
                                   ("website/includes", "*.h")) for f in sorted((REPO / folder).glob(pattern)) if f.suffix in (".c", ".cpp", ".h", ".ino")]

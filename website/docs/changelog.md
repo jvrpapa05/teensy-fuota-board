@@ -8,6 +8,16 @@ description: What changed in each version of the board package.
 To get a new version, open **Tools > Board > Boards Manager** in the Arduino IDE, search for **FUOTA**, and press **Update**. Boards in the
 field get it with their next update, except where it says **needs an Upload**.
 
+## 0.24.0 – 28 December 2026
+
+- **New: [a name for each tab in the logs](guides/logs-and-crashes.md#a-name-for-each-tab).** With `LOG_MODULE_REGISTER(sensor);` in a tab, the web app
+  shows `sensor` under **Module**. Before, everything was `sketch`. It is written as in Zephyr.
+- **[A level for each tab](guides/logs-and-crashes.md#what-is-shown-and-sent):** `LOG_MODULE_REGISTER(sensor, LOG_LEVEL_DBG);` also sends the `LOG_DBG` lines of
+  that tab. With `LOG_LEVEL_WRN`, the tab only shows and sends warnings and errors.
+- The `LOG_` lines now also work in `.c` tabs.
+- FUOTA's own messages have a name too: `fuota`, and `tls` for the secure connection.
+- You don't have to change your sketches. Tabs without the new line are still called `sketch`.
+
 ## 0.23.0 – 27 December 2026
 
 - **Tracegale: upload and rollout** now ends your earlier rollouts to the same boards. Before, they stayed in the web app's list as **Overtaken**, and

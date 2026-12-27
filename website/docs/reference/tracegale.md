@@ -32,7 +32,7 @@ Set them in `setup()`.
 | `interval_seconds` | `3600` | Time between check-ins |
 | `hardware` | `"teensy41"`, or [another for each flash layout](../guides/flash-layout.md) | Must be the release's **Hardware** in the web app |
 | `confirm_when_online` | `true` | Set to `false` to call `FUOTA.confirm()` yourself |
-| `log_level` | `LOG_LEVEL_INF` | Which [log messages](../guides/logs-and-crashes.md) are sent: `LOG_LEVEL_ERR`, `_WRN`, `_INF`, `_DBG` or `_NONE` |
+| `log_level` | `LOG_LEVEL_INF` | Which [log messages](../guides/logs-and-crashes.md#what-is-shown-and-sent) are sent: `LOG_LEVEL_ERR`, `_WRN`, `_INF`, `_DBG` or `_NONE`. A tab can have [its own](../guides/logs-and-crashes.md#a-name-for-each-tab) |
 | `log` | none | Where to report each step: `&Serial` |
 | `while_waiting` | none | A function to call meanwhile |
 | `restart_modem` | The modem's own command | Your own function to restart the modem when it hangs, or when an answer never came. See [Share the modem](../guides/share-the-modem.md) |

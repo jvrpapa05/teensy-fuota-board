@@ -11,6 +11,8 @@
 
 #define MODEM Serial7          // RX7 is pin 28, TX7 is pin 29
 
+LOG_MODULE_REGISTER(main);     // where the LOG_... lines of this tab come from
+
 FuotaTracegale tracegale(MODEM, TRACEGALE_CONF);
 static uint8_t modem_rx_buffer[4096];
 

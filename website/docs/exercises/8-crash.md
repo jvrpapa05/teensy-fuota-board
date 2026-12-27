@@ -44,7 +44,7 @@ You need a board with [Tracegale](../guides/tracegale.md) and a button.
     The Serial Monitor counts the presses. At the 10th, the board stops, and restarts after 8 seconds. At its next check-in:
 
     ``` text
-    ERR: restarted after a crash: access to a wrong address 0x00000000, in the code at 0x...
+    ERR: fuota: restarted after a crash: access to a wrong address 0x00000000, in the code at 0x...
     Tracegale: sending the crash report
     Tracegale: the crash report is sent
     ```

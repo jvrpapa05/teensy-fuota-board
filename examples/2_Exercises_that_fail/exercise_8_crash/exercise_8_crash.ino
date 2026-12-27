@@ -10,6 +10,8 @@
 #define PIN_MODEM_POWER 23     // LOW is off
 #define MODEM           Serial7
 
+LOG_MODULE_REGISTER(main);     // where the LOG_... lines of this tab come from
+
 FuotaTracegale tracegale(MODEM, TRACEGALE_CONF);
 static uint8_t modem_rx_buffer[4096];
 static int *volatile last_reading;  // the mistake: it never gets an address

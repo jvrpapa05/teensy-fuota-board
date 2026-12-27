@@ -8,6 +8,8 @@
 
 #define TLS_TIMEOUT_MS 30000
 
+LOG_MODULE_REGISTER(tls);
+
 static mbedtls_ssl_context tls;
 static mbedtls_ssl_config tls_settings;
 static mbedtls_x509_crt tls_authority, tls_certificate;
@@ -53,7 +55,7 @@ static void tls_disconnect(void) {
 static bool tls_connect(const char *host, uint16_t port, const struct fuota_credentials *credentials) {
   tls_disconnect();
   if (!network.connect(host, port)) {
-    LOG_WRN("network: cannot reach %s:%u", host, port);
+    LOG_WRN("cannot reach %s:%u", host, port);
     return false;
   }
   tls_in_use = true;
@@ -85,7 +87,7 @@ static bool tls_connect(const char *host, uint16_t port, const struct fuota_cred
     } while (tls_must_wait(result) && millis() - start < TLS_TIMEOUT_MS);
   }
   if (result) {
-    LOG_WRN("TLS: no secure connection, mbedTLS says -0x%04X", -result);
+    LOG_WRN("no secure connection, mbedTLS says -0x%04X", -result);
     tls_disconnect();
   }
   return result == 0;

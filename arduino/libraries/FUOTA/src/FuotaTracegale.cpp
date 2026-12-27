@@ -13,6 +13,8 @@ extern "C" {
 #include "tracegale/sha256.h"
 }
 
+LOG_MODULE_REGISTER(fuota);
+
 // tinycrypt asks for its random numbers here: from the chip's hardware generator.
 extern "C" int default_CSPRNG(uint8_t *out, unsigned int len) {
   while (len--) *out++ = Entropy.random();
@@ -643,7 +645,7 @@ bool FuotaTracegale::send_logs() {
     fuota_log_record record;
     uint32_t count = 0, position = 0, size = 0, last = 0, dropped = fuota_log_dropped();
     while (fuota_log_next(&position, &record)) {
-      size += record.length + 32;
+      size += record.length + strlen(record.module) + 26;
       if (size > MOST) break;
       last = record.number;
       count++;
@@ -660,7 +662,7 @@ bool FuotaTracegale::send_logs() {
       tg_write_item_int(&w, record.number);
       tg_write_item_uint64(&w, record.uptime);
       tg_write_item_int(&w, record.level);
-      tg_write_item_text(&w, "sketch");
+      tg_write_item_text(&w, record.module);
       tg_write_item_textn(&w, record.text, record.length);
     }
     if (dropped) tg_write_uint(&w, 3, dropped);

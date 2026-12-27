@@ -6,6 +6,8 @@
 #include "mbedtls/crypto.h"
 #include "mbedtls/ssl.h"
 
+LOG_MODULE_REGISTER(tls);
+
 #ifndef FUOTA_TLS_TIMEOUT_MS
 #define FUOTA_TLS_TIMEOUT_MS 30000
 #endif
@@ -81,7 +83,7 @@ static int prepare(const char *host, const fuota_credentials *credentials) {
 static bool connect(const char *host, uint16_t port, const fuota_credentials *credentials) {
   disconnect();
   if (!network->connect(host, port)) {
-    LOG_WRN("network: cannot reach %s:%u", host, port);
+    LOG_WRN("cannot reach %s:%u", host, port);
     return false;
   }
   is_in_use = true;
@@ -94,7 +96,7 @@ static bool connect(const char *host, uint16_t port, const fuota_credentials *cr
     } while (must_wait(result) && millis() - start < FUOTA_TLS_TIMEOUT_MS);
   }
   if (result) {
-    LOG_WRN("TLS: no secure connection, Mbed TLS says -0x%04X", -result);
+    LOG_WRN("no secure connection, Mbed TLS says -0x%04X", -result);
     disconnect();
   }
   return !result;

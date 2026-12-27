@@ -44,9 +44,9 @@ The Teensy 4.1 has Ethernet built in. With it you can try everything without a m
     The Serial Monitor shows this. The first time, approve the board in the web app if your enrollment key asks for it.
 
     ``` text
-    INF: started, firmware 1.0.2, with FUOTA 0.18.0 and Mbed TLS 4.1.2
-    INF: network: 192.168.8.207
-    Tracegale: FUOTA 0.18.0, encryption: Mbed TLS 4.1.2
+    INF: main: started, firmware 1.0.2, with FUOTA 0.24.0 and Mbed TLS 4.1.2
+    INF: main: network: 192.168.8.207
+    Tracegale: FUOTA 0.24.0, encryption: Mbed TLS 4.1.2
     Tracegale: checking in
     Tracegale: joining the server as teensy-18211780
     Tracegale: connected as dev-8f9a..., with firmware 1.0.2

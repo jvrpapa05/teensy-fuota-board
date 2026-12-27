@@ -12,6 +12,8 @@ static EthernetClient network; // for Wi-Fi, the Client of your Wi-Fi library
 
 #define TEST_PORT 0            // 1: try the connection step by step, and say what is wrong
 
+LOG_MODULE_REGISTER(main);     // where the LOG_... lines of this tab come from
+
 FuotaTracegale tracegale(fuota_tls(network), TRACEGALE_CONF);
 
 // Gets an address from the router. Again and again, so the cable may come later.

@@ -19,6 +19,28 @@ static void remove_first() {
   memmove(records, records + size, used);
 }
 
+static fuota_log_module *modules;
+
+void fuota_log_add_module(fuota_log_module *module) {
+  if (strchr(module->function, ' ')) module->function = "";  // outside of functions the compiler says "top level"
+  uint32_t before = fuota_lock();
+  module->next = modules;
+  modules = module;
+  fuota_unlock(before);
+}
+
+static bool is_same(const char *a, const char *b) { return a == b || !strcmp(a, b); }
+
+static const fuota_log_module *module_of(const char *file, const char *function) {
+  const fuota_log_module *of_file = nullptr;
+  for (const fuota_log_module *m = modules; m; m = m->next) {
+    if (!is_same(m->file, file)) continue;
+    if (is_same(m->function, function)) return m;
+    if (!*m->function) of_file = m;
+  }
+  return of_file;
+}
+
 uint64_t fuota_uptime() {
   static uint32_t last, wraps;
   uint32_t before = fuota_lock(), now = millis();
@@ -29,13 +51,12 @@ uint64_t fuota_uptime() {
   return uptime;
 }
 
-void fuota_log(uint8_t level, const char *format, ...) {
+static void add(const fuota_log_module *module, uint8_t level, const char *format, va_list arguments) {
   static const char *const names[] = {"", "ERR", "WRN", "INF", "DBG"};
   fuota_log_record record;
-  va_list arguments;
-  va_start(arguments, format);
+  const bool has_level = module && module->level != FUOTA_LOG_LEVEL_OF_SKETCH;
+  if (has_level && level > module->level) return;  // as in Zephyr: neither shown nor sent
   int length = vsnprintf(record.text, sizeof(record.text), format, arguments);
-  va_end(arguments);
   if (length < 0) return;
   if (length > (int)sizeof(record.text) - 1) length = sizeof(record.text) - 1;
   for (int i = 0; i < length; i++) {
@@ -48,11 +69,13 @@ void fuota_log(uint8_t level, const char *format, ...) {
   in_interrupt = exception;
 #endif
   if (!in_interrupt) {
-    char line[sizeof(record.text) + 8];
-    Serial.write((const uint8_t *)line, snprintf(line, sizeof(line), "%s: %.*s\r\n", names[level], length, record.text));
+    char line[sizeof(record.text) + 8 + 34];
+    Serial.write((const uint8_t *)line, snprintf(line, sizeof(line), "%s: %s%s%.*s\r\n", names[level], module ? module->name : "",
+                                                 module ? ": " : "", length, record.text));
   }
-  if (level > fuota_log_level) return;
+  if (fuota_log_level == LOG_LEVEL_NONE || (!has_level && level > fuota_log_level)) return;  // shown, but not sent
 
+  record.module = module ? module->name : "sketch";
   record.level = level;
   record.length = length;
   record.uptime = fuota_uptime();
@@ -65,6 +88,20 @@ void fuota_log(uint8_t level, const char *format, ...) {
   memcpy(records + used, &record, HEAD + length);
   used += HEAD + length;
   fuota_unlock(before);
+}
+
+void fuota_log(uint8_t level, const char *format, ...) {
+  va_list arguments;
+  va_start(arguments, format);
+  add(nullptr, level, format, arguments);
+  va_end(arguments);
+}
+
+void fuota_log_in(const char *file, const char *function, uint8_t level, const char *format, ...) {
+  va_list arguments;
+  va_start(arguments, format);
+  add(module_of(file, function), level, format, arguments);
+  va_end(arguments);
 }
 
 bool fuota_log_next(uint32_t *position, fuota_log_record *record) {

@@ -16,6 +16,9 @@
 
 #define CRASH_TEST 0           // 1: the 10th press of the user button crashes the board, to test crash reports
 
+// Where the LOG_... lines of this tab come from. To send LOG_DBG too: LOG_MODULE_REGISTER(main, LOG_LEVEL_DBG);
+LOG_MODULE_REGISTER(main);
+
 struct button {
   int pin;
   bool was_pressed;
@@ -138,8 +141,7 @@ void setup() {
   tracegale.interval_seconds = 600;
   tracegale.while_waiting = run_background_tasks;
   tracegale.restart_modem = modem_restart;
-  // LOG_... shows on the Serial Monitor, and in the web app after a check-in. LOG_DBG only
-  // with tracegale.log_level = LOG_LEVEL_DBG;
+  // LOG_... shows on the Serial Monitor, and in the web app after a check-in.
   LOG_INF("started, firmware %s", FUOTA.firmware_version());
   modem_wait_ready();
 }
