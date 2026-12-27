@@ -17,7 +17,7 @@ On every push to `main`, GitHub builds the sketch and signs it with your key.
 | `FUOTA_ENCRYPTION_KEY` | All of `fuota-encryption-key.pem`, for encrypted updates and for the `.hex` of new boards |
 | `TRACEGALE_TOKEN` | Only with Tracegale: the token, `tge_...` |
 
-For encrypted updates, also set `UPDATES: encrypted` in `firmware.yml`.
+Updates are encrypted. Without the encryption key, set `UPDATES: signed` in `firmware.yml`.
 
 Never put a key or the token into Git. `tracegale.conf` has no secret: it belongs in your sketch's folder, in Git.
 

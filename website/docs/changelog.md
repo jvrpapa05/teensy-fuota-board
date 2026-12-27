@@ -8,6 +8,19 @@ description: What changed in each version of the board package.
 To get a new version, open **Tools > Board > Boards Manager** in the Arduino IDE, search for **FUOTA**, and press **Update**. Boards in the
 field get it with their next update, except where it says **needs an Upload**.
 
+## 0.22.0 – 27 December 2026
+
+- **New: [the IDE can start the rollout too](guides/tracegale.md#from-the-ide).** Under **Tools > Programmer**, choose **Tracegale: upload** or
+  **Tracegale: upload and rollout**. The first one was called **Tracegale server**.
+- **Upload Using Programmer needs one new line** in `tracegale_token.h`, for both choices: `#define TRACEGALE_ROLLOUT_COHORT ""`. Empty means that a
+  rollout goes to all boards, as in the web app. Or write the name of a cohort. If you have more than one project in Tracegale, it now also says how to choose one.
+- **Updates are now encrypted, unless you choose otherwise.** [Only your own boards can read them](guides/encrypted-updates.md). To have it as before, choose
+  **Tools > Updates > Signed**.
+- **Did you start with a version before 0.16.0?** Then the build can stop with `no encryption key`, because your boards do not have one yet.
+  [What to do](guides/encrypted-updates.md#what-you-have-to-do).
+- Older sketches keep the choice they had. Look at **Tools > Updates** once in each of them.
+- The [automatic builds](guides/automatic-builds.md) of new repositories encrypt too. Yours stay as they are.
+
 ## 0.21.0 – 27 December 2026
 
 - **New: [send an update to Tracegale from the IDE](guides/tracegale.md#from-the-ide).** Choose **Tools > Programmer > Tracegale server** once. Then

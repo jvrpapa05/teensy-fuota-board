@@ -58,7 +58,8 @@ The update always has as much room as the sketch, because the board keeps the ol
 
 !!! warning "An update cannot change the layout"
 
-    Only an **Upload** over USB can. Leave the menu on the same choice for all updates of a board. If you forget, nothing breaks: the board
+    Only an **Upload** over USB can. Leave the menu on the same choice for all updates of a board, and check it after you have
+    updated FUOTA: the IDE can reset it to Standard then. If you forget, nothing breaks: the board
     refuses the update and says `the update is for another flash layout than this board has`.
 
 ??? question "I have boards with different layouts"

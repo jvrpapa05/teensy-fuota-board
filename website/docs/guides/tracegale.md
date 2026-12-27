@@ -107,29 +107,56 @@ sequenceDiagram
 
 ### Or send it from the IDE { #from-the-ide }
 
-One menu entry builds the sketch and sends both files to Tracegale. No USB cable is needed.
+One menu entry builds the sketch and sends both files to Tracegale. If you want, it starts the rollout too. No USB cable is needed.
 
 <div class="steps" markdown>
 
 1. In the web app, click your username at the top right, and create a token under **API tokens**. Use an account with the role **Operator**.
-2. Paste it into the tab `tracegale_token.h`. If the line is not there yet, add it:
+2. Paste it into the tab `tracegale_token.h`, and say who gets a rollout. If the lines are not there yet, add them:
 
     ``` cpp
     #define TRACEGALE_API_TOKEN "tg_..."
+    #define TRACEGALE_ROLLOUT_COHORT ""  // all boards, or a cohort such as "test"
     ```
 
-3. Choose **Tools > Programmer > Tracegale server**, once.
-4. Choose **Sketch > Upload Using Programmer**. It says when the update is on the server.
-5. Start a rollout in the web app, under **Updates**. Nothing is sent to your boards before that.
+3. Under **Tools > Programmer**, choose one. This is only a setting, and sends nothing yet:
+
+    | | |
+    | --- | --- |
+    | **Tracegale: upload** | Only uploads. You start the rollout in the web app, under **Updates** |
+    | **Tracegale: upload and rollout** | Also starts the rollout |
+
+4. Click **Sketch > Upload Using Programmer**, each time that you want to send an update.
 
 </div>
 
-The normal **Upload** still goes over USB.
+!!! success "It worked if"
+
+    It ends with `FUOTA: done. Firmware 2.3.16 for teensy41 is on the server`, and with a rollout, also with `rollout started`. Each board
+    gets the update at its next check-in.
+
+| `TRACEGALE_ROLLOUT_COHORT` | Who gets the rollout |
+| --- | --- |
+| `""` | **All** boards of the project, as in the web app |
+| `"test"` | Only the boards in the cohort `test`. You set a board's **Cohort** on its page in the web app |
+
+!!! warning "Nobody asks you if you are sure"
+
+    With **upload and rollout** and `""`, one click updates all your boards. Send it to a cohort of boards on your desk first. To stop a rollout, open it in the
+    web app, under **Updates**, and choose **End rollout**. Boards that have installed the update keep it.
+
+The normal **Upload** still goes over USB. The IDE remembers the choice under **Tools > Programmer** for each sketch. When you update FUOTA in the
+Boards Manager, it can be reset: then choose it again.
 
 !!! danger "This token can do what your account can"
 
     Whoever has it can upload updates and start rollouts. It is only in `tracegale_token.h`, never in the firmware. Empty it before you give
     the sketch to somebody. If it got out, revoke it on your account page.
+
+??? failure "It says `who gets a rollout?`"
+
+    The line with `TRACEGALE_ROLLOUT_COHORT` is missing in `tracegale_token.h`, or has a typing mistake. It has to be there for both choices,
+    also if it is empty.
 
 ??? failure "It says `cannot reach https://...`"
 
@@ -139,10 +166,18 @@ The normal **Upload** still goes over USB.
     #define TRACEGALE_WEB "https://tracegale.example.com:8444"
     ```
 
+??? failure "It says `your account has more than one project`"
+
+    Add the short name of this sketch's project to `tracegale_token.h`. In the web app, it is on **Members**, under **Projects**:
+
+    ``` cpp
+    #define TRACEGALE_PROJECT "pumps"
+    ```
+
 ??? failure "It says `did not answer like Tracegale`"
 
-    Something in front of the server wants a login first, such as a proxy with its own sign-on. It must let `/api/v1/symbols` and
-    `/api/v1/releases` through.
+    Something in front of the server wants a login first, such as a proxy with its own sign-on. It must let `/api/v1/symbols`,
+    `/api/v1/releases` and `/api/v1/rollouts` through.
 
 ??? question "Can Export Compiled Binary send it?"
 

@@ -220,7 +220,8 @@ def load_encryption_key(which, development_key, sketch, wanted, create):
         return parse_key(path.read_text("ascii", "replace"), path)
     if wanted == "encrypted":
         fail(f"no encryption key at {path}\n"
-             "             Put your copy there. Never had one? Tools > Encryption key > Create one")
+             "             Put your copy there. Never had one? Tools > Encryption key > Create one\n"
+             "             Or go on without one: Tools > Updates > Signed")
     notice("no encryption key yet, so boards will only take signed updates")
     return None
 

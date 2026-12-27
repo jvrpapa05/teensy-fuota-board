@@ -8,3 +8,10 @@
 // Only for Sketch > Upload Using Programmer, which sends updates from here to Tracegale. This token is in the
 // web app too: click your username, then API tokens. Use an account with the role Operator.
 #define TRACEGALE_API_TOKEN ""  // "tg_..."
+
+// Only if you have more than one project there: its short name, from Members > Projects in the web app.
+#define TRACEGALE_PROJECT ""
+
+// Who gets the update with Tools > Programmer > Tracegale: upload and rollout. "" is for ALL boards, as in the web app.
+// Or only the boards in a cohort, such as "test", which you set on a board's page there. Keep the line in any case.
+#define TRACEGALE_ROLLOUT_COHORT ""

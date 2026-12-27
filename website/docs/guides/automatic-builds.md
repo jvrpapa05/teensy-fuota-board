@@ -29,7 +29,7 @@ Push your sketch to GitHub, and GitHub builds it and signs it with your key. You
 | `FUOTA_ENCRYPTION_KEY` | All of `fuota-encryption-key.pem`, for [encrypted updates](encrypted-updates.md) and for the `.hex` of new boards |
 | `TRACEGALE_TOKEN` | Only for [cellular updates](tracegale.md): the token, `tge_...` |
 
-For encrypted updates, also set `UPDATES: encrypted` in `firmware.yml`.
+Updates are encrypted. Without the encryption key, set `UPDATES: signed` in `firmware.yml`.
 
 !!! danger "Never put a key or the token into Git"
 

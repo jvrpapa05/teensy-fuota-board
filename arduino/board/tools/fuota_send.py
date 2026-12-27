@@ -1,10 +1,11 @@
 # Copyright (c) 2026 PHITES, https://innotech.ph. SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
-"""Sketch > Upload Using Programmer, with Tools > Programmer > Tracegale server:
+"""Sketch > Upload Using Programmer, with Tools > Programmer > Tracegale: upload, or upload and rollout:
 
-    fuota.py send -build DIR -name SKETCH.ino -layout LAYOUT
+    fuota.py send -build DIR -name SKETCH.ino -layout LAYOUT [-rollout yes]
 
 sends the update and its .elf, which the build before this has made, to the Tracegale server. It
-offers them to no board: you start the rollout in the web app.
+offers them to no board: you start the rollout in the web app. With -rollout yes, it starts that too, for
+the cohort in tracegale_token.h, or for all boards of the project if that is "", as in the web app.
 
 The API token is in tracegale_token.h, next to the sketch. The server is the one in tracegale.conf.
 This is the only part of FUOTA on the PC that uses the network, with the curl that Windows and
@@ -28,12 +29,12 @@ HARDWARE_LINE = re.compile(rb'^[^/\n]*\.\s*hardware\s*=\s*"([^"\r\n]+)"', re.M)
 API_TOKEN = re.compile(r"tg_[A-Za-z0-9_-]{20,}")
 
 
-def read_define(sketch, name):
-    """The text of  #define NAME "text"  in tracegale_token.h, or ""."""
+def read_define(sketch, name, missing=""):
+    """The text of  #define NAME "text"  in tracegale_token.h, or `missing` without such a line."""
     path = Path(sketch, TOKEN_HEADER)
     text = path.read_text("utf-8", "replace") if path.is_file() else ""
     found = re.search(rf'^[ \t]*#[ \t]*define[ \t]+{name}[ \t]+"([^"\r\n]*)"', text, re.M)
-    return found[1].strip() if found else ""
+    return found[1].strip() if found else missing
 
 
 def refuse_token_in(elf, sketch):
@@ -45,7 +46,7 @@ def refuse_token_in(elf, sketch):
 
 
 def send(args):
-    o = options("send", args, "build", "name", "layout")
+    o = options("send", args, "build", "name", "layout", "rollout")
     build = Path(o.build)
     try:
         sketch = Path(build, "fuota", SKETCH_FOLDER).read_text("utf-8")
@@ -60,6 +61,11 @@ def send(args):
         fail("TRACEGALE_API_TOKEN has the enrollment token, tge_... The API token begins with tg_")
     if not API_TOKEN.fullmatch(token):
         fail(f'{TOKEN_HEADER}: TRACEGALE_API_TOKEN must be all of "tg_..." from the web app')
+    cohort = read_define(sketch, "TRACEGALE_ROLLOUT_COHORT", missing=None)
+    if cohort is None:  # "" is for all boards, so never take that for granted. Also said before a rollout is wanted
+        fail(f"who gets a rollout? Put one of these lines into {TOKEN_HEADER}. Nothing was sent:\n"
+             '             #define TRACEGALE_ROLLOUT_COHORT "test"   only the boards in the cohort test\n'
+             '             #define TRACEGALE_ROLLOUT_COHORT ""       ALL boards of the project')
     warn_git(sketch)
 
     updates = [f for f in sorted(os.listdir(build)) if f.startswith(o.name + ".") and f.endswith(".update.bin")]
@@ -82,11 +88,31 @@ def send(args):
     notice(f"sending firmware {version} to {address}")
     server.post("symbols", elf, name=elf)
     answer = server.post("releases", update, hardware=hardware)
-    if answer.get("already_uploaded"):
-        notice(f"the server has firmware {version} already")
-    else:
-        notice(f"done. Firmware {version} for {hardware} is on the server.\n"
-               "       Start the rollout in the web app, under Updates")
+    there = f"the server has firmware {version} already" if answer.get("already_uploaded") else \
+        f"done. Firmware {version} for {hardware} is on the server"
+    if o.rollout != "yes":
+        notice(f"{there}.\n       Start the rollout in the web app, under Updates")
+        return
+    notice(there)
+    release = answer.get("id")
+    if not isinstance(release, (int, str)) or isinstance(release, bool):
+        fail(f"no rollout was started: the server did not say the number of the release, but {json.dumps(answer)[:500]}\n"
+             "             Start it in the web app, under Updates")
+    request = Path(build, "fuota", "rollout.json")
+    request.write_text(json.dumps({"release_id": release, "cohort": cohort, "percent": 100}), "utf-8")
+    server.post("rollouts", "fuota/rollout.json", kind="application/json", called="the rollout. The update is there: start it in the web app")
+    notice(f'rollout started to {f"the {hardware} boards in the cohort {cohort}" if cohort else f"ALL {hardware} boards of the project"}.\n'
+           "       Each one gets it at its next check-in")
+
+
+def names_in(answer):
+    """The projects that the server lists, however it does that: only as texts, or each with its short name."""
+    if isinstance(answer, str):
+        return [answer]
+    if isinstance(answer, dict):
+        short = next((answer[k] for k in ("slug", "short_name", "name") if isinstance(answer.get(k), str)), None)
+        return [short] if short else [name for v in answer.values() if isinstance(v, (dict, list)) for name in names_in(v)]
+    return [name for v in answer for name in names_in(v)] if isinstance(answer, list) else []
 
 
 class Server:
@@ -95,13 +121,14 @@ class Server:
         self.authority = authority  # the server's own, for a server without a public certificate
         self.use_authority = False
 
-    def post(self, what, file, **query):
+    def post(self, what, file, kind="application/octet-stream", called=None, **query):
         if self.project:
             query["project"] = self.project
-        code, status, answer = self.curl(f"{self.address}/api/v1/{what}?{urlencode(query)}", file)
+        url = f"{self.address}/api/v1/{what}" + (f"?{urlencode(query)}" if query else "")
+        code, status, answer = self.curl(url, file, kind)
         if code == 60 and self.authority and not self.use_authority:  # not a public certificate
             self.use_authority = True
-            code, status, answer = self.curl(f"{self.address}/api/v1/{what}?{urlencode(query)}", file)
+            code, status, answer = self.curl(url, file, kind)
         if code:
             why = {6: "there is no such server", 7: "it does not answer", 28: "it takes too long", 35: "no secure connection",
                    60: "its certificate is not trusted"}.get(code, f"curl error {code}")
@@ -121,16 +148,19 @@ class Server:
         if isinstance(found, dict):
             text = next((str(found[k]) for k in ("error", "message", "detail") if found.get(k)), answer)
             if status == 400 and "project" in text and not self.project:
-                text += f'\n             Name yours in {TOKEN_HEADER}:  #define TRACEGALE_PROJECT "..."'
-            fail(f"the server refused {file}: {text[:500]}")
+                projects = names_in({k: v for k, v in found.items() if k not in ("error", "message", "detail")})
+                fail("your account has more than one project. Put the short name of this one into\n"
+                     f'             {TOKEN_HEADER}:  #define TRACEGALE_PROJECT "..."\n             ' +
+                     (f"You have: {', '.join(projects)}" if projects else "It is in the web app, on Members, under Projects"))
+            fail(f"the server refused {called or file}: {text[:500]}")
         fail(f"{self.address} did not answer like Tracegale, but with HTTP {status}. If a sign-on page is in front of it,\n"
-             "             let /api/v1/symbols and /api/v1/releases through")
+             f"             let /api/v1/{what} through")
 
-    def curl(self, url, file):
+    def curl(self, url, file, kind):
         """curl's own exit code, the HTTP status, and the answer. All that is secret goes through a pipe, not into
         the command line, which others on this PC could read."""
         settings = ["silent", "http1.1", 'proto = "=https"', "connect-timeout = 20", "max-time = 900", f'url = "{url}"',
-                    f'header = "Authorization: Bearer {self.token}"', 'header = "Expect:"', 'header = "Content-Type: application/octet-stream"',
+                    f'header = "Authorization: Bearer {self.token}"', 'header = "Expect:"', f'header = "Content-Type: {kind}"',
                     f'data-binary = "@{file}"', r'write-out = "\n%{http_code}"']
         if self.use_authority:
             pem = Path(self.build, "fuota", "server-ca.pem")

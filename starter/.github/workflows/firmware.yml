@@ -12,7 +12,7 @@ permissions:
 
 env:
   SKETCH: MySketch            # the folder that holds MySketch.ino
-  UPDATES: signed             # or encrypted, see "Encrypted updates" in the documentation
+  UPDATES: encrypted          # or signed, see "Encrypted updates" in the documentation
   LIBRARIES: ""               # from the Library Manager, such as "ArduinoJson@7.4.2 TinyGPSPlus@1.1.0"
 
 jobs:

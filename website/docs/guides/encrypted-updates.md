@@ -10,39 +10,36 @@ Tracegale token in it. An **encrypted** update can only be read by your boards.
 
 | Tools > Updates | The update file |
 | --- | --- |
-| **Signed** | Can be read by whoever has it. This is the normal choice |
-| **Signed and encrypted** | Only your boards can read it |
+| **Signed and encrypted** | Only your boards can read it. This is the normal choice |
+| **Signed** | Can be read by whoever has it |
 
-Boards take both kinds, in any order.
+Boards take both kinds, in any order. The build says which one it made: `signed and ENCRYPTED`, or only `signed`.
 
 !!! success "Tested on a board"
 
     A real Teensy 4.1 got the new bootloader and its key by Upload, and then installed an encrypted update of 341 KB from a Tracegale
     server. Going back to the old version and power cuts while decrypting were tested in our simulator.
 
-## Turn it on
+## What you have to do
+
+**If you started with FUOTA 0.16.0 or newer:** only [back up both keys](signing-key.md#looking-after-it). The first build made them, and each
+**Upload** puts the encryption key into the board.
+
+**If you started before that,** your boards do not have the key yet:
 
 <div class="steps" markdown>
 
-1. Back up `fuota-encryption-key.pem`. It is in your home folder, next to [your signing key](signing-key.md#where-it-is).
-
-    ??? question "I do not have this file"
-
-        You made your signing key with a version before 0.16.0. Choose **Tools > Encryption key > Create one**, press **Verify** once,
-        and then choose **Use mine** again.
-
-2. **Upload** to every board once with FUOTA 0.16.0 or newer. That puts the key into it.
-3. Choose **Tools > Updates > Signed and encrypted**, and export your update as always.
+1. Choose **Tools > Encryption key > Create one**, press **Verify** once, and then choose **Use mine** again.
+2. Back up `fuota-encryption-key.pem`. It is in your home folder, next to [your signing key](signing-key.md#where-it-is).
+3. **Upload** to every board once. Only an Upload over USB can put the key into a board, an update cannot.
 
 </div>
 
-!!! success "It worked if"
+For boards that you cannot reach with a USB cable, choose **Tools > Updates > Signed**. They work as before.
 
-    The build says `signed and ENCRYPTED`, and Tracegale shows **Encrypted** on the release's page.
+??? question "My sketch still makes updates that are only signed"
 
-!!! warning "Do the Upload before a board goes to a place that is hard to reach"
-
-    Even if you do not encrypt yet. Only an Upload over USB can put the key into a board, an update cannot.
+    The IDE remembers the Tools menu for each sketch. Before 0.22.0, **Signed** was the normal choice, so change it once in your older sketches.
 
 ## The two keys
 
