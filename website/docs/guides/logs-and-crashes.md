@@ -45,7 +45,7 @@ To see one, do [exercise 8](../exercises/8-crash.md).
 !!! warning "Keep the `.elf` file of exactly the build that is on the boards"
 
     Building the same sketch again on another PC can give a different one. A crash whose file is missing waits in the web app until
-    you upload it.
+    you upload it. Files of earlier exports are in the folder `older`.
 
 ??? question "What is not reported?"
 

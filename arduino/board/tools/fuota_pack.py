@@ -19,6 +19,7 @@ from pathlib import Path
 from fuota_common import (FLASH, HEADER, LAYOUT_AT, LAYOUT_IN_HEADER, SLOT0, Elf, Layout, fail, notice, options, read_hex,
                           sketch_sources, write_hex)
 from fuota_encrypt import PLACEHOLDER, encrypt
+from fuota_folder import move_old_exports
 from fuota_key import PUBLIC_START, load_encryption_key, load_key
 
 
@@ -35,6 +36,7 @@ def pack(args):
     encrypted = o.updates == "encrypted"
     write_versioned(o.name, version, o.elf, signed(code, version, key, layout, encryption_key) if encrypted else image)
     write_hex(o.hex, [(FLASH, boot), *([(LAYOUT_AT, layout.record())] if layout.record() else []), (SLOT0, image)])
+    move_old_exports(o.sketch)
     how = "signed with the public DEVELOPMENT key, only for tests" if o.key in ("dev", "") else "signed"
     notice("firmware %d.%d.%d, " % version + how + (" and ENCRYPTED" if encrypted else ""))
     if o.key == "show":

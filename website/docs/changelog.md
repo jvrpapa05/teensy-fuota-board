@@ -8,6 +8,14 @@ description: What changed in each version of the board package.
 To get a new version, open **Tools > Board > Boards Manager** in the Arduino IDE, search for **FUOTA**, and press **Update**. Boards in the
 field get it with their next update, except where it says **needs an Upload**.
 
+## 0.20.0 – 27 December 2026
+
+- **A tidy build folder.** Only the last two exports stay in `build/fuota.avr.teensy41`. Older ones move into
+  [the folder `older`](guides/version.md#the-exported-files).
+- **Your token stays out of Git.** The first build of a sketch makes a [`.gitignore`](guides/tracegale.md#the-sketch), if there is none.
+- **Your sketches go on working.** From 0.18.0 on, no name changes without the old one still working. Before each new version, we build
+  the examples of all versions since then with it.
+
 ## 0.19.0 – 27 December 2026
 
 - **New:** [Tools > Flash layout](guides/flash-layout.md). Give your files 5.5 MB, or your sketch 3.7 MB. **Standard** is as before, so you don't have

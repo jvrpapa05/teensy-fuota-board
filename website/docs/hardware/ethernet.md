@@ -61,7 +61,8 @@ The connection uses Mbed TLS 4.1, which gets security fixes until March 2029. It
 
 !!! info "New in 0.17.0"
 
-    The test on a board above was with the encryption library of 0.16. The new one has only run in our simulator so far.
+    On a board, the new library connects to a real server, checks in and sends logs. The update in the test above was still downloaded with
+    the one of 0.16; with the new one, a whole download has only run in our simulator so far.
 
 ### Why FUOTA brings its own { #why-its-own }
 

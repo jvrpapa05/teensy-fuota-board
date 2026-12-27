@@ -1,8 +1,8 @@
 // Copyright (c) 2026 PHITES, https://innotech.ph. SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Another modem, or Ethernet or Wi-Fi, for FuotaTracegale. You write a few functions:
 //
-//   static const struct fuota_port myModem = {my_connect, my_send, my_receive, my_disconnect, my_restart};
-//   FuotaTracegale tracegale(myModem, TRACEGALE_CONF);
+//   static const struct fuota_port my_modem = {my_connect, my_send, my_receive, my_disconnect, my_restart};
+//   FuotaTracegale tracegale(my_modem, TRACEGALE_CONF);
 //
 // Start from Examples > 01.FUOTA > 4_Other_networks > 02_port_template: it also tests them.
 // What the bytes mean is the library's business, not yours.

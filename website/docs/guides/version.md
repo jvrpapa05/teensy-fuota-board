@@ -34,7 +34,10 @@ They are in the sketch's `build/fuota.avr.teensy41` folder. For a release, you n
 | `SKETCH.ino.3.4.2.update.bin` | The update |
 | `SKETCH.ino.3.4.2.elf` | Looking up crashes, under **Symbol files** in Tracegale |
 
-Those of earlier exports stay. The files without a version are always of the last export.
+The files without a version are always of the last export.
+
+The last two versions stay there, and older ones move into the folder `older`. Keep them as long as a board runs that version: a crash can only be
+looked up with its own `.elf`.
 
 ## Where it counts
 

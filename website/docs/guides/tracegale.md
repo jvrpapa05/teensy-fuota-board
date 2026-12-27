@@ -60,6 +60,22 @@ sequenceDiagram
     It is in `tracegale_token.h` and in every file you build from that sketch. Do not put them in Git or send them
     around. `tracegale.conf` has no secret.
 
+??? question "Can I put my sketch in Git?"
+
+    Yes. The first build puts a `.gitignore` next to your sketch, which keeps out the token, your keys and the `build` folder.
+    `tracegale.conf` and `firmware_version.txt` belong in Git.
+
+    If you have a `.gitignore` already, it is not changed. Make sure that it has these lines:
+
+    ``` text
+    tracegale_token.h
+    *.pem
+    build/
+    ```
+
+    A token that is in Git already stays in its history. Then make a new enrollment key in the web app, paste its token into your
+    sketch, and revoke the old key. Boards that have joined already go on working.
+
 ??? question "My sketch has no tab `tracegale_token.h`"
 
     Make it with the **...** button at the right of the tabs, **New Tab**, and put the line above into it. A file

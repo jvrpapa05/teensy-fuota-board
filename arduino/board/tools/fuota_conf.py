@@ -14,6 +14,7 @@ import re
 from pathlib import Path
 
 from fuota_common import fail, notice, options, sketch_sources, teensy_version
+from fuota_folder import make_gitignore
 
 HOST = "CONFIG_TRACEGALE_SERVER_HOST"
 TOKEN = "CONFIG_TRACEGALE_ENROLL_TOKEN"
@@ -37,6 +38,7 @@ def conf(args):
         found = own.is_file() and HOST_LINE.search(own.read_bytes())
         if found:
             warn_example(found[1].decode("utf-8", "replace"))
+        make_gitignore(o.sketch)
         return
     lines, files = read_conf(o.sketch)
     if not lines.get(HOST):
@@ -46,6 +48,7 @@ def conf(args):
             fail("this sketch is not saved yet. First choose File > Save As.\n"
                  "             Then put tracegale.conf into the new folder, next to the .ino file.\n" + source)
         fail(f"put tracegale.conf into the sketch's folder, {o.sketch}\n{source}")
+    make_gitignore(o.sketch)
     made_from = " and ".join(files)
     text = f"// Made from {made_from}. Change those, not this.\n" 'static const char TRACEGALE_CONF[] = R"CONF(\n'
     text += "".join(f"{name}={lines[name]}\n" for name in sorted(lines)) + ')CONF";\n'
