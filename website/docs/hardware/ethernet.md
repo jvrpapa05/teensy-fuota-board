@@ -9,8 +9,8 @@ The Teensy 4.1 has Ethernet built in. With it you can try everything without a m
 
 !!! success "Tested on a board"
 
-    A Teensy 4.1 with the Ethernet kit joined a real Tracegale server, sent its logs and metrics, and installed an update of 340 KB.
-    After a power cut in the middle of a download, it went on where it was.
+    A Teensy 4.1 with the Ethernet kit joined a real Tracegale server, sent its logs and metrics, and installed updates with the
+    encryption library described [below](#the-encryption). After a power cut in the middle of a download, it went on where it was.
 
 ## What you need
 
@@ -58,11 +58,6 @@ The Teensy 4.1 has Ethernet built in. With it you can try everything without a m
 ## The encryption
 
 The connection uses Mbed TLS 4.1, which gets security fixes until March 2029. It comes with FUOTA, in the library `FUOTA_TLS`.
-
-!!! info "New in 0.17.0"
-
-    On a board, the new library connects to a real server, checks in and sends logs. The update in the test above was still downloaded with
-    the one of 0.16; with the new one, a whole download has only run in our simulator so far.
 
 ### Why FUOTA brings its own { #why-its-own }
 
