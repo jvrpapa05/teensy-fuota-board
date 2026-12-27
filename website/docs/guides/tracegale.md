@@ -124,7 +124,7 @@ One menu entry builds the sketch and sends both files to Tracegale. If you want,
     | | |
     | --- | --- |
     | **Tracegale: upload** | Only uploads. You start the rollout in the web app, under **Updates** |
-    | **Tracegale: upload and rollout** | Also starts the rollout |
+    | **Tracegale: upload and rollout** | Also starts the rollout, and ends your earlier ones to the same boards |
 
 4. Click **Sketch > Upload Using Programmer**, each time that you want to send an update.
 
@@ -132,13 +132,16 @@ One menu entry builds the sketch and sends both files to Tracegale. If you want,
 
 !!! success "It worked if"
 
-    It ends with `FUOTA: done. Firmware 2.3.16 for teensy41 is on the server`, and with a rollout, also with `rollout started`. Each board
-    gets the update at its next check-in.
+    It ends with `FUOTA: done. Firmware 2.3.16 for teensy41 is on the server`, and with a rollout, also with `rollout started` and the number of
+    boards. Each one gets the update at its next check-in.
 
 | `TRACEGALE_ROLLOUT_COHORT` | Who gets the rollout |
 | --- | --- |
 | `""` | **All** boards of the project, as in the web app |
 | `"test"` | Only the boards in the cohort `test`. You set a board's **Cohort** on its page in the web app |
+
+The new rollout replaces the earlier ones for the same hardware and the same cohort, also a paused one. Boards that did not have that update yet get the
+new one instead. Rollouts to another cohort go on.
 
 !!! warning "Nobody asks you if you are sure"
 
@@ -158,6 +161,11 @@ Boards Manager, it can be reset: then choose it again.
     The line with `TRACEGALE_ROLLOUT_COHORT` is missing in `tracegale_token.h`, or has a typing mistake. It has to be there for both choices,
     also if it is empty.
 
+??? failure "It says `NO BOARD GETS IT YET`"
+
+    The rollout has started, but no board matches it. Look at **Hardware** and **Cohort** on the board's page in the web app: the cohort must be written
+    exactly like that in `tracegale_token.h`.
+
 ??? failure "It says `cannot reach https://...`"
 
     It uses the server name in `tracegale.conf`. If you open the web app at another address or port, add that to `tracegale_token.h`:
@@ -168,7 +176,8 @@ Boards Manager, it can be reset: then choose it again.
 
 ??? failure "It says `your account has more than one project`"
 
-    Add the short name of this sketch's project to `tracegale_token.h`. In the web app, it is on **Members**, under **Projects**:
+    Add the short name of this sketch's project to `tracegale_token.h`. It is on the same page of the web app as your
+    API token: click your username.
 
     ``` cpp
     #define TRACEGALE_PROJECT "pumps"

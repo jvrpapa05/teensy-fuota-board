@@ -8,6 +8,13 @@ description: What changed in each version of the board package.
 To get a new version, open **Tools > Board > Boards Manager** in the Arduino IDE, search for **FUOTA**, and press **Update**. Boards in the
 field get it with their next update, except where it says **needs an Upload**.
 
+## 0.23.0 – 27 December 2026
+
+- **Tracegale: upload and rollout** now ends your earlier rollouts to the same boards. Before, they stayed in the web app's list as **Overtaken**, and
+  it looked as if you had uploaded twice. Rollouts to another cohort, or for other hardware, go on.
+- It also says how many boards get the update, and warns if there is none, for example after a typing mistake in the cohort.
+- Pressing **Verify** while an update is being sent can no longer disturb it.
+
 ## 0.22.1 – 27 December 2026
 
 - Fixed: **Tracegale: upload and rollout** uploaded the update, but then stopped with `no rollout was started`.

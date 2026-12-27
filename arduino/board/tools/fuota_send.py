@@ -7,6 +7,8 @@ sends the update and its .elf, which the build before this has made, to the Trac
 offers them to no board: you start the rollout in the web app. With -rollout yes, it starts that too, for
 the cohort in tracegale_token.h, or for all boards of the project if that is "", as in the web app.
 
+The calls and their fields are those of https://jvrpapa05.github.io/tracegale-firmware/upload-tool.md
+
 The API token is in tracegale_token.h, next to the sketch. The server is the one in tracegale.conf.
 This is the only part of FUOTA on the PC that uses the network, with the curl that Windows and
 macOS bring, and it runs only for this menu entry.
@@ -54,7 +56,7 @@ def send(args):
         fail("build the sketch first")
     token = read_define(sketch, "TRACEGALE_API_TOKEN")
     if not token:
-        fail(f"no API token. It is from the Tracegale web app: your username > API tokens.\n"
+        fail(f"no API token. It is from the Tracegale web app: your name > Your account > API tokens.\n"
              f"             Put it into {TOKEN_HEADER}, in a line of its own:\n"
              '             #define TRACEGALE_API_TOKEN "tg_..."')
     if token.startswith("tge_"):
@@ -84,36 +86,34 @@ def send(args):
     server = Server(address, token, read_define(sketch, "TRACEGALE_PROJECT"), build,
                     lines.get("CONFIG_TRACEGALE_SERVER_CA", "").strip('"'))
 
+    # Copies, because a Verify in the meantime puts the next version there.
+    for name, copy in ((elf, "fuota/send.elf"), (update, "fuota/send.update.bin")):
+        shutil.copyfile(build / name, build / copy)
     # The .elf first: then no release is ever there without it.
     notice(f"sending firmware {version} to {address}")
-    server.post("symbols", elf, name=elf)
-    answer = server.post("releases", update, hardware=hardware)
-    release = answer["release"] if isinstance(answer.get("release"), dict) else answer
-    there = f"the server has firmware {version} already" if answer.get("already_uploaded") or release.get("already_uploaded") else \
+    server.post("symbols", "fuota/send.elf", elf, name=elf)
+    answer = server.post("releases", "fuota/send.update.bin", update, hardware=hardware)
+    there = f"the server has firmware {version} already" if answer.get("already_uploaded") else \
         f"done. Firmware {version} for {hardware} is on the server"
     if o.rollout != "yes":
         notice(f"{there}.\n       Start the rollout in the web app, under Updates")
         return
     notice(there)
-    number = release.get("id")
-    if not isinstance(number, (int, str)) or isinstance(number, bool):
+    try:
+        number = answer["release"]["id"]
+    except (KeyError, TypeError):
         fail(f"no rollout was started: the server did not say the number of the release, but {json.dumps(answer)[:500]}\n"
              "             Start it in the web app, under Updates")
     request = Path(build, "fuota", "rollout.json")
-    request.write_text(json.dumps({"release_id": number, "cohort": cohort, "percent": 100}), "utf-8")
-    server.post("rollouts", "fuota/rollout.json", kind="application/json", called="the rollout. The update is there: start it in the web app")
-    notice(f'rollout started to {f"the {hardware} boards in the cohort {cohort}" if cohort else f"ALL {hardware} boards of the project"}.\n'
-           "       Each one gets it at its next check-in")
-
-
-def names_in(answer):
-    """The projects that the server lists, however it does that: only as texts, or each with its short name."""
-    if isinstance(answer, str):
-        return [answer]
-    if isinstance(answer, dict):
-        short = next((answer[k] for k in ("slug", "short_name", "name") if isinstance(answer.get(k), str)), None)
-        return [short] if short else [name for v in answer.values() if isinstance(v, (dict, list)) for name in names_in(v)]
-    return [name for v in answer for name in names_in(v)] if isinstance(answer, list) else []
+    # "replace" ends the other rollouts of this hardware to the same cohort, which this one overtakes.
+    request.write_text(json.dumps({"release_id": number, "cohort": cohort, "percent": 100, "replace": True}), "utf-8")
+    started = server.post("rollouts", "fuota/rollout.json", "the rollout. The update is there: start it in the web app", kind="application/json")
+    boards = started.get("devices_matching")
+    notice(f'rollout started to {f"the {hardware} boards in the cohort {cohort}" if cohort else f"ALL {hardware} boards of the project"}'
+           f'{f": {boards}" if boards else ""}.\n'
+           "       Each one gets it at its next check-in. Earlier rollouts to the same boards have ended")
+    if boards == 0:
+        notice(f"*** NO BOARD GETS IT YET: none is {hardware}" + (f" and in the cohort {cohort}. Is its name right?" if cohort else ""))
 
 
 class Server:
@@ -122,7 +122,7 @@ class Server:
         self.authority = authority  # the server's own, for a server without a public certificate
         self.use_authority = False
 
-    def post(self, what, file, kind="application/octet-stream", called=None, **query):
+    def post(self, what, file, called, kind="application/octet-stream", **query):
         if self.project:
             query["project"] = self.project
         url = f"{self.address}/api/v1/{what}" + (f"?{urlencode(query)}" if query else "")
@@ -143,17 +143,17 @@ class Server:
         if status in (200, 201) and isinstance(found, dict):
             return found
         if status == 401:
-            fail("the server does not know this API token. Was it revoked?")
+            fail("the server does not know this API token. Is it complete? Was it revoked?")
         if status == 403:
             fail("this account may not upload. It must be an Operator: see Members in the web app")
         if isinstance(found, dict):
-            text = next((str(found[k]) for k in ("error", "message", "detail") if found.get(k)), answer)
+            text = str(found.get("error") or answer)
             if status == 400 and "project" in text and not self.project:
-                projects = names_in({k: v for k, v in found.items() if k not in ("error", "message", "detail")})
                 fail("your account has more than one project. Put the short name of this one into\n"
-                     f'             {TOKEN_HEADER}:  #define TRACEGALE_PROJECT "..."\n             ' +
-                     (f"You have: {', '.join(projects)}" if projects else "It is in the web app, on Members, under Projects"))
-            fail(f"the server refused {called or file}: {text[:500]}")
+                     f'             {TOKEN_HEADER}:  #define TRACEGALE_PROJECT "..."\n'
+                     "             It is in the web app: your name > Your account > Your projects\n"
+                     f"             The server says: {text[:500]}")
+            fail(f"the server refused {called}: {text[:500]}")
         fail(f"{self.address} did not answer like Tracegale, but with HTTP {status}. If a sign-on page is in front of it,\n"
              f"             let /api/v1/{what} through")
 
