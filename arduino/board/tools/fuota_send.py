@@ -88,18 +88,19 @@ def send(args):
     notice(f"sending firmware {version} to {address}")
     server.post("symbols", elf, name=elf)
     answer = server.post("releases", update, hardware=hardware)
-    there = f"the server has firmware {version} already" if answer.get("already_uploaded") else \
+    release = answer["release"] if isinstance(answer.get("release"), dict) else answer
+    there = f"the server has firmware {version} already" if answer.get("already_uploaded") or release.get("already_uploaded") else \
         f"done. Firmware {version} for {hardware} is on the server"
     if o.rollout != "yes":
         notice(f"{there}.\n       Start the rollout in the web app, under Updates")
         return
     notice(there)
-    release = answer.get("id")
-    if not isinstance(release, (int, str)) or isinstance(release, bool):
+    number = release.get("id")
+    if not isinstance(number, (int, str)) or isinstance(number, bool):
         fail(f"no rollout was started: the server did not say the number of the release, but {json.dumps(answer)[:500]}\n"
              "             Start it in the web app, under Updates")
     request = Path(build, "fuota", "rollout.json")
-    request.write_text(json.dumps({"release_id": release, "cohort": cohort, "percent": 100}), "utf-8")
+    request.write_text(json.dumps({"release_id": number, "cohort": cohort, "percent": 100}), "utf-8")
     server.post("rollouts", "fuota/rollout.json", kind="application/json", called="the rollout. The update is there: start it in the web app")
     notice(f'rollout started to {f"the {hardware} boards in the cohort {cohort}" if cohort else f"ALL {hardware} boards of the project"}.\n'
            "       Each one gets it at its next check-in")

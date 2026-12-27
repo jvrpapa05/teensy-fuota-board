@@ -8,6 +8,10 @@ description: What changed in each version of the board package.
 To get a new version, open **Tools > Board > Boards Manager** in the Arduino IDE, search for **FUOTA**, and press **Update**. Boards in the
 field get it with their next update, except where it says **needs an Upload**.
 
+## 0.22.1 – 27 December 2026
+
+- Fixed: **Tracegale: upload and rollout** uploaded the update, but then stopped with `no rollout was started`.
+
 ## 0.22.0 – 27 December 2026
 
 - **New: [the IDE can start the rollout too](guides/tracegale.md#from-the-ide).** Under **Tools > Programmer**, choose **Tracegale: upload** or
