@@ -19,29 +19,23 @@ The Teensy 4.1 has Ethernet built in. With it you can try everything without a m
 
 ## The sketch
 
+--8<-- "includes/tracegale-needs.md"
+
 <div class="steps" markdown>
 
 1. Open **File > Examples > 01.FUOTA > 4_Other_networks > 01_ethernet**.
 
     ![The File menu, with the example 01_ethernet marked](../assets/ethernet/example.png){ .shot width="640" }
 
-2. Choose **File > Save As**.
+1. Choose **File > Save As**. Until then it is only a temporary copy.
 
     ![The File menu, with Save As marked](../assets/tracegale/save-as.png){ .shot width="560" }
 
-3. Put `tracegale.conf` into the sketch's folder, as in [cellular updates](../guides/tracegale.md#the-sketch), and paste your token into the tab
-   `tracegale_token.h`.
+--8<-- "includes/tracegale-get-token.md"
 
-    ![The tab tracegale_token.h, with the line of the enrollment token marked](../assets/tracegale/enroll-token.png){ .shot width="640" }
+--8<-- "includes/tracegale-add-token.md"
 
-4. **Upload** it.
-
-    ![The button Upload is marked, the arrow at the top left](../assets/first/upload.png){ .shot width="640" }
-
-5. Open the **Serial Monitor**.
-
-    ![The button of the Serial Monitor is marked, at the top right](../assets/first/serial-monitor.png){ .shot width="640" }
-
+--8<-- "includes/tracegale-upload.md"
 
 </div>
 
@@ -58,6 +52,14 @@ The Teensy 4.1 has Ethernet built in. With it you can try everything without a m
     Tracegale: connected as dev-8f9a..., with firmware 1.0.2
     Tracegale: no update
     ```
+
+??? example "Next: send an update from the IDE, with one click"
+
+    <div class="steps" markdown>
+
+    --8<-- "includes/tracegale-send.md"
+
+    </div>
 
 ??? failure "It says `network: no address. Is the cable in?`"
 

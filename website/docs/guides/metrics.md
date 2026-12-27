@@ -6,10 +6,37 @@ icon: lucide/chart-line
 
 Values that your boards measure, as charts in the web app. A sketch with [Tracegale](tracegale.md) sends them at each check-in.
 
-**Start from File > Examples > 01.FUOTA > 1_Start_here > 05_metrics.** It needs no sensor: it measures the Teensy's temperature, and
-counts how often you touch pin 2 with a wire from GND. Set it up like [03_tracegale_cellular](tracegale.md).
+The example `05_metrics` needs no sensor: it measures the Teensy's temperature, and counts how often you touch pin 2 with a wire from GND.
 
-![The File menu, with the example 05_metrics marked](../assets/metrics/example.png){ .shot width="640" }
+## Set it up
+
+--8<-- "includes/tracegale-needs.md"
+
+<div class="steps" markdown>
+
+1. Open **File > Examples > 01.FUOTA > 1_Start_here > 05_metrics**.
+
+    ![The File menu, with the example 05_metrics marked](../assets/metrics/example.png){ .shot width="640" }
+
+1. Choose **File > Save As**. Until then it is only a temporary copy.
+
+    ![The File menu, with Save As marked](../assets/tracegale/save-as.png){ .shot width="560" }
+
+--8<-- "includes/tracegale-get-token.md"
+
+--8<-- "includes/tracegale-add-token.md"
+
+--8<-- "includes/tracegale-upload.md"
+
+</div>
+
+??? example "Next: send an update from the IDE, with one click"
+
+    <div class="steps" markdown>
+
+    --8<-- "includes/tracegale-send.md"
+
+    </div>
 
 ## Your own
 
@@ -24,7 +51,7 @@ void loop() {
 ```
 
 1.  A **gauge** is a reading. The latest one is sent.
-2.  A **counter** adds up. What was added since the last check-in is sent.
+1.  A **counter** adds up. What was added since the last check-in is sent.
 
 - **Names:** up to 32 letters, digits and `_`, each defined once. For use in another file, write
   `TRACEGALE_METRIC_DECLARE(battery_mv);` there.

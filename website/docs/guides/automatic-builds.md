@@ -27,7 +27,7 @@ Push your sketch to GitHub, and GitHub builds it and signs it with your key. You
 | --- | --- |
 | `FUOTA_SIGNING_KEY` | All of [`fuota-signing-key.pem`](signing-key.md), the key your boards have |
 | `FUOTA_ENCRYPTION_KEY` | All of `fuota-encryption-key.pem`, for [encrypted updates](encrypted-updates.md) and for the `.hex` of new boards |
-| `TRACEGALE_TOKEN` | Only for [cellular updates](tracegale.md): the token, `tge_...` |
+| `TRACEGALE_TOKEN` | Only with [Tracegale](tracegale.md): the enrollment token, `tge_...`, from the web app under **Devices > Enrollment keys** |
 
 Updates are encrypted. Without the encryption key, set `UPDATES: signed` in `firmware.yml`.
 

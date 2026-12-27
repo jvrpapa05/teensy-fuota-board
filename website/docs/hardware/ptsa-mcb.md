@@ -6,8 +6,35 @@ icon: lucide/circuit-board
 
 An example for one board: cellular updates, with the board's own buttons, LEDs, modem power and screen.
 
-**Start from Examples > 01.FUOTA > 3_Board_specific > PTSA_MCB_Rev_AB.** Choose
-**File > Save As**, then set it up like [03_tracegale_cellular](../guides/tracegale.md#the-sketch).
+## Set it up
+
+--8<-- "includes/tracegale-needs.md"
+
+<div class="steps" markdown>
+
+1. Open **File > Examples > 01.FUOTA > 3_Board_specific > PTSA_MCB_Rev_AB**.
+
+    ![The File menu, with the example PTSA_MCB_Rev_AB marked](../assets/ptsa/example.png){ .shot width="640" }
+
+1. Choose **File > Save As**. Until then it is only a temporary copy.
+
+    ![The File menu, with Save As marked](../assets/tracegale/save-as.png){ .shot width="560" }
+
+--8<-- "includes/tracegale-get-token.md"
+
+--8<-- "includes/tracegale-add-token.md"
+
+--8<-- "includes/tracegale-upload.md"
+
+</div>
+
+??? example "Next: send an update from the IDE, with one click"
+
+    <div class="steps" markdown>
+
+    --8<-- "includes/tracegale-send.md"
+
+    </div>
 
 ## What it does
 

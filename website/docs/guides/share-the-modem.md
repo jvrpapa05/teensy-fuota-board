@@ -6,12 +6,41 @@ icon: lucide/arrow-left-right
 
 Your sketch and Tracegale can use the same modem, one after the other.
 
-**Start from File > Examples > 01.FUOTA > 1_Start_here > 04_shared_modem.** Its own code is a ping every 30 seconds: put yours in
-its place. Set it up like [03_tracegale_cellular](tracegale.md).
+In the example `04_shared_modem`, the sketch's own code is a ping every 30 seconds. Put yours in its place.
 
-![The File menu, with the example 04_shared_modem marked](../assets/share/example.png){ .shot width="640" }
+## Set it up
 
-You decide when each has its turn:
+--8<-- "includes/tracegale-needs.md"
+
+<div class="steps" markdown>
+
+1. Open **File > Examples > 01.FUOTA > 1_Start_here > 04_shared_modem**.
+
+    ![The File menu, with the example 04_shared_modem marked](../assets/share/example.png){ .shot width="640" }
+
+1. Choose **File > Save As**. Until then it is only a temporary copy.
+
+    ![The File menu, with Save As marked](../assets/tracegale/save-as.png){ .shot width="560" }
+
+--8<-- "includes/tracegale-get-token.md"
+
+--8<-- "includes/tracegale-add-token.md"
+
+--8<-- "includes/tracegale-upload.md"
+
+</div>
+
+??? example "Next: send an update from the IDE, with one click"
+
+    <div class="steps" markdown>
+
+    --8<-- "includes/tracegale-send.md"
+
+    </div>
+
+## Who has its turn
+
+You decide when:
 
 ``` cpp
 FuotaTracegale tracegale(Serial7, TRACEGALE_CONF);
@@ -25,8 +54,8 @@ void loop() {
 ```
 
 1.  Your own code, with AT commands or any library. It must be **done** with the modem here.
-2.  Uses the modem until it returns: some 10 seconds, or minutes when there is an update.
-3.  Or wait for a moment that suits your device.
+1.  Uses the modem until it returns: some 10 seconds, or minutes when there is an update.
+1.  Or wait for a moment that suits your device.
 
 ## What it expects, and what it leaves
 

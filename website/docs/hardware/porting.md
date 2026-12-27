@@ -19,14 +19,23 @@ for "SSL" and "client certificate" in the AT command manual. Its own MQTT or HTT
 
 ## Write it
 
+--8<-- "includes/tracegale-needs.md"
+
 <div class="steps" markdown>
 
-1. Open **File > Examples > 01.FUOTA > 4_Other_networks > 02_port_template**, and choose **File > Save As**. Add `tracegale.conf` and your
-   token, as in [cellular updates](../guides/tracegale.md#the-sketch).
+1. Open **File > Examples > 01.FUOTA > 4_Other_networks > 02_port_template**.
 
     ![The File menu, with the example 02_port_template marked](../assets/porting/example.png){ .shot width="640" }
 
-2. Fill in the functions in the tab `my_port.h`:
+1. Choose **File > Save As**. Until then it is only a temporary copy.
+
+    ![The File menu, with Save As marked](../assets/tracegale/save-as.png){ .shot width="560" }
+
+--8<-- "includes/tracegale-get-token.md"
+
+--8<-- "includes/tracegale-add-token.md"
+
+1. Fill in the functions in the tab `my_port.h`:
 
     | | |
     | --- | --- |
@@ -37,7 +46,7 @@ for "SSL" and "client certificate" in the AT command manual. Its own MQTT or HTT
     | `my_restart` | Restarts the modem. May be left out |
     | `"My modem 1.0"` | What does the encryption, for [`tls_version()`](../reference/tracegale.md#versions). May be left out |
 
-3. **Upload** it, and open the Serial Monitor. The sketch tries your functions one by one:
+1. **Upload** it, and open the Serial Monitor. The sketch tries your functions one by one:
 
     ``` text
     FUOTA 0.18.0, encryption: My modem 1.0
@@ -49,7 +58,7 @@ for "SSL" and "client certificate" in the AT command manual. Its own MQTT or HTT
         It must be the 4 bytes 20 02 00 00, and nothing of the modem's own.
     ```
 
-4. When it says `All is well: your port works.`, set `#define TEST_PORT 0`. Now it asks for updates.
+1. When it says `All is well: your port works.`, set `#define TEST_PORT 0`. Now it asks for updates.
 
 </div>
 
