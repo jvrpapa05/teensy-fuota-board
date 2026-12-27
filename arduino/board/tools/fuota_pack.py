@@ -21,12 +21,14 @@ from fuota_common import (FLASH, HEADER, LAYOUT_AT, LAYOUT_IN_HEADER, SLOT0, Elf
 from fuota_encrypt import PLACEHOLDER, encrypt
 from fuota_folder import move_old_exports
 from fuota_key import PUBLIC_START, load_encryption_key, load_key
+from fuota_send import SKETCH_FOLDER, refuse_token_in
 
 
 def pack(args):
     o = options("pack", args, "elf", "boot", "key", "devkey", "sketch", "hex", "name", "updates", "encryptionkey", "layout")
     layout = Layout(o.layout)
     code = load_sketch(o.elf, layout)
+    refuse_token_in(o.elf, o.sketch)
     key = load_key("own" if o.key == "show" else o.key or "dev", o.devkey, o.sketch)
     encryption_key = load_encryption_key("dev" if o.key in ("dev", "") else "own", o.devkey, o.sketch, o.updates,
                                          o.encryptionkey == "create")
@@ -37,6 +39,8 @@ def pack(args):
     write_versioned(o.name, version, o.elf, signed(code, version, key, layout, encryption_key) if encrypted else image)
     write_hex(o.hex, [(FLASH, boot), *([(LAYOUT_AT, layout.record())] if layout.record() else []), (SLOT0, image)])
     move_old_exports(o.sketch)
+    os.makedirs(Path(o.name).with_name("fuota"), exist_ok=True)
+    Path(o.name).with_name("fuota").joinpath(SKETCH_FOLDER).write_text(o.sketch, "utf-8")
     how = "signed with the public DEVELOPMENT key, only for tests" if o.key in ("dev", "") else "signed"
     notice("firmware %d.%d.%d, " % version + how + (" and ENCRYPTED" if encrypted else ""))
     if o.key == "show":

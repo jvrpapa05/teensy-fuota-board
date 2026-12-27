@@ -1,0 +1,6 @@
+# Not a programmer: for Sketch > Upload Using Programmer, which is the only entry in that menu that a
+# board package can use. It sends the update to the Tracegale server, see tools/fuota_send.py. It is not
+# preselected (programmer.default), or `arduino-cli upload` would take it instead of USB.
+tracegale.name=Tracegale server
+tracegale.program.tool=fuota_send
+tracegale.program.tool.default=fuota_send

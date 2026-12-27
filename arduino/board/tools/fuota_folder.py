@@ -9,7 +9,7 @@ from fuota_common import notice
 GITIGNORE = """\
 # Made by FUOTA. Change it as you like: a .gitignore that is there already is left alone.
 
-# Secret: the Tracegale token, and your keys if they are in this folder
+# Secret: the Tracegale tokens, and your keys if they are in this folder
 tracegale_token.h
 tracegale_conf.h
 tracegale-token.conf*

@@ -8,6 +8,11 @@ description: What changed in each version of the board package.
 To get a new version, open **Tools > Board > Boards Manager** in the Arduino IDE, search for **FUOTA**, and press **Update**. Boards in the
 field get it with their next update, except where it says **needs an Upload**.
 
+## 0.21.0 – 27 December 2026
+
+- **New: [send an update to Tracegale from the IDE](guides/tracegale.md#from-the-ide).** Choose **Tools > Programmer > Tracegale server** once. Then
+  **Sketch > Upload Using Programmer** builds the sketch and sends the update and its `.elf` to the server. You start the rollout in the web app.
+
 ## 0.20.0 – 27 December 2026
 
 - **A tidy build folder.** Only the last two exports stay in `build/fuota.avr.teensy41`. Older ones move into

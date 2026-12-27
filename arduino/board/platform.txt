@@ -22,3 +22,8 @@ recipe.hooks.objcopy.postobjcopy.1.pattern=
 
 # What the sketch takes. Teensy's own report does not know about MCUboot and the slots.
 recipe.advanced_size.pattern={fuota.tool} size -elf "{build.path}/{build.project_name}.elf" -layout {build.fuota.layout} -boot "{fuota.path}/mcuboot-{build.fuota.layout}.hex" -name "{build.path}/{build.project_name}" -build "{build.path}" -core "{build.core.path}"
+
+# Sketch > Upload Using Programmer, with Tools > Programmer > Tracegale server: see programmers.txt.
+tools.fuota_send.program.params.verbose=
+tools.fuota_send.program.params.quiet=
+tools.fuota_send.program.pattern={fuota.tool} send -build "{build.path}" -name "{build.project_name}" -layout {build.fuota.layout}

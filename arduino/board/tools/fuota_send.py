@@ -1,0 +1,164 @@
+# Copyright (c) 2026 PHITES, https://innotech.ph. SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+"""Sketch > Upload Using Programmer, with Tools > Programmer > Tracegale server:
+
+    fuota.py send -build DIR -name SKETCH.ino -layout LAYOUT
+
+sends the update and its .elf, which the build before this has made, to the Tracegale server. It
+offers them to no board: you start the rollout in the web app.
+
+The API token is in tracegale_token.h, next to the sketch. The server is the one in tracegale.conf.
+This is the only part of FUOTA on the PC that uses the network, with the curl that Windows and
+macOS bring, and it runs only for this menu entry.
+"""
+import base64
+import json
+import os
+import re
+import shutil
+import subprocess
+from pathlib import Path
+from urllib.parse import urlencode
+
+from fuota_common import fail, notice, options, sketch_sources
+from fuota_conf import HOST, TOKEN_HEADER, read_conf
+
+SKETCH_FOLDER = "sketch_folder.txt"  # in the build folder: the IDE does not say it for an upload
+HARDWARE = {"standard": "teensy41", "files": "teensy41-more-files", "sketch": "teensy41-largest-sketch"}  # as in FuotaTracegale.h
+HARDWARE_LINE = re.compile(rb'^[^/\n]*\.\s*hardware\s*=\s*"([^"\r\n]+)"', re.M)
+API_TOKEN = re.compile(r"tg_[A-Za-z0-9_-]{20,}")
+
+
+def read_define(sketch, name):
+    """The text of  #define NAME "text"  in tracegale_token.h, or ""."""
+    path = Path(sketch, TOKEN_HEADER)
+    text = path.read_text("utf-8", "replace") if path.is_file() else ""
+    found = re.search(rf'^[ \t]*#[ \t]*define[ \t]+{name}[ \t]+"([^"\r\n]*)"', text, re.M)
+    return found[1].strip() if found else ""
+
+
+def refuse_token_in(elf, sketch):
+    """The API token can do what your account can, so it must not get into the firmware."""
+    token = read_define(sketch, "TRACEGALE_API_TOKEN")
+    if API_TOKEN.fullmatch(token) and token.encode() in Path(elf).read_bytes():
+        fail(f'your TRACEGALE_API_TOKEN is in the firmware. Remove #include "{TOKEN_HEADER}" from the sketch:\n'
+             "             the build reads that file by itself")
+
+
+def send(args):
+    o = options("send", args, "build", "name", "layout")
+    build = Path(o.build)
+    try:
+        sketch = Path(build, "fuota", SKETCH_FOLDER).read_text("utf-8")
+    except OSError:
+        fail("build the sketch first")
+    token = read_define(sketch, "TRACEGALE_API_TOKEN")
+    if not token:
+        fail(f"no API token. It is from the Tracegale web app: your username > API tokens.\n"
+             f"             Put it into {TOKEN_HEADER}, in a line of its own:\n"
+             '             #define TRACEGALE_API_TOKEN "tg_..."')
+    if token.startswith("tge_"):
+        fail("TRACEGALE_API_TOKEN has the enrollment token, tge_... The API token begins with tg_")
+    if not API_TOKEN.fullmatch(token):
+        fail(f'{TOKEN_HEADER}: TRACEGALE_API_TOKEN must be all of "tg_..." from the web app')
+    warn_git(sketch)
+
+    updates = [f for f in sorted(os.listdir(build)) if f.startswith(o.name + ".") and f.endswith(".update.bin")]
+    if len(updates) != 1:
+        fail("build the sketch first")
+    update = updates[0]
+    elf = update[:-len("update.bin")] + "elf"
+    version = update[len(o.name) + 1:-len(".update.bin")]
+    hardware = next((found[1].decode("utf-8", "replace") for _, text in sketch_sources(sketch)
+                     for found in [HARDWARE_LINE.search(text)] if found), HARDWARE[o.layout or "standard"])
+    lines, _ = read_conf(sketch)
+    address = read_define(sketch, "TRACEGALE_WEB").rstrip("/") or "https://" + lines.get(HOST, '""').strip('"')
+    if not re.fullmatch(r"https://[A-Za-z0-9.-]+(:[0-9]{1,5})?", address):
+        fail(f"no Tracegale server. Put tracegale.conf into {sketch}" if address == "https://" else
+             f"{TOKEN_HEADER}: TRACEGALE_WEB must be like \"https://tracegale.example.com\"")
+    server = Server(address, token, read_define(sketch, "TRACEGALE_PROJECT"), build,
+                    lines.get("CONFIG_TRACEGALE_SERVER_CA", "").strip('"'))
+
+    # The .elf first: then no release is ever there without it.
+    notice(f"sending firmware {version} to {address}")
+    server.post("symbols", elf, name=elf)
+    answer = server.post("releases", update, hardware=hardware)
+    if answer.get("already_uploaded"):
+        notice(f"the server has firmware {version} already")
+    else:
+        notice(f"done. Firmware {version} for {hardware} is on the server.\n"
+               "       Start the rollout in the web app, under Updates")
+
+
+class Server:
+    def __init__(self, address, token, project, build, authority):
+        self.address, self.token, self.project, self.build = address, token, project, build
+        self.authority = authority  # the server's own, for a server without a public certificate
+        self.use_authority = False
+
+    def post(self, what, file, **query):
+        if self.project:
+            query["project"] = self.project
+        code, status, answer = self.curl(f"{self.address}/api/v1/{what}?{urlencode(query)}", file)
+        if code == 60 and self.authority and not self.use_authority:  # not a public certificate
+            self.use_authority = True
+            code, status, answer = self.curl(f"{self.address}/api/v1/{what}?{urlencode(query)}", file)
+        if code:
+            why = {6: "there is no such server", 7: "it does not answer", 28: "it takes too long", 35: "no secure connection",
+                   60: "its certificate is not trusted"}.get(code, f"curl error {code}")
+            fail(f"cannot reach {self.address}: {why}.\n"
+                 f"             Is the web app at another address? Add it to {TOKEN_HEADER}:\n"
+                 '             #define TRACEGALE_WEB "https://tracegale.example.com:8444"')
+        try:
+            found = json.loads(answer)
+        except ValueError:
+            found = None
+        if status in (200, 201) and isinstance(found, dict):
+            return found
+        if status == 401:
+            fail("the server does not know this API token. Was it revoked?")
+        if status == 403:
+            fail("this account may not upload. It must be an Operator: see Members in the web app")
+        if isinstance(found, dict):
+            text = next((str(found[k]) for k in ("error", "message", "detail") if found.get(k)), answer)
+            if status == 400 and "project" in text and not self.project:
+                text += f'\n             Name yours in {TOKEN_HEADER}:  #define TRACEGALE_PROJECT "..."'
+            fail(f"the server refused {file}: {text[:500]}")
+        fail(f"{self.address} did not answer like Tracegale, but with HTTP {status}. If a sign-on page is in front of it,\n"
+             "             let /api/v1/symbols and /api/v1/releases through")
+
+    def curl(self, url, file):
+        """curl's own exit code, the HTTP status, and the answer. All that is secret goes through a pipe, not into
+        the command line, which others on this PC could read."""
+        settings = ["silent", "http1.1", 'proto = "=https"', "connect-timeout = 20", "max-time = 900", f'url = "{url}"',
+                    f'header = "Authorization: Bearer {self.token}"', 'header = "Expect:"', 'header = "Content-Type: application/octet-stream"',
+                    f'data-binary = "@{file}"', r'write-out = "\n%{http_code}"']
+        if self.use_authority:
+            pem = Path(self.build, "fuota", "server-ca.pem")
+            text = base64.b64encode(base64.b64decode(self.authority)).decode()
+            pem.write_text("-----BEGIN CERTIFICATE-----\n" + "\n".join(text[i:i + 64] for i in range(0, len(text), 64))
+                           + "\n-----END CERTIFICATE-----\n", "ascii")
+            settings.append('cacert = "fuota/server-ca.pem"')
+            if os.name == "nt":
+                settings.append("ssl-no-revoke")  # such an authority has no list of revoked ones to look at
+        program = Path(os.environ.get("SystemRoot", r"C:\Windows"), "System32", "curl.exe") if os.name == "nt" else shutil.which("curl")
+        if not program or not Path(program).exists():
+            fail("this needs curl. Windows 10 and macOS have it; on Linux, install the package curl")
+        # From the build folder, so that no folder with special letters in its name is in the settings.
+        done = subprocess.run([str(program), "--disable", "--config", "-"], input="\n".join(settings).encode(), cwd=self.build,
+                              stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                              creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))  # Windows only
+        answer, _, status = done.stdout.decode("utf-8", "replace").rpartition("\n")
+        return done.returncode, int(status) if status.isdigit() else 0, answer
+
+
+def warn_git(sketch):
+    """Is the sketch in Git, and no .gitignore keeps the token out?"""
+    folders = [Path(sketch), *Path(sketch).parents]
+    top = next((i for i, folder in enumerate(folders) if (folder / ".git").exists()), None)
+    if top is None:
+        return
+    for folder in folders[:top + 1]:
+        ignore = folder / ".gitignore"
+        if ignore.is_file() and TOKEN_HEADER in ignore.read_text("utf-8", "replace"):
+            return
+    notice(f"*** {TOKEN_HEADER} HAS YOUR API TOKEN, AND NO .gitignore KEEPS IT OUT OF GIT. Add its name to {Path(sketch, '.gitignore')}")

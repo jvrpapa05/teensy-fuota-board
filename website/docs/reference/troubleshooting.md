@@ -11,8 +11,8 @@ icon: lucide/life-buoy
 ??? question "What runs on my computer?"
 
     Python scripts that you can read: **File > Preferences** shows the address of a folder; from there they are in
-    `packages/fuota/hardware/avr/VERSION/tools`. They sign your sketch and join it with MCUboot. They use no network and start
-    no other program.
+    `packages/fuota/hardware/avr/VERSION/tools`. They sign your sketch and join it with MCUboot. They use no network and start no
+    other program, except when you [send an update to Tracegale](../guides/tracegale.md#from-the-ide): that uses the `curl` of your PC.
 
     On Windows the package brings Python itself, unchanged from [python.org](https://www.python.org/downloads/windows/), as
     `tools/python/python.exe`. Right-click it: **Properties > Digital Signatures** shows the Python Software Foundation.

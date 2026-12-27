@@ -25,6 +25,7 @@ grep -qx "TEENSY=$TEENSY_CORE_VERSION" "$REPO_DIR/starter/.github/fuota/build.sh
 rm -rf "$out"; mkdir -p "$to/keys" "$to/libraries" "$to/tools" "$to/linker"
 
 sed -e "s/@VERSION@/$version/" -e "s/@TEENSY@/$TEENSY_CORE_VERSION/" "$src/platform.txt" > "$to/platform.txt"
+cp "$src/programmers.txt" "$to/"
 cp "$src/keys/development-key.pem" "$to/keys/"
 # Tools > Flash layout: a bootloader and a linker script for each. In step with Layout in fuota_common.py.
 boot="${BOOTLOADER_DIR:-$REPO_DIR/prebuilt}"

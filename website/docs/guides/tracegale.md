@@ -105,6 +105,49 @@ sequenceDiagram
 
 </div>
 
+### Or send it from the IDE { #from-the-ide }
+
+One menu entry builds the sketch and sends both files to Tracegale. No USB cable is needed.
+
+<div class="steps" markdown>
+
+1. In the web app, click your username at the top right, and create a token under **API tokens**. Use an account with the role **Operator**.
+2. Paste it into the tab `tracegale_token.h`. If the line is not there yet, add it:
+
+    ``` cpp
+    #define TRACEGALE_API_TOKEN "tg_..."
+    ```
+
+3. Choose **Tools > Programmer > Tracegale server**, once.
+4. Choose **Sketch > Upload Using Programmer**. It says when the update is on the server.
+5. Start a rollout in the web app, under **Updates**. Nothing is sent to your boards before that.
+
+</div>
+
+The normal **Upload** still goes over USB.
+
+!!! danger "This token can do what your account can"
+
+    Whoever has it can upload updates and start rollouts. It is only in `tracegale_token.h`, never in the firmware. Empty it before you give
+    the sketch to somebody. If it got out, revoke it on your account page.
+
+??? failure "It says `cannot reach https://...`"
+
+    It uses the server name in `tracegale.conf`. If you open the web app at another address or port, add that to `tracegale_token.h`:
+
+    ``` cpp
+    #define TRACEGALE_WEB "https://tracegale.example.com:8444"
+    ```
+
+??? failure "It says `did not answer like Tracegale`"
+
+    Something in front of the server wants a login first, such as a proxy with its own sign-on. It must let `/api/v1/symbols` and
+    `/api/v1/releases` through.
+
+??? question "Can Export Compiled Binary send it?"
+
+    No. A build does not know if you chose Verify or Export, so each Verify would put another update on your server.
+
 Each board gets it at its next check-in, and the Serial Monitor shows
 [the progress](../reference/tracegale.md#messages). A download goes on where it was after a lost connection or a power cut. If the new version cannot reach the server, the old one is back after 15 to 20
 minutes, or after 5 if the sketch hangs.
