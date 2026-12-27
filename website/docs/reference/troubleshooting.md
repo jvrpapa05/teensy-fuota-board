@@ -103,6 +103,8 @@ icon: lucide/life-buoy
 
     Close the Serial Monitor. Check the port under **Tools > Port**: its number can change.
 
+    ![The Tools menu with the entry Port open, and the Teensy marked](../assets/first/port.png){ .shot width="640" }
+
 ??? failure "`smpmgr` is not recognized"
 
     Open a new terminal after `pip install smpmgr`. If it is still not found, Python's `Scripts` folder is not in `PATH`:

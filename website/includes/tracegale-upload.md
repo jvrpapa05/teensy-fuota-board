@@ -1,4 +1,8 @@
-1. Connect the Teensy with the USB cable, and press **Upload**.
+1. Connect the Teensy with the USB cable. Under **Tools > Port**, choose the entry with **Teensy 4.1** in its name.
+
+    ![The Tools menu with the entry Port open, and the Teensy marked](../assets/first/port.png){ .shot width="640" }
+
+1. Press **Upload**.
 
     ![The button Upload is marked, the arrow at the top left](../assets/first/upload.png){ .shot width="640" }
 

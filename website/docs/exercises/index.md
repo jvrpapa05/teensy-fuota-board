@@ -34,7 +34,11 @@ They show what happens when an update works, and when it does not. Do them in or
 
         ![The folder with the build, with the two files marked](../assets/export/two-files.png){ .shot width="640" }
 
+        ![The terminal with the command, and Upgrade complete marked](../assets/update/upgrade-complete.png){ .shot width="640" }
+
     5. After some seconds the board is back. Open the Serial Monitor again.
+
+        ![The button of the Serial Monitor is marked, at the top right](../assets/first/serial-monitor.png){ .shot width="640" }
 
 !!! warning "Do not use the Upload button for `2_Exercises_that_fail`"
 

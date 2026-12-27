@@ -18,11 +18,7 @@ icon: lucide/circle-check
 
     The LED blinks fast, and the Serial Monitor shows:
 
-    ``` text
-    firmware 2.0.0, with FUOTA 0.18.0, on trial
-    confirmed: this version stays
-    firmware 2.0.0, with FUOTA 0.18.0
-    ```
+    ![The Serial Monitor: firmware 2.0.0 on trial, then confirmed](../assets/update/firmware-2.0.0.png){ .shot width="640" }
 
     If you open it later than 10 seconds after the restart, only the last line is left.
 

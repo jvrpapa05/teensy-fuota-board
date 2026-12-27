@@ -14,7 +14,11 @@ icon: lucide/upload
 
     ![The Tools menu, with Teensy 4.1 (FUOTA) marked](../assets/first/board.png){ .shot width="640" }
 
-2. Under **Tools > Port**, choose the Teensy. On Windows it is a name such as `COM5`.
+2. Under **Tools > Port**, choose the entry with **Teensy 4.1** in its name. On Windows it begins with a name such as `COM5`, on Linux as in
+   the picture.
+
+    ![The Tools menu with the entry Port open, and the Teensy marked](../assets/first/port.png){ .shot width="640" }
+
 3. Open **File > Examples > 01.FUOTA > 1_Start_here > 02_serial_update**.
 
     ![The File menu, with the example 02_serial_update marked](../assets/first/example.png){ .shot width="640" }
@@ -31,7 +35,9 @@ icon: lucide/upload
 
 !!! success "It worked if"
 
-    The LED changes every half second, and the Serial Monitor shows `firmware 1.0.0` every 2 seconds.
+    The LED changes every half second, and the Serial Monitor shows `firmware 1.0.0` every 2 seconds:
+
+    ![The Serial Monitor with lines that say firmware 1.0.0](../assets/first/firmware-1.0.0.png){ .shot width="640" }
 
 !!! danger "Back up your keys now"
 

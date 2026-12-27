@@ -63,6 +63,14 @@ pip install smpmgr
 
 !!! success "It worked if"
 
-    It ends with `Upgrade complete`, and some seconds later the LED blinks fast. The Serial Monitor shows `firmware 2.0.0`.
+    After some 5 seconds it ends with `Upgrade complete`:
+
+    ![The terminal with the command, and Upgrade complete marked](../assets/update/upgrade-complete.png){ .shot width="640" }
+
+    Some seconds later the LED blinks fast. Open the Serial Monitor again. It shows `firmware 2.0.0`:
+
+    ![The Serial Monitor with lines that say firmware 2.0.0](../assets/update/firmware-2.0.0.png){ .shot width="640" }
+
+    The pictures are from a simulated board, which is slower than a real one.
 
 [Next: the exercises](../exercises/index.md){ .md-button .md-button--primary }
