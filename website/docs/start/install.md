@@ -32,27 +32,38 @@ You need a **Teensy 4.1**, a USB cable, and **[Arduino IDE 2](https://www.arduin
 
 3. Press **OK**. The IDE downloads both lists.
 
+    ![The Preferences window, with the button OK marked](../assets/install/3-ok.png){ .shot width="640" }
+
 </div>
 
 ## 2. Install the two packages
 
 <div class="steps" markdown>
 
-1. Open the **Boards Manager**, the second symbol on the left, and search for **teensy**.
+1. Open the **Boards Manager**, the second symbol on the left, and type **teensy** into the search field.
 
-    ![The Boards Manager with both packages. The symbol and the search field are marked](../assets/install/3-boards-manager.png){ .shot width="600" }
+    ![The Boards Manager. The symbol and the search field are marked](../assets/install/4-boards-manager.png){ .shot width="640" }
 
-2. Install **Teensy (for Arduino IDE 2.0.4 or later)**, version **1.62.0**. It has the compiler, so it takes a few minutes.
-3. Install **Teensy with FUOTA**, the newest version. The IDE has already chosen it; the pictures show an older one.
-4. Close **all** Arduino IDE windows and start it again. Otherwise the examples are missing from the menu.
+2. At **Teensy (for Arduino IDE 2.0.4 or later)**, choose version **1.62.0** and press **Install**. It has the compiler, so it takes a few
+   minutes.
+
+    ![The entry Teensy, with version 1.62.0 and the button Install marked](../assets/install/5-install-teensy.png){ .shot width="640" }
+
+3. At **Teensy with FUOTA**, press **Install**. The newest version is chosen already.
+
+    ![The entry Teensy with FUOTA, with the button Install marked](../assets/install/6-install-fuota.png){ .shot width="640" }
+
+4. Choose **File > Quit** and start the IDE again. Otherwise the examples are missing from the menu.
+
+    ![The File menu, with Quit marked](../assets/install/7-quit.png){ .shot width="560" }
 
 </div>
 
 !!! success "It worked if"
 
-    Both say **installed**, and **Tools > Board > Teensy with FUOTA** offers **Teensy 4.1 (FUOTA)**.
+    Both say **installed** in the Boards Manager.
 
-    ![Both packages are installed](../assets/install/4-installed.png){ .shot width="640" }
+    ![Both packages are installed](../assets/install/8-installed.png){ .shot width="640" }
 
 !!! warning "Do not update Teensy when the IDE offers it"
 

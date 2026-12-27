@@ -6,11 +6,24 @@ icon: lucide/bug
 
 You need a board with [Tracegale](../guides/tracegale.md) and a button.
 
-1. Open **Examples > 01.FUOTA > 2_Exercises_that_fail > exercise_8_crash**, and choose **File > Save As**. Put your `tracegale.conf`
+1. Open **File > Examples > 01.FUOTA > 2_Exercises_that_fail > exercise_8_crash**, and choose **File > Save As**. Put your `tracegale.conf`
    into its folder, and your token into the tab `tracegale_token.h`.
+
+    ![The File menu, with the example exercise_8_crash marked](../assets/exercises/8.png){ .shot width="640" }
+
 2. Choose **Sketch > Export Compiled Binary**. The next two files are in the sketch's `build/fuota.avr.teensy41` folder.
-3. In the web app, under **Symbol files**, upload `exercise_8_crash.ino.8.0.0.elf`.
-4. Under **Updates**, upload `exercise_8_crash.ino.8.0.0.update.bin`, and roll it out.
+
+    ![The Sketch menu, with Export Compiled Binary marked](../assets/export/export-compiled-binary.png){ .shot width="600" }
+
+3. In the web app, open **Updates > Upload a release**. Choose `exercise_8_crash.ino.8.0.0.update.bin` as **Signed image**,
+   `exercise_8_crash.ino.8.0.0.elf` as **Symbol file**, and the hardware `teensy41`. Then choose **Upload**.
+
+    ![The web app's page for uploading a release, with the hardware marked](../assets/web/updates-upload.png){ .shot width="640" }
+
+4. Choose **Roll out** beside the release, and **Start rollout**.
+
+    ![The web app's page for starting a rollout](../assets/web/rollout-new.png){ .shot width="640" }
+
 5. When the board runs version 8.0.0, press the button 10 times.
 
 !!! success "You see"

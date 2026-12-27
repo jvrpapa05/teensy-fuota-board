@@ -18,10 +18,23 @@ They show what happens when an update works, and when it does not. Do them in or
 
 !!! info "What “send the update” always means"
 
-    1. **Sketch > Export Compiled Binary**. If it is an example, **File > Save As** first.
-    2. Close the Serial Monitor.
-    3. In the sketch's `build/fuota.avr.teensy41` folder: `smpmgr --port COM5 upgrade SKETCH.ino.VERSION.update.bin`
-    4. After some seconds the board is back. Open the Serial Monitor again.
+    1. If it is an example, choose **File > Save As** first.
+
+        ![The File menu, with Save As marked](../assets/tracegale/save-as.png){ .shot width="560" }
+
+    2. **Sketch > Export Compiled Binary**.
+
+        ![The Sketch menu, with Export Compiled Binary marked](../assets/export/export-compiled-binary.png){ .shot width="600" }
+
+    3. Close the Serial Monitor.
+
+        ![The tab of the Serial Monitor, with the cross that closes it marked](../assets/update/close-monitor.png){ .shot width="600" }
+
+    4. In the sketch's `build/fuota.avr.teensy41` folder: `smpmgr --port COM5 upgrade SKETCH.ino.VERSION.update.bin`
+
+        ![The folder with the build, with the two files marked](../assets/export/two-files.png){ .shot width="640" }
+
+    5. After some seconds the board is back. Open the Serial Monitor again.
 
 !!! warning "Do not use the Upload button for `2_Exercises_that_fail`"
 

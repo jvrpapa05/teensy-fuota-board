@@ -4,8 +4,14 @@ icon: lucide/circle-check
 
 # 1. An update that works
 
-1. Open **Examples > 01.FUOTA > 1_Start_here > 02_serial_update**, save it as your own, and **Upload** it.
+1. Open **File > Examples > 01.FUOTA > 1_Start_here > 02_serial_update**, save it as your own, and **Upload** it.
+
+    ![The File menu, with the example 02_serial_update marked](../assets/first/example.png){ .shot width="640" }
+
 2. Change `FIRMWARE_VERSION` to `"2.0.0"` and the number after `BLINK_MS` to `100`.
+
+    ![The sketch, with the two changed values marked](../assets/update/change.png){ .shot width="640" }
+
 3. [Send the update](index.md).
 
 !!! success "You see"

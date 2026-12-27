@@ -10,10 +10,22 @@ icon: lucide/upload
 
 <div class="steps" markdown>
 
-1. Connect the Teensy, and choose **Tools > Board > Teensy with FUOTA > Teensy 4.1 (FUOTA)**.
-2. Choose it under **Tools > Port**.
+1. Connect the Teensy with the USB cable, and choose **Tools > Board > Teensy with FUOTA > Teensy 4.1 (FUOTA)**.
+
+    ![The Tools menu, with Teensy 4.1 (FUOTA) marked](../assets/first/board.png){ .shot width="640" }
+
+2. Under **Tools > Port**, choose the Teensy. On Windows it is a name such as `COM5`.
 3. Open **File > Examples > 01.FUOTA > 1_Start_here > 02_serial_update**.
+
+    ![The File menu, with the example 02_serial_update marked](../assets/first/example.png){ .shot width="640" }
+
 4. Press **Upload** (++ctrl+u++).
+
+    ![The button Upload is marked, the arrow at the top left](../assets/first/upload.png){ .shot width="640" }
+
+5. Open the **Serial Monitor**, at the top right.
+
+    ![The button of the Serial Monitor is marked, at the top right](../assets/first/serial-monitor.png){ .shot width="640" }
 
 </div>
 
@@ -21,10 +33,18 @@ icon: lucide/upload
 
     The LED changes every half second, and the Serial Monitor shows `firmware 1.0.0` every 2 seconds.
 
-!!! danger "Back up your key now"
+!!! danger "Back up your keys now"
 
-    The first Upload makes two files in your home folder: your signing key, `fuota-signing-key.pem`, and `fuota-encryption-key.pem`.
-    The board takes only updates signed with your signing key. [Keep a copy of both](../guides/signing-key.md#looking-after-it): without the signing key, your boards take no more updates, only a new **Upload**.
+    The first build makes two files in your home folder. The output says where they are:
+
+    ![The output, with the lines about the two new keys marked](../assets/first/output.png){ .shot width="640" }
+
+    The board takes only updates signed with your signing key. [Keep a copy of both](../guides/signing-key.md#looking-after-it): without the signing
+    key, your boards take no more updates, only a new **Upload**.
+
+??? question "Why is it red?"
+
+    The IDE shows the messages of FUOTA in red. That is no error. A real one begins with `FUOTA error:`.
 
 ??? failure "The upload does not start"
 

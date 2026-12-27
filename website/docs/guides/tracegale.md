@@ -24,31 +24,65 @@ sequenceDiagram
 
 ## Once, for all boards
 
+<div class="steps" markdown>
+
 1. Back up [your signing key](signing-key.md).
-2. Register its **public** half in the web app, under **Updates > Signing keys**. To see it, choose **Tools > Signing key >
-   Show public key**, and press **Verify**. Copy these 4 lines from the output:
+2. Choose **Tools > Signing key > Show public key**.
 
-    ``` text
-    -----BEGIN PUBLIC KEY-----
-    ...
-    ...
-    -----END PUBLIC KEY-----
-    ```
+    ![The Tools menu, with Show public key marked](../assets/tracegale/signing-key.png){ .shot width="640" }
 
-3. Under **Devices > Enrollment keys**, choose **New enrollment key**. Copy the token, and download `tracegale.conf`.
+3. Press **Verify**, and copy the 4 lines of the public key from the output, from `BEGIN` to `END`.
+
+    ![The output, with the 4 lines of the public key marked](../assets/tracegale/public-key.png){ .shot width="640" }
+
+4. In the web app, open **Updates > Keys and tokens**, and choose **Manage** beside **Signing keys**. Enter a name, paste the 4 lines, and choose
+   **Register key**. From now on, the server takes only updates that you have signed.
+
+    ![The web app's page Signing keys, with the field for the public key marked](../assets/web/signing-keys.png){ .shot width="640" }
+
+5. Open **Devices > Enrollment keys**.
+
+    ![The web app's page Devices, with Enrollment keys marked](../assets/web/devices-enroll.png){ .shot width="640" }
+
+6. Choose **New key**, enter a name, and choose what happens to new boards. Then choose **Create key**.
+
+    ![A new enrollment key, with the choice between Are added at once and Wait for approval](../assets/web/enroll-key-new.png){ .shot width="640" }
+
+7. Copy the **token**, which is shown only once, and download **`tracegale.conf`**.
+
+    ![The new key, with its token marked, and the button for tracegale.conf below it](../assets/web/enroll-key-created.png){ .shot width="640" }
+
+</div>
 
 ## The sketch
 
-1. Open **Examples > 01.FUOTA > 1_Start_here > 03_tracegale_cellular**, and choose **File > Save As**. Until then it is
-   only a temporary copy.
-2. Put `tracegale.conf` into its folder, next to the `.ino`. **Sketch > Show Sketch Folder** opens it.
-3. In the tab `tracegale_token.h`, paste the token between the quotes:
+<div class="steps" markdown>
 
-    ``` cpp
-    #define TRACEGALE_ENROLL_TOKEN "tge_..."
-    ```
+1. Open **File > Examples > 01.FUOTA > 1_Start_here > 03_tracegale_cellular**.
 
-4. **Upload** it.
+    ![The File menu, with the example 03_tracegale_cellular marked](../assets/tracegale/example.png){ .shot width="640" }
+
+2. Choose **File > Save As**. Until then it is only a temporary copy.
+
+    ![The File menu, with Save As marked](../assets/tracegale/save-as.png){ .shot width="560" }
+
+3. Choose **Sketch > Show Sketch Folder**, and put `tracegale.conf` into it, next to the `.ino`.
+
+    ![The Sketch menu, with Show Sketch Folder marked](../assets/export/show-sketch-folder.png){ .shot width="600" }
+
+4. In the tab `tracegale_token.h`, paste the token between the quotes.
+
+    ![The tab tracegale_token.h, with the line of the enrollment token marked](../assets/tracegale/enroll-token.png){ .shot width="640" }
+
+5. **Upload** it over USB.
+
+    ![The button Upload is marked, the arrow at the top left](../assets/first/upload.png){ .shot width="640" }
+
+6. Did you choose **Wait for approval**? Then open **Devices > To approve** in the web app, open the board, and choose **Approve**.
+
+    ![A board that waits, with the button Approve](../assets/web/device-waiting.png){ .shot width="640" }
+
+</div>
 
 !!! success "It worked if"
 
@@ -83,6 +117,8 @@ sequenceDiagram
 
 ## An update
 
+The easiest way is [from the IDE](#from-the-ide), with one click. By hand it is like this:
+
 <div class="steps" markdown>
 
 1. Choose **Sketch > Export Compiled Binary**. Not Upload.
@@ -99,9 +135,14 @@ sequenceDiagram
     | `...update.bin` | The update for your boards |
     | `...elf` | Only for the server: it finds the line where a board crashed |
 
-3. In the web app, under **Updates**, upload the `.update.bin` with the hardware name `teensy41`. Under **Symbol files**, upload
-   the `.elf`.
-4. Start a rollout.
+3. In the web app, open **Updates > Upload a release**. Choose the `.update.bin` as **Signed image** and the `.elf` as **Symbol file**, choose the
+   **Hardware** `teensy41`, and choose **Upload**.
+
+    ![The web app's page for uploading a release, with the hardware marked](../assets/web/updates-upload.png){ .shot width="640" }
+
+4. Choose **Roll out** beside the release. Leave **Cohort** empty for all boards, and choose **Start rollout**.
+
+    ![The web app's page for starting a rollout](../assets/web/rollout-new.png){ .shot width="640" }
 
 </div>
 
@@ -111,34 +152,54 @@ One menu entry builds the sketch and sends both files to Tracegale. If you want,
 
 <div class="steps" markdown>
 
-1. In the web app, click your username at the top right, and create a token under **API tokens**. Use an account with the role **Operator**.
-2. Paste it into the tab `tracegale_token.h`, and say who gets a rollout. If the lines are not there yet, add them:
+1. In the web app, choose your name at the foot of the sidebar, then **Your account**. Under **API tokens**, enter a name such as `Arduino`, and choose
+   **Create**. Your account must have the role **Operator**.
+
+    ![The page Your account, with the field for a new API token marked](../assets/web/account-tokens.png){ .shot width="640" }
+
+2. Copy the token. It is shown only once.
+
+    ![The new API token](../assets/web/token-created.png){ .shot width="640" }
+
+3. Paste it into the tab `tracegale_token.h`, and say who gets a rollout: `""` is for all boards. If the lines are not there yet, add them:
 
     ``` cpp
     #define TRACEGALE_API_TOKEN "tg_..."
-    #define TRACEGALE_ROLLOUT_COHORT ""  // all boards, or a cohort such as "test"
+    #define TRACEGALE_ROLLOUT_COHORT ""
     ```
 
-3. Under **Tools > Programmer**, choose one. This is only a setting, and sends nothing yet:
+    ![The tab tracegale_token.h, with the lines of the API token and of the cohort marked](../assets/tracegale/api-token.png){ .shot width="640" }
+
+4. Under **Tools > Programmer**, choose one. This is only a setting, and sends nothing yet:
 
     | | |
     | --- | --- |
     | **Tracegale: upload** | Only uploads. You start the rollout in the web app, under **Updates** |
     | **Tracegale: upload and rollout** | Also starts the rollout, and ends your earlier ones to the same boards |
 
-4. Click **Sketch > Upload Using Programmer**, each time that you want to send an update.
+    ![The Tools menu, with Tracegale: upload and rollout marked](../assets/tracegale/programmer.png){ .shot width="640" }
+
+5. Click **Sketch > Upload Using Programmer**, each time that you want to send an update.
+
+    ![The Sketch menu, with Upload Using Programmer marked](../assets/tracegale/upload-using-programmer.png){ .shot width="600" }
 
 </div>
 
 !!! success "It worked if"
 
-    It ends with `FUOTA: done. Firmware 2.3.16 for teensy41 is on the server`, and with a rollout, also with `rollout started` and the number of
-    boards. Each one gets the update at its next check-in.
+    It ends with `done`, and with a rollout, also with `rollout started` and the number of boards. Each one gets the update at its next check-in.
+
+    ![The output, with the lines about the finished upload and the rollout marked](../assets/tracegale/rollout-started.png){ .shot width="640" }
 
 | `TRACEGALE_ROLLOUT_COHORT` | Who gets the rollout |
 | --- | --- |
 | `""` | **All** boards of the project, as in the web app |
-| `"test"` | Only the boards in the cohort `test`. You set a board's **Cohort** on its page in the web app |
+| `"test"` | Only the boards in the cohort `test` |
+
+You put a board into a cohort on its page in the web app, under **Settings**:
+
+![A board's page in the web app, with its cohort marked](../assets/web/device-cohort.png){ .shot width="640" }
+
 
 The new rollout replaces the earlier ones for the same hardware and the same cohort, also a paused one. Boards that did not have that update yet get the
 new one instead. Rollouts to another cohort go on.
@@ -146,7 +207,7 @@ new one instead. Rollouts to another cohort go on.
 !!! warning "Nobody asks you if you are sure"
 
     With **upload and rollout** and `""`, one click updates all your boards. Send it to a cohort of boards on your desk first. To stop a rollout, open it in the
-    web app, under **Updates**, and choose **End rollout**. Boards that have installed the update keep it.
+    web app, under **Updates**, and choose **End rollout…**. Boards that have installed the update keep it.
 
 The normal **Upload** still goes over USB. The IDE remembers the choice under **Tools > Programmer** for each sketch. When you update FUOTA in the
 Boards Manager, it can be reset: then choose it again.
@@ -177,7 +238,7 @@ Boards Manager, it can be reset: then choose it again.
 ??? failure "It says `your account has more than one project`"
 
     Add the short name of this sketch's project to `tracegale_token.h`. It is on the same page of the web app as your
-    API token: click your username.
+    API token, under **Your projects**:
 
     ``` cpp
     #define TRACEGALE_PROJECT "pumps"
@@ -198,8 +259,8 @@ minutes, or after 5 if the sketch hangs.
 
 ??? question "The board waits for approval again after an Upload"
 
-    **Upload** erases the board, and with it its identity. Approve it in the web app, under **Devices > Waiting for
-    approval**. An update does not do this.
+    **Upload** erases the board, and with it its identity. Approve it in the web app, under **Devices > To
+    approve**. An update does not do this.
 
 ??? question "Is it using my files?"
 

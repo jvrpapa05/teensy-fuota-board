@@ -51,8 +51,18 @@ The update always has as much room as the sketch, because the board keeps the ol
 <div class="steps" markdown>
 
 1. Copy the files you need off the board. The next step erases them.
-2. Choose the layout under **Tools > Flash layout**, and press **Upload** with the USB cable connected.
-3. With Tracegale: approve the board again in the web app, under **Devices > Waiting for approval**.
+2. Choose the layout under **Tools > Flash layout**.
+
+    ![The Tools menu, with the three flash layouts](../assets/tools/flash-layout.png){ .shot width="640" }
+
+3. Press **Upload** with the USB cable connected.
+
+    ![The button Upload is marked, the arrow at the top left](../assets/first/upload.png){ .shot width="640" }
+
+4. With Tracegale: approve the board again in the web app, under **Devices > To approve**.
+
+    ![A board that waits, with the button Approve](../assets/web/device-waiting.png){ .shot width="640" }
+
 
 </div>
 

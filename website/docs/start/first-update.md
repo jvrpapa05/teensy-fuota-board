@@ -19,13 +19,27 @@ pip install smpmgr
 <div class="steps" markdown>
 
 1. Change the sketch: `FIRMWARE_VERSION` to `"2.0.0"`, and the number after `BLINK_MS` to `100`.
+
+    ![The sketch, with the two changed values marked](../assets/update/change.png){ .shot width="640" }
+
 2. Choose **Sketch > Export Compiled Binary**. Not Upload.
 
     ![The Sketch menu, with Export Compiled Binary marked](../assets/export/export-compiled-binary.png){ .shot width="600" }
 
 3. **Close the Serial Monitor.** Only one program can use the port.
-4. Choose **Sketch > Show Sketch Folder**, open `build/fuota.avr.teensy41`, and open a terminal there.
-5. Send the update, with your own port and file name:
+
+    ![The tab of the Serial Monitor, with the cross that closes it marked](../assets/update/close-monitor.png){ .shot width="600" }
+
+4. Choose **Sketch > Show Sketch Folder**.
+
+    ![The Sketch menu, with Show Sketch Folder marked](../assets/export/show-sketch-folder.png){ .shot width="600" }
+
+5. Open `build`, then `fuota.avr.teensy41`. The update is the file that ends with `.update.bin`. The picture shows another sketch.
+
+    ![The folder with the build, with the two files marked](../assets/export/two-files.png){ .shot width="640" }
+
+6. Open a terminal in this folder. On Windows, click with the right mouse button on an empty place, and choose **Open in Terminal**.
+7. Send the update, with your own port and file name:
 
     === ":fontawesome-brands-windows: Windows"
 

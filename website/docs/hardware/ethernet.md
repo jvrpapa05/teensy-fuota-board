@@ -21,9 +21,27 @@ The Teensy 4.1 has Ethernet built in. With it you can try everything without a m
 
 <div class="steps" markdown>
 
-1. Open **Examples > 01.FUOTA > 4_Other_networks > 01_ethernet**, and choose **File > Save As**.
-2. Put `tracegale.conf` next to it and paste your token, as in [cellular updates](../guides/tracegale.md#the-sketch).
-3. **Upload** it, and open the Serial Monitor.
+1. Open **File > Examples > 01.FUOTA > 4_Other_networks > 01_ethernet**.
+
+    ![The File menu, with the example 01_ethernet marked](../assets/ethernet/example.png){ .shot width="640" }
+
+2. Choose **File > Save As**.
+
+    ![The File menu, with Save As marked](../assets/tracegale/save-as.png){ .shot width="560" }
+
+3. Put `tracegale.conf` into the sketch's folder, as in [cellular updates](../guides/tracegale.md#the-sketch), and paste your token into the tab
+   `tracegale_token.h`.
+
+    ![The tab tracegale_token.h, with the line of the enrollment token marked](../assets/tracegale/enroll-token.png){ .shot width="640" }
+
+4. **Upload** it.
+
+    ![The button Upload is marked, the arrow at the top left](../assets/first/upload.png){ .shot width="640" }
+
+5. Open the **Serial Monitor**.
+
+    ![The button of the Serial Monitor is marked, at the top right](../assets/first/serial-monitor.png){ .shot width="640" }
+
 
 </div>
 

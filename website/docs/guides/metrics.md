@@ -6,8 +6,10 @@ icon: lucide/chart-line
 
 Values that your boards measure, as charts in the web app. A sketch with [Tracegale](tracegale.md) sends them at each check-in.
 
-**Start from Examples > 01.FUOTA > 1_Start_here > 05_metrics.** It needs no sensor: it measures the Teensy's temperature, and
+**Start from File > Examples > 01.FUOTA > 1_Start_here > 05_metrics.** It needs no sensor: it measures the Teensy's temperature, and
 counts how often you touch pin 2 with a wire from GND. Set it up like [03_tracegale_cellular](tracegale.md).
+
+![The File menu, with the example 05_metrics marked](../assets/metrics/example.png){ .shot width="640" }
 
 ## Your own
 

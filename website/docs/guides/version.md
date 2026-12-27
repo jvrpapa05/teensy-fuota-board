@@ -32,7 +32,7 @@ They are in the sketch's `build/fuota.avr.teensy41` folder. For a release, you n
 | File | For |
 | --- | --- |
 | `SKETCH.ino.3.4.2.update.bin` | The update |
-| `SKETCH.ino.3.4.2.elf` | Looking up crashes, under **Symbol files** in Tracegale |
+| `SKETCH.ino.3.4.2.elf` | Looking up crashes, under **Symbols** in Tracegale |
 
 The files without a version are always of the last export.
 

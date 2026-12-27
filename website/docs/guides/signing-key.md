@@ -60,8 +60,17 @@ same key.**
 A server checks updates with the public half of your key. It is no secret, and no updates can be made with it. Never send the
 file `fuota-signing-key.pem` itself: that is the private half.
 
-Choose **Tools > Signing key > Show public key**, press **Verify**, and copy the 4 lines from
-`BEGIN PUBLIC KEY` to `END PUBLIC KEY`.
+<div class="steps" markdown>
+
+1. Choose **Tools > Signing key > Show public key**.
+
+    ![The Tools menu, with Show public key marked](../assets/tracegale/signing-key.png){ .shot width="640" }
+
+2. Press **Verify**, and copy the 4 lines from `BEGIN PUBLIC KEY` to `END PUBLIC KEY`.
+
+    ![The output, with the 4 lines of the public key marked](../assets/tracegale/public-key.png){ .shot width="640" }
+
+</div>
 
 ## Looking after it
 

@@ -30,12 +30,17 @@ Boards take both kinds, in any order. The build says which one it made: `signed 
 <div class="steps" markdown>
 
 1. Choose **Tools > Encryption key > Create one**, press **Verify** once, and then choose **Use mine** again.
+
+    ![The Tools menu, with Encryption key and Create one marked](../assets/tools/encryption-key.png){ .shot width="640" }
+
 2. Back up `fuota-encryption-key.pem`. It is in your home folder, next to [your signing key](signing-key.md#where-it-is).
 3. **Upload** to every board once. Only an Upload over USB can put the key into a board, an update cannot.
 
 </div>
 
 For boards that you cannot reach with a USB cable, choose **Tools > Updates > Signed**. They work as before.
+
+![The Tools menu, with Updates and Signed marked](../assets/tools/updates.png){ .shot width="640" }
 
 ??? question "My sketch still makes updates that are only signed"
 

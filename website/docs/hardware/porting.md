@@ -21,8 +21,11 @@ for "SSL" and "client certificate" in the AT command manual. Its own MQTT or HTT
 
 <div class="steps" markdown>
 
-1. Open **Examples > 01.FUOTA > 4_Other_networks > 02_port_template**, and choose **File > Save As**. Add `tracegale.conf` and your
+1. Open **File > Examples > 01.FUOTA > 4_Other_networks > 02_port_template**, and choose **File > Save As**. Add `tracegale.conf` and your
    token, as in [cellular updates](../guides/tracegale.md#the-sketch).
+
+    ![The File menu, with the example 02_port_template marked](../assets/porting/example.png){ .shot width="640" }
+
 2. Fill in the functions in the tab `my_port.h`:
 
     | | |

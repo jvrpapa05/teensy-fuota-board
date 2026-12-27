@@ -39,8 +39,19 @@ To see one, do [exercise 8](../exercises/8-crash.md).
 
 ### For every version you release
 
+[Sending the update from the IDE](tracegale.md#from-the-ide) uploads the `.elf` too. By hand:
+
+<div class="steps" markdown>
+
 1. Choose **Sketch > Export Compiled Binary**.
-2. In the web app, under **Symbol files**, upload `SKETCH.ino.VERSION.elf` from the sketch's `build/fuota.avr.teensy41` folder.
+
+    ![The Sketch menu, with Export Compiled Binary marked](../assets/export/export-compiled-binary.png){ .shot width="600" }
+
+2. In the web app, open **Symbols**, and upload `SKETCH.ino.VERSION.elf` from the sketch's `build/fuota.avr.teensy41` folder.
+
+    ![The web app's page Symbol files, with the field for the file marked](../assets/web/symbols.png){ .shot width="640" }
+
+</div>
 
 !!! warning "Keep the `.elf` file of exactly the build that is on the boards"
 

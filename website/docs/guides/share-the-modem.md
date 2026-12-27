@@ -6,8 +6,10 @@ icon: lucide/arrow-left-right
 
 Your sketch and Tracegale can use the same modem, one after the other.
 
-**Start from Examples > 01.FUOTA > 1_Start_here > 04_shared_modem.** Its own code is a ping every 30 seconds: put yours in
+**Start from File > Examples > 01.FUOTA > 1_Start_here > 04_shared_modem.** Its own code is a ping every 30 seconds: put yours in
 its place. Set it up like [03_tracegale_cellular](tracegale.md).
+
+![The File menu, with the example 04_shared_modem marked](../assets/share/example.png){ .shot width="640" }
 
 You decide when each has its turn:
 
