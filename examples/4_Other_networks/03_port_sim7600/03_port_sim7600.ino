@@ -11,6 +11,9 @@
 
 #define TEST_PORT 0            // 1: try the functions one by one
 
+TRACEGALE_LOG(Serial);         // shows each step
+TRACEGALE_INTERVAL_SECONDS(600);
+
 FuotaTracegale tracegale(sim7600_port, TRACEGALE_CONF);
 static uint8_t modem_rx_buffer[4096];
 
@@ -19,8 +22,6 @@ void setup() {
   Serial.begin(115200);
   MODEM.begin(115200);
   MODEM.addMemoryForRead(modem_rx_buffer, sizeof(modem_rx_buffer));
-  tracegale.log = &Serial;
-  tracegale.interval_seconds = 600;
 #if TEST_PORT
   while (!Serial && millis() < 5000) {}  // for the Serial Monitor
   tracegale.test_port(Serial);

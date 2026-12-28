@@ -25,25 +25,58 @@ sketch.
 
 ## Settings
 
-Set them in `setup()`.
+At the top of the sketch, one line for each. You need only those that you want to change:
 
-| | Default | |
+``` cpp
+TRACEGALE_LOG(Serial);
+TRACEGALE_INTERVAL_SECONDS(600);
+
+FuotaTracegale tracegale(MODEM, TRACEGALE_CONF);
+```
+
+To change one **while the sketch runs**, there is a function with the same name:
+
+``` cpp
+if (battery_is_low) tracegale.set_interval_seconds(3600);
+```
+
+<div class="names" markdown>
+
+| At the top | While it runs | Without it |
 | --- | --- | --- |
-| `interval_seconds` | `3600` | Time between check-ins |
-| `hardware` | `"teensy41"`, or [another for each flash layout](../guides/flash-layout.md) | Must be the release's **Hardware** in the web app |
-| `confirm_when_online` | `true` | Set to `false` to call `FUOTA.confirm()` yourself |
-| `log_level` | `LOG_LEVEL_INF` | Which [log messages](../guides/logs-and-crashes.md#what-is-shown-and-sent) are sent: `LOG_LEVEL_ERR`, `_WRN`, `_INF`, `_DBG` or `_NONE`. A tab can have [its own](../guides/logs-and-crashes.md#a-name-for-each-tab) |
-| `log` | none | Where to report each step: `&Serial` |
-| `while_waiting` | none | A function to call meanwhile |
-| `restart_modem` | The modem's own command | Your own function to restart the modem when it hangs, or when an answer never came. See [Share the modem](../guides/share-the-modem.md) |
+| `TRACEGALE_INTERVAL_SECONDS(600);` | `set_interval_seconds(600)` | `3600` |
+| `TRACEGALE_LOG(Serial);` | `set_log(Serial)` | nothing is shown |
+| `TRACEGALE_LOG_LEVEL(LOG_LEVEL_DBG);` | `set_log_level(LOG_LEVEL_DBG)` | `LOG_LEVEL_INF` |
+| `TRACEGALE_HARDWARE("pump");` | `set_hardware("pump")` | `"teensy41"` |
+| `TRACEGALE_CONFIRM_WHEN_ONLINE(false);` | `set_confirm_when_online(false)` | `true` |
+| `TRACEGALE_WHILE_WAITING(my_function);` | `set_while_waiting(my_function)` | nothing is called |
+| `TRACEGALE_RESTART_MODEM(my_function);` | `set_restart_modem(my_function)` | the modem's own command |
 
-After a failure it tries again in about 1 minute, then 2, 4 and so on, up to half an hour, or `interval_seconds` if that is shorter. On
+</div>
+
+- **Interval:** the time between check-ins. A new one counts at once, from the last check-in.
+- **Log:** where to show each step. `set_log(nullptr)` shows nothing any more.
+- **Log level:** which [log messages](../guides/logs-and-crashes.md#what-is-shown-and-sent) are sent: `LOG_LEVEL_ERR`, `_WRN`, `_INF`, `_DBG` or `_NONE`. A tab can have
+  [its own](../guides/logs-and-crashes.md#a-name-for-each-tab).
+- **Hardware:** must be the release's **Hardware** in the web app. [Another flash layout](../guides/flash-layout.md) has another name. **Upload Using Programmer** only knows
+  the name in `TRACEGALE_HARDWARE`.
+- **Confirm when online:** with `false`, you call `FUOTA.confirm()` yourself.
+- **While waiting:** a function to call during a check-in. It must not use the modem.
+- **Restart modem:** a function for a modem that hangs, or when an answer never came. See [Share the modem](../guides/share-the-modem.md#a-modem-that-hangs).
+
+The lines with a function go **below** that function, because the sketch has to know it first.
+
+??? failure "The build says `the settings of Tracegale have a new form`"
+
+    Before 0.25.0 it was `tracegale.interval_seconds = 600;` in `setup()`. The build shows each such line, and what to write instead.
+
+After a failure it tries again in about 1 minute, then 2, 4 and so on, up to half an hour, or the interval if that is shorter. On
 trial it tries about every minute. Each wait is a little shorter or longer, at random, so that many boards do not all come back at
 the same moment after an outage.
 
 ## Messages
 
-With `tracegale.log = &Serial;` in `setup()`, the Serial Monitor shows each step:
+With `TRACEGALE_LOG(Serial);`, the Serial Monitor shows each step:
 
 ``` text
 Tracegale: FUOTA 0.18.0, encryption: Mbed TLS 4.1.2

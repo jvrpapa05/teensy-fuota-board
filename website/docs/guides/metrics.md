@@ -57,7 +57,7 @@ void loop() {
   `TRACEGALE_METRIC_DECLARE(battery_mv);` there.
 - **Values:** whole numbers. Use a smaller unit for fractions: 3712 mV, not 3.712 V.
 - **Interrupts** may use them too.
-- **How often:** one value for each check-in, so `tracegale.interval_seconds` decides how fine the chart is.
+- **How often:** one value for each check-in, so `TRACEGALE_INTERVAL_SECONDS` decides how fine the chart is.
 
 Nothing is lost when a check-in fails: the next one sends it. A restart loses what was not sent yet.
 

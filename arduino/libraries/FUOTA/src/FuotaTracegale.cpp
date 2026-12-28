@@ -911,7 +911,8 @@ const char *FuotaTracegale::tls_version() {
   return link->port->tls_version ? link->port->tls_version : "the sketch's own";
 }
 
-bool FuotaTracegale::due() { return millis() - last_try >= wait_ms; }
+// With the interval of now, so that a new one counts at once.
+bool FuotaTracegale::due() { return millis() - last_try >= (waits_interval ? interval_seconds * 1000 : wait_ms); }
 
 // The network, or a modem that starts, may need longer than the watchdog allows.
 void FuotaTracegale::extend_trial() {
@@ -939,6 +940,7 @@ bool FuotaTracegale::check_in(uint32_t max_seconds) {
   if (!ok) failed_since_metrics++;
   uint32_t wait = ok ? interval_seconds : 60u << (failed > 6 ? 5 : failed - 1);
   if (wait > interval_seconds) wait = interval_seconds;
+  waits_interval = ok && !retry_after && !FUOTA.on_trial();
   if (FUOTA.on_trial() && wait > 60) wait = 60;
   // A random part, so that many boards do not all come back at the same moment after an outage:
   // up to a quarter sooner or later, but never sooner than the server asked for.

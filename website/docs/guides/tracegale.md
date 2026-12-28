@@ -165,7 +165,7 @@ new one instead. Rollouts to another cohort go on.
 The normal **Upload** still goes over USB. The IDE remembers the choice under **Tools > Programmer** for each sketch. When you update FUOTA in the
 Boards Manager, it can be reset: then choose it again.
 
-!!! danger "This token can do what your account can"
+!!! danger "Keep this token secret"
 
     Whoever has it can upload updates and start rollouts. It is only in `tracegale_token.h`, never in the firmware. Empty it before you give
     the sketch to somebody. If it got out, revoke it on your account page.
@@ -179,6 +179,14 @@ Boards Manager, it can be reset: then choose it again.
 
     The rollout has started, but no board matches it. Look at **Hardware** and **Cohort** on the board's page in the web app: the cohort must be written
     exactly like that in `tracegale_token.h`.
+
+??? failure "It says `this API token may not do that`"
+
+    You choose what a token may do when you make it, and cannot change it later. Make a new one, with **Read and write** for **Crashes** and for **Updates**.
+
+??? failure "It says `the server does not know this API token`"
+
+    It may have ended: a token lasts 30 days, 90 days or a year. Your account page shows which are active. Make a new one, and put it into `tracegale_token.h`.
 
 ??? failure "It says `cannot reach https://...`"
 

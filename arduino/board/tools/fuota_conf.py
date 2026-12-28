@@ -24,12 +24,15 @@ HOST_LINE = re.compile(rb'^[ \t]*CONFIG_TRACEGALE_SERVER_HOST="([^"\r\n]*)"', re
 CONF_INCLUDE = re.compile(rb'^[ \t]*#[ \t]*include[ \t]*"tracegale_conf\.h"', re.M)
 CONF_LINE = re.compile(r'(CONFIG_TRACEGALE_\w+)\s*=\s*("[^"]*"|[^"\s]+)', re.A)
 TOKEN_DEFINE = re.compile(r"^[ \t]*#[ \t]*define[ \t]+TRACEGALE_ENROLL_TOKEN\b[ \t]*([^\r\n]*?)[ \t]*(?://[^\r\n]*)?\r?$", re.M)
+OBJECT = re.compile(rb"\bFuotaTracegale[ \t]+(\w+)[ \t]*[({]")
+SETTINGS = rb"(interval_seconds|log_level|log|hardware|confirm_when_online|while_waiting|restart_modem)"
 TOKEN_VALUE = re.compile(r'"tge_[A-Za-z0-9_-]{43}"')
 
 
 def conf(args):
     o = options("conf", args, "sketch", "out", "core", "teensy")
     need_teensy(o.core, o.teensy)
+    need_macros(o.sketch)
     os.makedirs(o.out, exist_ok=True)  # the compiler is told to look there in any case
     header, own = Path(o.out, "tracegale_conf.h"), Path(o.sketch, "tracegale_conf.h")
 
@@ -70,6 +73,26 @@ def need_teensy(core, needed):
     if needed and found != needed:
         fail(f"Teensy {found} is installed, but this version of FUOTA was tested with {needed}.\n"
              f"             Tools > Board > Boards Manager > Teensy: choose {needed}, then Install.")
+
+
+def need_macros(sketch):
+    """Before 0.25.0 it was `tracegale.interval_seconds = 600;`. Says what to write instead, before the compiler complains."""
+    sources = [(name, text.replace(b"\r", b"")) for name, text in sketch_sources(sketch)]
+    objects = {found for _, text in sources for found in OBJECT.findall(text)}
+    if not objects:
+        return
+    old = re.compile(rb"^[^/\"\n]*?\b((?:" + rb"|".join(sorted(objects)) + rb")[ \t]*\.[ \t]*" + SETTINGS + rb"[ \t]*=(?!=)[ \t]*([^;\n]*);)", re.M)
+    changes = []
+    for name, text in sources:
+        for found in old.finditer(text):
+            line, setting, value = (part.decode("utf-8", "replace") for part in found.groups())
+            value = value.strip().lstrip("&") if setting == "log" else value.strip()
+            changes.append(f"             {name}, line {text.count(bytes([10]), 0, found.start(1)) + 1}:\n"
+                           f"                 {line}\n"
+                           f"             is now\n"
+                           f"                 TRACEGALE_{setting.upper()}({value});")
+    if changes:
+        fail("the settings of Tracegale have a new form, best at the top of the sketch:\n" + "\n".join(changes))
 
 
 def warn_example(host):

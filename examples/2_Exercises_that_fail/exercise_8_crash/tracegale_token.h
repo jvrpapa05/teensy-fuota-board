@@ -6,7 +6,7 @@
 #define TRACEGALE_ENROLL_TOKEN ""  // "tge_..."
 
 // Only for Sketch > Upload Using Programmer, which sends updates from here to Tracegale. This token is in the web app
-// under your name (at the foot of the sidebar) > Your account > API tokens. The account must be an Operator.
+// under your name (at the foot of the sidebar) > Your account > New token: Read and write for Crashes and for Updates.
 #define TRACEGALE_API_TOKEN ""  // "tg_..."
 
 // Only if you have more than one project there: its short name, from the same page, under Your projects.

@@ -97,3 +97,8 @@
 }
 /* On a phone the names do not fit in the small parts, so only the sizes stay there. */
 @container (max-width: 28rem) { .md-typeset .flash-bar b { display: none; } }
+
+/* A table of names: none is broken in the middle. */
+.names td code {
+  white-space: nowrap;
+}

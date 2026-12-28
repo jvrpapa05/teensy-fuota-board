@@ -11,6 +11,8 @@
 #define MODEM           Serial7
 
 LOG_MODULE_REGISTER(main);     // where the LOG_... lines of this tab come from
+TRACEGALE_LOG(Serial);         // shows each step
+TRACEGALE_INTERVAL_SECONDS(60);
 
 FuotaTracegale tracegale(MODEM, TRACEGALE_CONF);
 static uint8_t modem_rx_buffer[4096];
@@ -32,6 +34,8 @@ static void check_button(void) {
   was_pressed = pressed;
 }
 
+TRACEGALE_WHILE_WAITING(check_button);  // also during a check-in
+
 void setup() {
   digitalWriteFast(PIN_MODEM_POWER, HIGH);  // before pinMode, so that the modem stays on
   pinMode(PIN_MODEM_POWER, OUTPUT);
@@ -40,9 +44,6 @@ void setup() {
   Serial.begin(115200);
   MODEM.begin(115200);
   MODEM.addMemoryForRead(modem_rx_buffer, sizeof(modem_rx_buffer));
-  tracegale.log = &Serial;
-  tracegale.interval_seconds = 60;
-  tracegale.while_waiting = check_button;
 }
 
 void loop() {

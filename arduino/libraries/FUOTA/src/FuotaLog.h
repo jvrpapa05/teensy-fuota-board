@@ -10,7 +10,7 @@
 //
 // One line in a tab (.ino, .h, .cpp or .c) names the module that its messages come from:
 //
-//   LOG_MODULE_REGISTER(modem);                 // shows all, and sends up to tracegale.log_level
+//   LOG_MODULE_REGISTER(modem);                 // shows all, and sends up to TRACEGALE_LOG_LEVEL()
 //   LOG_MODULE_REGISTER(modem, LOG_LEVEL_WRN);  // shows and sends warnings and errors, and no others
 //
 // Unlike in Zephyr it may be in several headers of one sketch, so LOG_MODULE_DECLARE() is the same. Inside a function

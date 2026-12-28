@@ -27,7 +27,7 @@ from fuota_conf import HOST, TOKEN_HEADER, read_conf
 
 SKETCH_FOLDER = "sketch_folder.txt"  # in the build folder: the IDE does not say it for an upload
 HARDWARE = {"standard": "teensy41", "files": "teensy41-more-files", "sketch": "teensy41-largest-sketch"}  # as in FuotaTracegale.h
-HARDWARE_LINE = re.compile(rb'^[^/\n]*\.\s*hardware\s*=\s*"([^"\r\n]+)"', re.M)
+HARDWARE_LINE = re.compile(rb'^[ \t]*TRACEGALE_HARDWARE[ \t]*\([ \t]*"([^"\r\n]+)"', re.M)
 API_TOKEN = re.compile(r"tg_[A-Za-z0-9_-]{20,}")
 
 
@@ -56,7 +56,8 @@ def send(args):
         fail("build the sketch first")
     token = read_define(sketch, "TRACEGALE_API_TOKEN")
     if not token:
-        fail(f"no API token. It is from the Tracegale web app: your name > Your account > API tokens.\n"
+        fail(f"no API token. It is from the Tracegale web app: your name > Your account > New token,\n"
+             f"             with Read and write for Crashes and for Updates.\n"
              f"             Put it into {TOKEN_HEADER}, in a line of its own:\n"
              '             #define TRACEGALE_API_TOKEN "tg_..."')
     if token.startswith("tge_"):
@@ -143,7 +144,12 @@ class Server:
         if status in (200, 201) and isinstance(found, dict):
             return found
         if status == 401:
-            fail("the server does not know this API token. Is it complete? Was it revoked?")
+            fail("the server does not know this API token. Is it complete? Was it revoked, or has it ended?\n"
+                 "             Make a new one in the web app: your name > Your account > New token")
+        if status == 403 and isinstance(found, dict) and found.get("needs"):
+            fail("this API token may not do that. Make a new one in the web app: your name > Your account > New token,\n"
+                 "             with Read and write for Crashes and for Updates.\n"
+                 f"             The server says: {str(found.get('error'))[:500]}")
         if status == 403:
             fail("this account may not upload. It must be an Operator: see Members in the web app")
         if isinstance(found, dict):

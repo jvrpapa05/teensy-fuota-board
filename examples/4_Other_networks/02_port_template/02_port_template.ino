@@ -9,6 +9,9 @@
 
 #define TEST_PORT 1            // 0: when all functions work
 
+TRACEGALE_LOG(Serial);         // shows each step
+TRACEGALE_INTERVAL_SECONDS(600);
+
 FuotaTracegale tracegale(my_port, TRACEGALE_CONF);
 
 void setup() {
@@ -16,8 +19,6 @@ void setup() {
   Serial.begin(115200);
   while (!Serial && millis() < 5000) {}  // for the Serial Monitor
   my_begin();
-  tracegale.log = &Serial;
-  tracegale.interval_seconds = 600;
 #if TEST_PORT
   Serial.printf("FUOTA %s, encryption: %s\n", FUOTA.library_version(), tracegale.tls_version());
   tracegale.test_port(Serial);

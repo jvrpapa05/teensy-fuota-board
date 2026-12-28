@@ -18,6 +18,8 @@
 
 // Where the LOG_... lines of this tab come from. To send LOG_DBG too: LOG_MODULE_REGISTER(main, LOG_LEVEL_DBG);
 LOG_MODULE_REGISTER(main);
+TRACEGALE_LOG(Serial);         // shows each step
+TRACEGALE_INTERVAL_SECONDS(600);
 
 struct button {
   int pin;
@@ -126,6 +128,9 @@ static void check_in(void) {
   check_requested = false;
 }
 
+TRACEGALE_WHILE_WAITING(run_background_tasks);
+TRACEGALE_RESTART_MODEM(modem_restart);
+
 void setup() {
   digitalWriteFast(PIN_MODEM_POWER, HIGH);  // before pinMode, so that the modem stays on
   pinMode(PIN_MODEM_POWER, OUTPUT);
@@ -137,10 +142,6 @@ void setup() {
   Serial.begin(115200);
   MODEM.begin(115200);
   MODEM.addMemoryForRead(modem_rx_buffer, sizeof(modem_rx_buffer));
-  tracegale.log = &Serial;                  // shows each step
-  tracegale.interval_seconds = 600;
-  tracegale.while_waiting = run_background_tasks;
-  tracegale.restart_modem = modem_restart;
   // LOG_... shows on the Serial Monitor, and in the web app after a check-in.
   LOG_INF("started, firmware %s", FUOTA.firmware_version());
   modem_wait_ready();

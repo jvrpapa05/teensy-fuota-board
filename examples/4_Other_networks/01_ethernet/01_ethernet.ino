@@ -13,6 +13,8 @@ static EthernetClient network; // for Wi-Fi, the Client of your Wi-Fi library
 #define TEST_PORT 0            // 1: try the connection step by step, and say what is wrong
 
 LOG_MODULE_REGISTER(main);     // where the LOG_... lines of this tab come from
+TRACEGALE_LOG(Serial);         // shows each step
+TRACEGALE_INTERVAL_SECONDS(600);
 
 FuotaTracegale tracegale(fuota_tls(network), TRACEGALE_CONF);
 
@@ -37,8 +39,6 @@ static bool network_ready(void) {
 void setup() {
   pinMode(LED_BUILTIN, OUTPUT);
   Serial.begin(115200);
-  tracegale.log = &Serial;
-  tracegale.interval_seconds = 600;
   LOG_INF("started, firmware %s, with FUOTA %s and %s", FUOTA.firmware_version(), FUOTA.library_version(), tracegale.tls_version());
 }
 

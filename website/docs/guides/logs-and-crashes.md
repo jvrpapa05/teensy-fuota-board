@@ -82,12 +82,12 @@ For one tab:
 | `LOG_MODULE_REGISTER(sensor, LOG_LEVEL_DBG);` | Everything | Everything |
 | `LOG_MODULE_REGISTER(sensor, LOG_LEVEL_WRN);` | Warnings and errors | Warnings and errors |
 
-For all tabs that have no level of their own, in `setup()`:
+For all tabs that have no level of their own, at the top of the sketch:
 
 | | Tracegale gets |
 | --- | --- |
-| `tracegale.log_level = LOG_LEVEL_DBG;` | Everything |
-| `tracegale.log_level = LOG_LEVEL_NONE;` | Nothing. This one counts for all tabs |
+| `TRACEGALE_LOG_LEVEL(LOG_LEVEL_DBG);` | Everything |
+| `TRACEGALE_LOG_LEVEL(LOG_LEVEL_NONE);` | Nothing. This one counts for all tabs |
 
 ??? question "Can I use `.c` and `.cpp` tabs?"
 

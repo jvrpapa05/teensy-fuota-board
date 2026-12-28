@@ -75,11 +75,9 @@ void loop() {
 === "Do something meanwhile"
 
     ``` cpp
-    void readSensors() { /* must not use the modem */ }
+    void read_sensors() { /* must not use the modem */ }
 
-    void setup() {
-      tracegale.while_waiting = readSensors;
-    }
+    TRACEGALE_WHILE_WAITING(read_sensors);
     ```
 
 ## A modem that hangs
@@ -87,14 +85,12 @@ void loop() {
 When a connection hangs inside the modem, or an answer never came, the library restarts the modem with its own command. That
 takes some 30 seconds, and your own connections and unsaved settings are lost.
 
-Set `restart_modem` if your modem needs settings again after a restart, or if your board can switch its power:
+Write your own function if your modem needs settings again after a restart, or if your board can switch its power:
 
 ``` cpp
-void restart_modem() {
+void modem_restart() {
   // restart it, wait until it answers again, and send your settings
 }
 
-void setup() {
-  tracegale.restart_modem = restart_modem;
-}
+TRACEGALE_RESTART_MODEM(modem_restart);
 ```

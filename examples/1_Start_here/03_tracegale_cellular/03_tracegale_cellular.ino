@@ -12,6 +12,8 @@
 #define MODEM Serial7          // RX7 is pin 28, TX7 is pin 29
 
 LOG_MODULE_REGISTER(main);     // where the LOG_... lines of this tab come from
+TRACEGALE_LOG(Serial);         // shows each step
+TRACEGALE_INTERVAL_SECONDS(600);
 
 FuotaTracegale tracegale(MODEM, TRACEGALE_CONF);
 static uint8_t modem_rx_buffer[4096];
@@ -21,8 +23,6 @@ void setup() {
   Serial.begin(115200);
   MODEM.begin(115200);
   MODEM.addMemoryForRead(modem_rx_buffer, sizeof(modem_rx_buffer));
-  tracegale.log = &Serial;            // shows each step
-  tracegale.interval_seconds = 600;
   LOG_INF("started, firmware %s", FUOTA.firmware_version());  // also in the web app, after a check-in
 }
 

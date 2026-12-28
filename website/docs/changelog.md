@@ -8,6 +8,16 @@ description: What changed in each version of the board package.
 To get a new version, open **Tools > Board > Boards Manager** in the Arduino IDE, search for **FUOTA**, and press **Update**. Boards in the
 field get it with their next update, except where it says **needs an Upload**.
 
+## 0.25.0 – 28 December 2026
+
+- **The settings of Tracegale have a new form. Please change your sketches:** `TRACEGALE_INTERVAL_SECONDS(600);` at the top of the sketch, in place of
+  `tracegale.interval_seconds = 600;` in `setup()`. [All seven are like this](reference/tracegale.md#settings). The build shows each old line, and what to write instead.
+- **New: [change a setting while the sketch runs](reference/tracegale.md#settings),** such as `tracegale.set_interval_seconds(3600);`. A new
+  interval counts at once. Before, it did only after the next check-in.
+- Sketches without Tracegale need no change.
+- Newer Tracegale servers ask [what an API token may do](guides/tracegale.md#from-the-ide): choose **Read and write** for **Crashes** and **Updates**. If yours may
+  not, or has ended, **Upload Using Programmer** now says so. Tokens that you have already go on working.
+
 ## 0.24.1 – 28 December 2026
 
 - **More examples write their messages as `LOG_...` lines:** `04_shared_modem`, `05_metrics`, and all of `01_ethernet`. The web app now shows a warning

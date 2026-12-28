@@ -2,6 +2,8 @@
 // Updates from a Tracegale server, over a cellular modem that the sketch may use as well.
 //
 //   #include "tracegale_conf.h"   // made from tracegale.conf and tracegale_token.h, next to the sketch
+//   TRACEGALE_LOG(Serial);
+//   TRACEGALE_INTERVAL_SECONDS(600);
 //   FuotaTracegale tracegale(Serial7, TRACEGALE_CONF);
 //
 //   // in loop(), at a moment when nothing else uses the modem:
@@ -51,23 +53,28 @@ public:
   uint32_t downloaded() { return total ? FUOTA.written() : 0; }
   uint32_t download_size() { return total; }  // 0 if there is no download
 
-  // To change before the first check_in().
-  uint32_t interval_seconds = 3600;
-  // Must be the release's "Hardware" in the web app. Another for each flash layout, so that a board is
-  // not offered an update that it cannot use.
-  const char *hardware = FUOTA_SLOT_KB == 1024 ? "teensy41-more-files" : FUOTA_SLOT_KB == 3824 ? "teensy41-largest-sketch" : "teensy41";
-  bool confirm_when_online = true;     // false: the sketch calls FUOTA.confirm() itself
-  uint8_t &log_level = fuota_log_level;  // what is sent: LOG_LEVEL_ERR, _WRN, _INF, _DBG or _NONE
-  Print *log = nullptr;                // where to report each step, such as &Serial
-  void (*while_waiting)() = nullptr;   // called all the time; must not use the modem
-  // Called when only a restart of the modem helps: it hangs, or an answer never came. Must
-  // return with the modem usable again. Without it, the library sends AT+CRESET. Needed if
-  // your modem has settings that a restart loses, such as a speed set with AT+IPR.
-  void (*restart_modem)() = nullptr;
+  // To change a setting while the sketch runs. For what it is from the start, there is a macro for each at the end of
+  // this file. They count for every FuotaTracegale.
+  static void set_interval_seconds(uint32_t seconds) { interval_seconds = seconds; }
+  static void set_log(Print &out) { log = &out; }
+  static void set_log(decltype(nullptr)) { log = nullptr; }
+  static void set_log_level(uint8_t level) { fuota_log_level = level; }
+  static void set_hardware(const char *name) { hardware = name; }
+  static void set_confirm_when_online(bool yes) { confirm_when_online = yes; }
+  static void set_while_waiting(void (*function)()) { while_waiting = function; }
+  static void set_restart_modem(void (*function)()) { restart_modem = function; }
 
   bool test_port(Print &out);          // tries each function of a fuota_port, and says which is wrong
 
 private:
+  static inline uint32_t interval_seconds = 3600;
+  // Another for each flash layout, so that a board is not offered an update that it cannot use.
+  static inline const char *hardware = FUOTA_SLOT_KB == 1024 ? "teensy41-more-files" : FUOTA_SLOT_KB == 3824 ? "teensy41-largest-sketch" : "teensy41";
+  static inline bool confirm_when_online = true;
+  static inline Print *log = nullptr;
+  static inline void (*while_waiting)() = nullptr;
+  static inline void (*restart_modem)() = nullptr;
+
   // What has to survive a restart, in two flash sectors in turn.
   struct State {
     uint32_t magic, count;
@@ -128,7 +135,7 @@ private:
   FuotaLink *link = nullptr;           // what the sketch has a port for
   const char *conf;
   const char *problem = "";
-  bool started = false, pending_update = false, echo = false;
+  bool started = false, pending_update = false, echo = false, waits_interval = false;
   uint32_t total = 0, message_id = 0, boot_number = 0, error_code = 0;
   bool introduced = false;
   uint32_t last_try = 0, wait_ms = 0, retry_after = 0, failed = 0;
@@ -145,3 +152,27 @@ private:
   s76_mqtt mqtt = {};
   uint8_t ca[1024], cert[1024], buffer[4096];
 };
+
+// The settings, each in a line of its own at the top of the sketch. tracegale.set_...() with the same name changes one
+// while the sketch runs.
+
+// The time between check-ins. Without it: 3600.
+#define TRACEGALE_INTERVAL_SECONDS(seconds) FUOTA_SETTING(set_interval_seconds(seconds), __COUNTER__)
+// Where to show each step, such as Serial.
+#define TRACEGALE_LOG(out) FUOTA_SETTING(set_log(out), __COUNTER__)
+// What is sent: LOG_LEVEL_ERR, _WRN, _INF, _DBG or _NONE. Without it: LOG_LEVEL_INF.
+#define TRACEGALE_LOG_LEVEL(level) FUOTA_SETTING(set_log_level(level), __COUNTER__)
+// Must be the release's "Hardware" in the web app. Without it: "teensy41", or another for each flash layout.
+#define TRACEGALE_HARDWARE(name) FUOTA_SETTING(set_hardware(name), __COUNTER__)
+// With false, the sketch calls FUOTA.confirm() itself.
+#define TRACEGALE_CONFIRM_WHEN_ONLINE(yes) FUOTA_SETTING(set_confirm_when_online(yes), __COUNTER__)
+// A function that is called all the time during a check-in. It must not use the modem.
+#define TRACEGALE_WHILE_WAITING(function) FUOTA_SETTING(set_while_waiting(function), __COUNTER__)
+// A function for when only a restart of the modem helps: it hangs, or an answer never came. It must return with the modem
+// usable again. Without it, the library sends AT+CRESET. Needed if your modem has settings that a restart loses, such as
+// a speed set with AT+IPR.
+#define TRACEGALE_RESTART_MODEM(function) FUOTA_SETTING(set_restart_modem(function), __COUNTER__)
+
+// Outside of functions it does its work before setup(). Not static, so that inside of one it does so each time.
+#define FUOTA_SETTING(call, number) FUOTA_SETTING_NUMBER(call, number)
+#define FUOTA_SETTING_NUMBER(call, number) [[maybe_unused]] const bool fuota_setting_##number = (FuotaTracegale::call, true)
