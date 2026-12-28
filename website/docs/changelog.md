@@ -8,6 +8,12 @@ description: What changed in each version of the board package.
 To get a new version, open **Tools > Board > Boards Manager** in the Arduino IDE, search for **FUOTA**, and press **Update**. Boards in the
 field get it with their next update, except where it says **needs an Upload**.
 
+## 0.24.1 – 28 December 2026
+
+- **More examples write their messages as `LOG_...` lines:** `04_shared_modem`, `05_metrics`, and all of `01_ethernet`. The web app now shows a warning
+  when a ping gets no answer, and when the network cable was missing. What repeats all the time, such as the temperature, only shows on the Serial Monitor.
+- Your own sketches need no change.
+
 ## 0.24.0 – 28 December 2026
 
 - **New: [a name for each tab in the logs](guides/logs-and-crashes.md#a-name-for-each-tab).** With `LOG_MODULE_REGISTER(sensor);` in a tab, the web app

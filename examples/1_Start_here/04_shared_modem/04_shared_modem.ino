@@ -8,6 +8,8 @@
 #define MODEM Serial7          // RX7 is pin 28, TX7 is pin 29
 #define PING_INTERVAL_MS 30000
 
+LOG_MODULE_REGISTER(main);     // where the LOG_... lines of this tab come from
+
 FuotaTracegale tracegale(MODEM, TRACEGALE_CONF);
 static uint8_t modem_rx_buffer[4096];
 static uint32_t pings_sent, pings_answered;
@@ -32,6 +34,7 @@ static bool modem_wait_for(const char *expected, char *line, size_t size, uint32
 }
 
 static void ping(void) {
+  static bool is_lost;
   char line[80];
   int milliseconds;
   while (MODEM.available()) MODEM.read();  // drops old input
@@ -41,10 +44,14 @@ static void ping(void) {
   if (modem_wait_for("+CPING: 1,", line, sizeof(line), 15000) &&
       sscanf(line, "+CPING: 1,%*[^,],%*d,%d", &milliseconds) == 1) {
     pings_answered++;
-    Serial.printf("ping: %d ms, %lu of %lu answered\n", milliseconds, pings_answered, pings_sent);
+    is_lost = false;
+    LOG_DBG("ping: %d ms, %lu of %lu answered", milliseconds, pings_answered, pings_sent);  // only on the Serial Monitor
     modem_wait_for("+CPING: 3,", line, sizeof(line), 5000);
+  } else if (!is_lost) {
+    is_lost = true;
+    LOG_WRN("ping: no answer");  // also in the web app, once
   } else {
-    Serial.println("ping: no answer");
+    LOG_DBG("ping: still no answer");
   }
 }
 

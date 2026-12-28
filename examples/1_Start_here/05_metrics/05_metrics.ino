@@ -15,6 +15,8 @@
 TRACEGALE_METRIC_GAUGE_DEFINE(cpu_temperature_c10);
 TRACEGALE_METRIC_COUNTER_DEFINE(button_presses);
 
+LOG_MODULE_REGISTER(main);     // where the LOG_... lines of this tab come from
+
 FuotaTracegale tracegale(MODEM, TRACEGALE_CONF);
 static uint8_t modem_rx_buffer[4096];
 
@@ -29,7 +31,7 @@ static void button_pressed(void) {
 static void measure(void) {
   int temperature = tempmonGetTemp() * 10;
   TRACEGALE_METRIC_SET(cpu_temperature_c10, temperature);
-  Serial.printf("temperature: %d.%d C\n", temperature / 10, temperature % 10);
+  LOG_DBG("temperature: %d.%d C", temperature / 10, temperature % 10);  // only on the Serial Monitor
 }
 
 void setup() {

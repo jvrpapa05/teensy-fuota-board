@@ -18,7 +18,7 @@ FuotaTracegale tracegale(fuota_tls(network), TRACEGALE_CONF);
 
 // Gets an address from the router. Again and again, so the cable may come later.
 static bool network_ready(void) {
-  static bool ready;
+  static bool ready, is_missing;
   uint8_t mac[6];
   if (ready) {
     Ethernet.maintain();
@@ -28,7 +28,9 @@ static bool network_ready(void) {
   for (int i = 0; i < 4; i++) mac[i + 2] = HW_OCOTP_MAC0 >> (24 - 8 * i);
   ready = Ethernet.begin(mac, 10000);
   if (ready) LOG_INF("network: %d.%d.%d.%d", Ethernet.localIP()[0], Ethernet.localIP()[1], Ethernet.localIP()[2], Ethernet.localIP()[3]);
-  else Serial.println("network: no address. Is the cable in?");
+  else if (!is_missing) LOG_WRN("network: no address. Is the cable in?");  // later also in the web app, once
+  else LOG_DBG("network: still no address. Is the cable in?");             // only on the Serial Monitor
+  is_missing = !ready;
   return ready;
 }
 
