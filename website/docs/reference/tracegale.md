@@ -6,7 +6,7 @@ icon: lucide/radio-tower
 
 `FuotaTracegale tracegale(modem, TRACEGALE_CONF);` with the modem's serial port, or [your own port](../hardware/porting.md), and
 the server's settings.
-`#include "tracegale_conf.h"` brings those: the build makes it from `tracegale.conf` and `tracegale_token.h`, next to the
+`#include "tracegale_conf.h"` brings those: the build makes it from `tracegale.conf` and `tracegale_board.h`, next to the
 sketch.
 [The guide](../guides/tracegale.md) shows how to use it.
 
@@ -117,7 +117,7 @@ Tracegale: no update
 | waiting for approval in the web app | Approve the board under **Devices** |
 | the server refused this device | It was revoked, or its enrollment key was |
 | the server is missing in TRACEGALE_CONF | Put `tracegale.conf` next to the sketch |
-| the token is missing in TRACEGALE_CONF | Put the token into `tracegale_token.h` |
+| the token is missing in TRACEGALE_CONF | Put the token into `tracegale_board.h` |
 | connection lost, the server does not answer | Nothing: it goes on next time |
 | the modem restarted by itself | Nothing: it goes on 15 s later, where it stopped. If it happens often, check the modem's power supply: it draws up to 2 A in short bursts |
 

@@ -3,7 +3,7 @@
 #define FIRMWARE_VERSION "1.0"  // of your firmware, not of the board; each build adds a number: 1.0.0, 1.0.1, ...
 #include <FUOTA.h>
 #include <FuotaTracegale.h>
-#include "tracegale_conf.h"    // made by the build, from tracegale.conf and tracegale_token.h
+#include "tracegale_conf.h"    // made by the build, from tracegale.conf and tracegale_board.h
 #include "screen.h"            // SH1106 at 0x3C: SDA is pin 18, SCL is pin 19. May be missing
 
 // Teensy pins, and their nets in the schematic

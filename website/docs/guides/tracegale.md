@@ -73,7 +73,7 @@ sequenceDiagram
 
 !!! danger "The token is a secret"
 
-    It is in `tracegale_token.h` and in every file you build from that sketch. Do not put them in Git or send them
+    It is in `tracegale_board.h` and in every file you build from that sketch. Do not put them in Git or send them
     around. `tracegale.conf` has no secret.
 
 ??? question "Can I put my sketch in Git?"
@@ -84,7 +84,8 @@ sequenceDiagram
     If you have a `.gitignore` already, it is not changed. Make sure that it has these lines:
 
     ``` text
-    tracegale_token.h
+    tracegale_board.h
+    tracegale_upload.h
     *.pem
     build/
     ```
@@ -92,10 +93,21 @@ sequenceDiagram
     A token that is in Git already stays in its history. Then make a new enrollment key in the web app, paste its token into your
     sketch, and revoke the old key. Boards that have joined already go on working.
 
-??? question "My sketch has no tab `tracegale_token.h`"
+??? question "My sketch has a tab `tracegale_token.h` instead"
 
-    Make it with the **...** button at the right of the tabs, **New Tab**, and put the line above into it. A file
-    `tracegale-token.conf` with the line `CONFIG_TRACEGALE_ENROLL_TOKEN="tge_..."` works as well.
+    It is from before 0.26.0, when both tokens were in one tab. It goes on working, so you do not have to change anything.
+
+    To change it anyway, make the two new tabs with the **...** button at the right of the tabs, **New Tab**. Put `TRACEGALE_ENROLL_TOKEN` into `tracegale_board.h`, and all
+    other lines into `tracegale_upload.h`. Then delete the old tab, and add both names to your `.gitignore`.
+
+??? question "Which token is which?"
+
+    | | For | Begins with | In the board? |
+    | --- | --- | --- | --- |
+    | **Enrollment token**, in `tracegale_board.h` | The **board**, which joins your project with it | `tge_` | Yes |
+    | **API token**, in `tracegale_upload.h` | Your **PC**, which sends updates with it | `tg_` | Never |
+
+    If you mix them up, the build says so.
 
 ## An update
 
@@ -167,18 +179,18 @@ Boards Manager, it can be reset: then choose it again.
 
 !!! danger "Keep this token secret"
 
-    Whoever has it can upload updates and start rollouts. It is only in `tracegale_token.h`, never in the firmware. Empty it before you give
+    Whoever has it can upload updates and start rollouts. It is only in `tracegale_upload.h`, never in the firmware. Empty it before you give
     the sketch to somebody. If it got out, revoke it on your account page.
 
 ??? failure "It says `who gets a rollout?`"
 
-    The line with `TRACEGALE_ROLLOUT_COHORT` is missing in `tracegale_token.h`, or has a typing mistake. It has to be there for both choices,
+    The line with `TRACEGALE_ROLLOUT_COHORT` is missing in `tracegale_upload.h`, or has a typing mistake. It has to be there for both choices,
     also if it is empty.
 
 ??? failure "It says `NO BOARD GETS IT YET`"
 
     The rollout has started, but no board matches it. Look at **Hardware** and **Cohort** on the board's page in the web app: the cohort must be written
-    exactly like that in `tracegale_token.h`.
+    exactly like that in `tracegale_upload.h`.
 
 ??? failure "It says `this API token may not do that`"
 
@@ -186,11 +198,11 @@ Boards Manager, it can be reset: then choose it again.
 
 ??? failure "It says `the server does not know this API token`"
 
-    It may have ended: a token lasts 30 days, 90 days or a year. Your account page shows which are active. Make a new one, and put it into `tracegale_token.h`.
+    It may have ended: a token lasts 30 days, 90 days or a year. Your account page shows which are active. Make a new one, and put it into `tracegale_upload.h`.
 
 ??? failure "It says `cannot reach https://...`"
 
-    It uses the server name in `tracegale.conf`. If you open the web app at another address or port, add that to `tracegale_token.h`:
+    It uses the server name in `tracegale.conf`. If you open the web app at another address or port, add that to `tracegale_upload.h`:
 
     ``` cpp
     #define TRACEGALE_WEB "https://tracegale.example.com:8444"
@@ -198,7 +210,7 @@ Boards Manager, it can be reset: then choose it again.
 
 ??? failure "It says `your account has more than one project`"
 
-    Add the short name of this sketch's project to `tracegale_token.h`. It is on the same page of the web app as your
+    Add the short name of this sketch's project to `tracegale_upload.h`. It is on the same page of the web app as your
     API token, under **Your projects**:
 
     ``` cpp
@@ -226,7 +238,7 @@ minutes, or after 5 if the sketch hangs.
 ??? question "Is it using my files?"
 
     Every build says which server it uses, `Tracegale server tracegale.example.com`, and also if the token is missing. The IDE shows
-    `tracegale_token.h` as a tab, but not `tracegale.conf`.
+    `tracegale_board.h` and `tracegale_upload.h` as tabs, but not `tracegale.conf`.
 
 ??? question "My sketch has a `tracegale_conf.h` tab"
 

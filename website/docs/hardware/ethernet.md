@@ -97,7 +97,7 @@ The price is about 75 KB of the 2 MB for the sketch.
     No, it has its own copy of the old code, in the tab `tls_port.h`. The easiest way is to start from the new example:
 
     1. Open **01_ethernet** again, and choose **File > Save As**.
-    2. Copy `tracegale.conf` and `tracegale_token.h` into the new folder, and your own code into the sketch.
+    2. Copy `tracegale.conf` and your tokens into the new folder, and your own code into the sketch.
     3. Give it a higher `FIRMWARE_VERSION` than the board has.
 
 ??? question "I have to use Teensy's own Mbed TLS"

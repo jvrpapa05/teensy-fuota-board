@@ -3,7 +3,7 @@
 #define FIRMWARE_VERSION "8.0.0"
 #include <FUOTA.h>
 #include <FuotaTracegale.h>
-#include "tracegale_conf.h"    // made by the build, from tracegale.conf and tracegale_token.h
+#include "tracegale_conf.h"    // made by the build, from tracegale.conf and tracegale_board.h
 
 // The pins of the PTSA MCB Rev A/B. Change them for another board.
 #define PIN_BUTTON      3      // LOW when pressed

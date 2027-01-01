@@ -3,8 +3,8 @@
 
     fuota.py conf -sketch DIR -out DIR [-core DIR -teensy VERSION]
 
-They are tracegale.conf, as the web app gives it, and the token: in tracegale_token.h, which
-the examples bring, or in another .conf file. The sketch does not include tracegale_token.h,
+They are tracegale.conf, as the web app gives it, and the enrollment token: in tracegale_board.h, which
+the examples bring, or in another .conf file. The sketch does not include tracegale_board.h,
 so that it can be left out of Git. The names of .conf files do not matter, so
 "tracegale (1).conf" and Notepad's "tracegale.conf.txt" do too. A sketch with its own
 tracegale_conf.h uses that.
@@ -14,11 +14,10 @@ import re
 from pathlib import Path
 
 from fuota_common import fail, notice, options, sketch_sources, teensy_version
-from fuota_folder import make_gitignore
+from fuota_folder import BOARD_HEADER, OLD_HEADER, make_gitignore, warn_git
 
 HOST = "CONFIG_TRACEGALE_SERVER_HOST"
 TOKEN = "CONFIG_TRACEGALE_ENROLL_TOKEN"
-TOKEN_HEADER = "tracegale_token.h"
 
 HOST_LINE = re.compile(rb'^[ \t]*CONFIG_TRACEGALE_SERVER_HOST="([^"\r\n]*)"', re.M)
 CONF_INCLUDE = re.compile(rb'^[ \t]*#[ \t]*include[ \t]*"tracegale_conf\.h"', re.M)
@@ -42,6 +41,7 @@ def conf(args):
         if found:
             warn_example(found[1].decode("utf-8", "replace"))
         make_gitignore(o.sketch)
+        warn_git(o.sketch)
         return
     lines, files = read_conf(o.sketch)
     if not lines.get(HOST):
@@ -52,6 +52,7 @@ def conf(args):
                  "             Then put tracegale.conf into the new folder, next to the .ino file.\n" + source)
         fail(f"put tracegale.conf into the sketch's folder, {o.sketch}\n{source}")
     make_gitignore(o.sketch)
+    warn_git(o.sketch)
     made_from = " and ".join(files)
     text = f"// Made from {made_from}. Change those, not this.\n" 'static const char TRACEGALE_CONF[] = R"CONF(\n'
     text += "".join(f"{name}={lines[name]}\n" for name in sorted(lines)) + ')CONF";\n'
@@ -63,7 +64,7 @@ def conf(args):
     notice(f"Tracegale server {host}")
     warn_example(host)
     if TOKEN not in lines:
-        notice(f"no token, so a new board cannot join. Paste it into {TOKEN_HEADER}")
+        notice(f"no token, so a new board cannot join. Paste it into {BOARD_HEADER}")
 
 
 def need_teensy(core, needed):
@@ -101,7 +102,7 @@ def warn_example(host):
 
 
 def read_conf(folder):
-    """The settings of all .conf files and tracegale_token.h in the folder, and which files had any."""
+    """The settings of all .conf files and the enrollment token's header in the folder, and which files had any."""
     lines, where, files = {}, {}, []
     for name in sorted(os.listdir(folder)):
         path = Path(folder, name)
@@ -125,13 +126,18 @@ def read_conf(folder):
             lines[key], where[key] = value, name
             if name not in files:
                 files.append(name)
-    path = Path(folder, TOKEN_HEADER)
-    found = path.is_file() and TOKEN_DEFINE.search(path.read_text("utf-8", "replace"))
-    if found and found[1] != '""':
+    for name in (BOARD_HEADER, OLD_HEADER):
+        path = Path(folder, name)
+        found = path.is_file() and TOKEN_DEFINE.search(path.read_text("utf-8", "replace"))
+        if not found or found[1] == '""':
+            continue
+        if found[1].startswith('"tg_'):
+            fail(f"{name}: this is the API token, tg_... It is for your PC, so it goes into tracegale_upload.h.\n"
+                 '             The board needs the enrollment token, tge_...')
         if not TOKEN_VALUE.fullmatch(found[1]):
-            fail(f'{TOKEN_HEADER}: the token must be all of "tge_..." from the web app, in quotes')
+            fail(f'{name}: the token must be all of "tge_..." from the web app, in quotes')
         if lines.get(TOKEN, found[1]) != found[1]:
-            fail(f"{where[TOKEN]} and {TOKEN_HEADER} have different tokens. Remove the old one.")
-        lines[TOKEN] = found[1]
-        files.append(TOKEN_HEADER)
+            fail(f"{where[TOKEN]} and {name} have different tokens. Remove the old one.")
+        lines[TOKEN], where[TOKEN] = found[1], name
+        files.append(name)
     return lines, files

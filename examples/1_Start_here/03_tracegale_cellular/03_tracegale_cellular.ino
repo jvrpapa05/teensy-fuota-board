@@ -3,7 +3,7 @@
 // Before the first Upload ("Cellular updates" in the documentation explains it):
 //   1. File > Save As.
 //   2. Put tracegale.conf into the new folder.
-//   3. Paste your token into the tab tracegale_token.h.
+//   3. Paste your token into the tab tracegale_board.h.
 #define FIRMWARE_VERSION "1.0"  // each build adds a number: 1.0.0, 1.0.1, ...
 #include <FUOTA.h>
 #include <FuotaTracegale.h>

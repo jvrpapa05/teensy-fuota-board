@@ -13,7 +13,7 @@ license that allows this. If you have found the cause of a bug, describe it in w
 - The text of the Serial Monitor, from the start
 - Windows, macOS or Linux
 
-**Never send your keys** (`.pem` files) or the token in `tracegale_token.h`.
+**Never send your keys** (`.pem` files) or the tokens in `tracegale_board.h` and `tracegale_upload.h`.
 
 ## How our code is written
 

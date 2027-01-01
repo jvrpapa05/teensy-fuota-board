@@ -8,6 +8,13 @@ description: What changed in each version of the board package.
 To get a new version, open **Tools > Board > Boards Manager** in the Arduino IDE, search for **FUOTA**, and press **Update**. Boards in the
 field get it with their next update, except where it says **needs an Upload**.
 
+## 0.26.0 – 1 January 2027
+
+- **Each token has its own tab now.** [`tracegale_board.h`](guides/tracegale.md#the-sketch) has the enrollment token, which goes into the board. `tracegale_upload.h` has the API token
+  and who gets a rollout, which only your PC uses. If you mix up the two tokens, the build says so.
+- Your sketches with `tracegale_token.h` go on working. You don't have to change them.
+- If a sketch is in Git and its `.gitignore` does not know the file with a token, the build now warns you.
+
 ## 0.25.0 – 28 December 2026
 
 - **The settings of Tracegale have a new form. Please change your sketches:** `TRACEGALE_INTERVAL_SECONDS(600);` at the top of the sketch, in place of

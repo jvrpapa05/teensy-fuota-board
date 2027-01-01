@@ -4,7 +4,7 @@
 #define FIRMWARE_VERSION "1.0"    // each build adds a number: 1.0.0, 1.0.1, ...
 #include <FUOTA.h>
 #include <FuotaTracegale.h>
-#include "tracegale_conf.h"    // made by the build, from tracegale.conf and tracegale_token.h
+#include "tracegale_conf.h"    // made by the build, from tracegale.conf and tracegale_board.h
 #include "my_port.h"
 
 #define TEST_PORT 1            // 0: when all functions work

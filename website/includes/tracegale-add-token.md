@@ -2,7 +2,7 @@
 
     ![The Sketch menu, with Show Sketch Folder marked](../assets/export/show-sketch-folder.png){ .shot width="600" }
 
-1. In the tab `tracegale_token.h`, paste the token between the quotes.
+1. In the tab `tracegale_board.h`, paste the token between the quotes.
 
-    ![The tab tracegale_token.h, with the line of the enrollment token marked](../assets/tracegale/enroll-token.png){ .shot width="640" }
+    ![The tab tracegale_board.h, with the line of the enrollment token marked](../assets/tracegale/enroll-token.png){ .shot width="640" }
 

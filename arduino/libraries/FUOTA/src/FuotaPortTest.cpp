@@ -33,7 +33,7 @@ bool FuotaTracegale::test_port(Print &out) {
     return result("settings", false, problem);
   }
   if (!key_file(key, pkcs8) || tg_identity_from_cert(cert, length, identity, sizeof(identity)))
-    return result("settings", false, "the certificate or the key in tracegale.conf and tracegale_token.h is damaged");
+    return result("settings", false, "the certificate or the key in tracegale.conf and tracegale_board.h is damaged");
   const fuota_port *p = link->port;
   fuota_credentials credentials = {ca, cert, pkcs8, ca_len, length, sizeof(pkcs8)};
   console->printf("Testing the port with %s:%u\r\n", host, port);

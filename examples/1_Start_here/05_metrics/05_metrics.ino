@@ -4,7 +4,7 @@
 #define FIRMWARE_VERSION "1.0"  // each build adds a number: 1.0.0, 1.0.1, ...
 #include <FUOTA.h>
 #include <FuotaTracegale.h>
-#include "tracegale_conf.h"    // made by the build, from tracegale.conf and tracegale_token.h
+#include "tracegale_conf.h"    // made by the build, from tracegale.conf and tracegale_board.h
 
 #define MODEM Serial7          // RX7 is pin 28, TX7 is pin 29
 #define PIN_BUTTON 2           // a button to GND, or a wire

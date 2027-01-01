@@ -11,14 +11,14 @@
 
     ![The new API token](../assets/web/token-created.png){ .shot width="640" }
 
-1. **Add it to your sketch.** Paste it into the tab `tracegale_token.h`, and say who gets a rollout: `""` is for all boards. If the lines are not there yet, add them:
+1. **Add it to your sketch.** Paste it into the tab `tracegale_upload.h`, and say who gets a rollout: `""` is for all boards. In an older sketch, make this tab first, with these lines:
 
     ``` cpp
     #define TRACEGALE_API_TOKEN "tg_..."
     #define TRACEGALE_ROLLOUT_COHORT ""
     ```
 
-    ![The tab tracegale_token.h, with the lines of the API token and of the cohort marked](../assets/tracegale/api-token.png){ .shot width="640" }
+    ![The tab tracegale_upload.h, with the lines of the API token and of the cohort marked](../assets/tracegale/api-token.png){ .shot width="640" }
 
 1. Under **Tools > Programmer**, choose one. This is only a setting, and sends nothing yet:
 

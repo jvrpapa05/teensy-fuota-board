@@ -5,11 +5,11 @@
 
 sends the update and its .elf, which the build before this has made, to the Tracegale server. It
 offers them to no board: you start the rollout in the web app. With -rollout yes, it starts that too, for
-the cohort in tracegale_token.h, or for all boards of the project if that is "", as in the web app.
+the cohort in tracegale_upload.h, or for all boards of the project if that is "", as in the web app.
 
 The calls and their fields are those of https://jvrpapa05.github.io/tracegale-firmware/upload-tool.md
 
-The API token is in tracegale_token.h, next to the sketch. The server is the one in tracegale.conf.
+The API token is in tracegale_upload.h, next to the sketch. The server is the one in tracegale.conf.
 This is the only part of FUOTA on the PC that uses the network, with the curl that Windows and
 macOS bring, and it runs only for this menu entry.
 """
@@ -23,7 +23,8 @@ from pathlib import Path
 from urllib.parse import urlencode
 
 from fuota_common import fail, notice, options, sketch_sources
-from fuota_conf import HOST, TOKEN_HEADER, read_conf
+from fuota_conf import HOST, read_conf
+from fuota_folder import OLD_HEADER, UPLOAD_HEADER
 
 SKETCH_FOLDER = "sketch_folder.txt"  # in the build folder: the IDE does not say it for an upload
 HARDWARE = {"standard": "teensy41", "files": "teensy41-more-files", "sketch": "teensy41-largest-sketch"}  # as in FuotaTracegale.h
@@ -32,18 +33,23 @@ API_TOKEN = re.compile(r"tg_[A-Za-z0-9_-]{20,}")
 
 
 def read_define(sketch, name, missing=""):
-    """The text of  #define NAME "text"  in tracegale_token.h, or `missing` without such a line."""
-    path = Path(sketch, TOKEN_HEADER)
-    text = path.read_text("utf-8", "replace") if path.is_file() else ""
-    found = re.search(rf'^[ \t]*#[ \t]*define[ \t]+{name}[ \t]+"([^"\r\n]*)"', text, re.M)
-    return found[1].strip() if found else missing
+    """The text of  #define NAME "text"  in tracegale_upload.h, or in the tracegale_token.h of an older sketch. `missing` without
+    such a line. One that is empty does not hide the other."""
+    found = missing
+    for header in (OLD_HEADER, UPLOAD_HEADER):
+        path = Path(sketch, header)
+        text = path.read_text("utf-8", "replace") if path.is_file() else ""
+        line = re.search(rf'^[ \t]*#[ \t]*define[ \t]+{name}[ \t]+"([^"\r\n]*)"', text, re.M)
+        if line and (line[1].strip() or not found):
+            found = line[1].strip()
+    return found
 
 
 def refuse_token_in(elf, sketch):
     """The API token can do what your account can, so it must not get into the firmware."""
     token = read_define(sketch, "TRACEGALE_API_TOKEN")
     if API_TOKEN.fullmatch(token) and token.encode() in Path(elf).read_bytes():
-        fail(f'your TRACEGALE_API_TOKEN is in the firmware. Remove #include "{TOKEN_HEADER}" from the sketch:\n'
+        fail(f'your TRACEGALE_API_TOKEN is in the firmware. Remove #include "{UPLOAD_HEADER}" from the sketch:\n'
              "             the build reads that file by itself")
 
 
@@ -58,18 +64,17 @@ def send(args):
     if not token:
         fail(f"no API token. It is from the Tracegale web app: your name > Your account > New token,\n"
              f"             with Read and write for Crashes and for Updates.\n"
-             f"             Put it into {TOKEN_HEADER}, in a line of its own:\n"
+             f"             Put it into {UPLOAD_HEADER}, in a line of its own:\n"
              '             #define TRACEGALE_API_TOKEN "tg_..."')
     if token.startswith("tge_"):
         fail("TRACEGALE_API_TOKEN has the enrollment token, tge_... The API token begins with tg_")
     if not API_TOKEN.fullmatch(token):
-        fail(f'{TOKEN_HEADER}: TRACEGALE_API_TOKEN must be all of "tg_..." from the web app')
+        fail(f'{UPLOAD_HEADER}: TRACEGALE_API_TOKEN must be all of "tg_..." from the web app')
     cohort = read_define(sketch, "TRACEGALE_ROLLOUT_COHORT", missing=None)
     if cohort is None:  # "" is for all boards, so never take that for granted. Also said before a rollout is wanted
-        fail(f"who gets a rollout? Put one of these lines into {TOKEN_HEADER}. Nothing was sent:\n"
+        fail(f"who gets a rollout? Put one of these lines into {UPLOAD_HEADER}. Nothing was sent:\n"
              '             #define TRACEGALE_ROLLOUT_COHORT "test"   only the boards in the cohort test\n'
              '             #define TRACEGALE_ROLLOUT_COHORT ""       ALL boards of the project')
-    warn_git(sketch)
 
     updates = [f for f in sorted(os.listdir(build)) if f.startswith(o.name + ".") and f.endswith(".update.bin")]
     if len(updates) != 1:
@@ -83,7 +88,7 @@ def send(args):
     address = read_define(sketch, "TRACEGALE_WEB").rstrip("/") or "https://" + lines.get(HOST, '""').strip('"')
     if not re.fullmatch(r"https://[A-Za-z0-9.-]+(:[0-9]{1,5})?", address):
         fail(f"no Tracegale server. Put tracegale.conf into {sketch}" if address == "https://" else
-             f"{TOKEN_HEADER}: TRACEGALE_WEB must be like \"https://tracegale.example.com\"")
+             f"{UPLOAD_HEADER}: TRACEGALE_WEB must be like \"https://tracegale.example.com\"")
     server = Server(address, token, read_define(sketch, "TRACEGALE_PROJECT"), build,
                     lines.get("CONFIG_TRACEGALE_SERVER_CA", "").strip('"'))
 
@@ -135,7 +140,7 @@ class Server:
             why = {6: "there is no such server", 7: "it does not answer", 28: "it takes too long", 35: "no secure connection",
                    60: "its certificate is not trusted"}.get(code, f"curl error {code}")
             fail(f"cannot reach {self.address}: {why}.\n"
-                 f"             Is the web app at another address? Add it to {TOKEN_HEADER}:\n"
+                 f"             Is the web app at another address? Add it to {UPLOAD_HEADER}:\n"
                  '             #define TRACEGALE_WEB "https://tracegale.example.com:8444"')
         try:
             found = json.loads(answer)
@@ -156,7 +161,7 @@ class Server:
             text = str(found.get("error") or answer)
             if status == 400 and "project" in text and not self.project:
                 fail("your account has more than one project. Put the short name of this one into\n"
-                     f'             {TOKEN_HEADER}:  #define TRACEGALE_PROJECT "..."\n'
+                     f'             {UPLOAD_HEADER}:  #define TRACEGALE_PROJECT "..."\n'
                      "             It is in the web app: your name > Your account > Your projects\n"
                      f"             The server says: {text[:500]}")
             fail(f"the server refused {called}: {text[:500]}")
@@ -186,16 +191,3 @@ class Server:
                               creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))  # Windows only
         answer, _, status = done.stdout.decode("utf-8", "replace").rpartition("\n")
         return done.returncode, int(status) if status.isdigit() else 0, answer
-
-
-def warn_git(sketch):
-    """Is the sketch in Git, and no .gitignore keeps the token out?"""
-    folders = [Path(sketch), *Path(sketch).parents]
-    top = next((i for i, folder in enumerate(folders) if (folder / ".git").exists()), None)
-    if top is None:
-        return
-    for folder in folders[:top + 1]:
-        ignore = folder / ".gitignore"
-        if ignore.is_file() and TOKEN_HEADER in ignore.read_text("utf-8", "replace"):
-            return
-    notice(f"*** {TOKEN_HEADER} HAS YOUR API TOKEN, AND NO .gitignore KEEPS IT OUT OF GIT. Add its name to {Path(sketch, '.gitignore')}")

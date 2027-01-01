@@ -2,6 +2,8 @@
 *.pem
 tracegale_conf.h
 tracegale-token.conf*
+tracegale_board.h
+tracegale_upload.h
 tracegale_token.h
 build/
 firmware/

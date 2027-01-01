@@ -6,7 +6,7 @@
 #include <FuotaTracegale.h>
 #include <FuotaTls.h>          // secure connections
 #include <NativeEthernet.h>
-#include "tracegale_conf.h"    // made by the build, from tracegale.conf and tracegale_token.h
+#include "tracegale_conf.h"    // made by the build, from tracegale.conf and tracegale_board.h
 
 static EthernetClient network; // for Wi-Fi, the Client of your Wi-Fi library
 
