@@ -16,6 +16,13 @@ They show what happens when an update works, and when it does not. Do them in or
 - [ ] [7. Your own sketch](7-own-sketch.md)
 - [ ] [8. A crash report](8-crash.md), with Tracegale and a button
 
+With an update that Tracegale sends, for when you have your own sketch on a board:
+
+- [ ] [9. A bad update from the server](9-freezes-over-tracegale.md)
+- [ ] [10. An update that crashes at once](10-crashes-at-start.md)
+- [ ] [11. An update that cannot connect](11-cannot-connect.md)
+- [ ] [12. An update that freezes later](12-freezes-later.md): what every board far away needs
+
 !!! info "What “send the update” always means"
 
     1. If it is an example, choose **File > Save As** first.

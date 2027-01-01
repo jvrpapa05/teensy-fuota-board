@@ -50,7 +50,7 @@ for "SSL" and "client certificate" in the AT command manual. Its own MQTT or HTT
 
     ``` text
     FUOTA 0.18.0, encryption: My modem 1.0
-    Testing the port with tracegale.example.com:8883
+    Testing the port with tracegale.example.com:8883, MQTT
     connect()                          ok
     receive() when nothing has come    ok
     send()                             ok

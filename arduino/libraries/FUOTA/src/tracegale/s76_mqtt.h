@@ -82,6 +82,7 @@ struct s76_config {
     const uint8_t *ca, *cert, *key;     /* DER */
     size_t ca_len, cert_len, key_len;
     bool stored;                        /* this modem already holds these three: no upload */
+    bool http;                          /* Tracegale's HTTPS binding in place of MQTT; no topics, no client ID */
     uint16_t keepalive_s;               /* 1..64800 */
     uint32_t register_timeout_ms;       /* how long to wait for the network */
 };
@@ -97,6 +98,10 @@ struct s76_mqtt {
     char up[S76_TOPIC_MAX];
     char down[S76_TOPIC_MAX];
     bool connected;
+    bool http;                          /* as in the config */
+    const char *http_host;
+    uint16_t http_port;
+    int http_status;                    /* what an HTTP server answered in place of a message, such as 502 */
     bool modem_restarted; /* it said RDY: it restarted, and the connection is gone */
     uint16_t packet_id;
     uint8_t tx[1024];   /* gathered, so a small message is one AT+CCHSEND */

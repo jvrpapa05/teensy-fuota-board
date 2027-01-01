@@ -48,4 +48,16 @@ icon: lucide/book-open
 
     When your sketch uses the modem too.
 
+-   :lucide-cloud-upload:{ .lg .middle } **[Your own server](own-server.md)**
+
+    ---
+
+    Send readings to your own web or MQTT server, next to Tracegale.
+
+-   :lucide-server:{ .lg .middle } **[Move boards to another server](move-server.md)**
+
+    ---
+
+    With an update, without a visit.
+
 </div>

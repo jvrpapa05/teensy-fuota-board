@@ -68,7 +68,14 @@ The Teensy 4.1 has Ethernet built in. With it you can try everything without a m
 
 ??? failure "It says `cannot connect to the server`"
 
-    Set `#define TEST_PORT 1` in the sketch and upload it again. It tries the connection step by step, and says what is wrong.
+    Many company networks block the port of MQTT, 8883. Then add `TRACEGALE_TRANSPORT(TRACEGALE_HTTPS);` at the top of the sketch: [HTTPS](../reference/tracegale.md#https-or-mqtt)
+    passes almost everywhere.
+
+    If that does not help, set `#define TEST_PORT 1` in the sketch and upload it again. It tries the connection step by step, and says what is wrong.
+
+## Your own connections
+
+For a web or MQTT server of your own, with the same encryption and at the same time as Tracegale, see [Your own server](../guides/own-server.md).
 
 ## Wi-Fi
 
@@ -90,7 +97,7 @@ Teensy already has an Mbed TLS, in its Ethernet library, but it is version 2.12 
 - **You see which one is used.** It's in the sketch, not in a menu, so the same sketch uses the same one on every PC.
   [`tls_version()`](../reference/tracegale.md#versions) and the end of each build say it.
 
-The price is about 75 KB of the 2 MB for the sketch.
+The price is about 80 KB of the 2 MB for the sketch.
 
 ??? question "My sketch is from before 0.17.0. Does it use it?"
 

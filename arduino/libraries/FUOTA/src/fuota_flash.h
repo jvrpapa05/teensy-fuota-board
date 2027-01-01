@@ -9,7 +9,7 @@
 #define FUOTA_SLOT0      0x60040000u
 #define FUOTA_SLOT_SIZE  (FUOTA_SLOT_KB * 1024u)
 #define FUOTA_SLOT1      (FUOTA_SLOT0 + FUOTA_SLOT_SIZE)
-#define FUOTA_STORAGE    (FUOTA_SLOT1 + FUOTA_SLOT_SIZE)  // 32 KB for FuotaTracegale, which uses the first two sectors
+#define FUOTA_STORAGE    (FUOTA_SLOT1 + FUOTA_SLOT_SIZE)  // 32 KB for FuotaTracegale, which uses the first four sectors
 #define FUOTA_SECTOR     0x1000u
 #define FUOTA_IMAGE      0x96F3B83Du  // first word of a signed image
 

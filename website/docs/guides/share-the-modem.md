@@ -6,7 +6,8 @@ icon: lucide/arrow-left-right
 
 Your sketch and Tracegale can use the same modem, one after the other.
 
-In the example `04_shared_modem`, the sketch's own code is a ping every 30 seconds. Put yours in its place.
+In the example `04_shared_modem`, the sketch's own code is a ping every 30 seconds. Put yours in its place. For readings to a web or MQTT server, start
+from [Your own server](own-server.md).
 
 ## Set it up
 

@@ -8,6 +8,20 @@ description: What changed in each version of the board package.
 To get a new version, open **Tools > Board > Boards Manager** in the Arduino IDE, search for **FUOTA**, and press **Update**. Boards in the
 field get it with their next update, except where it says **needs an Upload**.
 
+## 0.27.0 – 2 January 2027
+
+- **New: [move your boards to another Tracegale server](guides/move-server.md) with an update.** The board joins the new server while the update is on trial, and keeps
+  what it needs for the old one. If the new server does not answer, the old version comes back, and the board is where it was. It works for boards with any older version.
+- **New: [Tracegale over HTTPS](reference/tracegale.md#https-or-mqtt)**, for networks that block the port of MQTT. One line: `TRACEGALE_TRANSPORT(TRACEGALE_HTTPS);`. It works with
+  cellular modems, Ethernet, Wi-Fi and your own ports. Without the line, all is as before.
+- **New: [your own web or MQTT server](guides/own-server.md) next to Tracegale.** Four examples in `5_Your_own_server`: HTTP and MQTT, over Ethernet and with a cellular modem. Free test pages show in your browser what arrives.
+- **New: `FuotaTlsClient`**, a secure connection for your own code over Ethernet or Wi-Fi. It works with libraries that take an Arduino `Client`, and next to Tracegale's.
+- **New: four exercises with a bad update that Tracegale sends.** It [freezes at the start](exercises/9-freezes-over-tracegale.md),
+  [crashes at once](exercises/10-crashes-at-start.md), [cannot connect](exercises/11-cannot-connect.md), or [freezes only later](exercises/12-freezes-later.md). Three times the old
+  version comes back by itself. The fourth shows what your own sketch needs, so that a board far away never gets lost: a watchdog, and an early check-in.
+- If a proxy or another server answers in place of Tracegale, the Serial Monitor says so, for example `the server answered with HTTP 502`.
+- With Ethernet, a sketch gets some 7 KB larger, because most public servers have RSA certificates. Tracegale's own connection is as strict as before.
+
 ## 0.26.1 – 2 January 2027
 
 - **Important fix in the bootloader. Each board needs an Upload over USB to get it,** because an update does not change the bootloader.
@@ -17,7 +31,8 @@ field get it with their next update, except where it says **needs an Upload**.
 - It is [issue 2991](https://github.com/mcu-tools/mcuboot/issues/2991) of MCUboot. We use the fix that is proposed there, and have cut the power at the same 79 places with
   the old and the new bootloader in our simulator. With the old one, the way back was lost 13 times. With the new one, never.
 - With Tracegale, the board joins again after that Upload, as a known board with a new key. So **approve it** in the web app, under **Devices > To approve**.
-- **Can't get to a board with a cable?** It goes on working and takes updates as before. Until you can, try each update on a board at your desk first.
+- **Can't get to a board with a cable?** It goes on working and takes updates as before. Until you can, try each update on a board at your desk first. Updates that are 40 KB **larger** than
+  the version on the board never had the fault in our tests.
 
 ## 0.26.0 – 1 January 2027
 

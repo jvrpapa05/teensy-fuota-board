@@ -1,7 +1,8 @@
 // Copyright (c) 2026 PHITES, https://innotech.ph. SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
-// MQTT 3.1.1 over a fuota_port, as Tracegale wants it: one message, and then its answer. The
+// MQTT 3.1.1 or HTTP/1.1 over a fuota_port, as Tracegale wants it: one message, and then its answer. The
 // SIM7600's own driver, tracegale/s76_mqtt.c, does the same over its AT commands.
 #include "fuota_link.h"
+#include "fuota_http.h"
 #include <Arduino.h>
 
 static const uint32_t ACK_MS = 15000;
@@ -10,12 +11,16 @@ static const uint8_t CONNACK = 0x20, PUBLISH = 0x30, PUBLISH_QOS1 = 0x32, PUBACK
 class PortLink : public FuotaLink {
 public:
   s76_result open(const char *host, uint16_t number, const char *identity, const fuota_credentials &credentials) override {
+    this->host = host;
+    this->number = number;
+    status = 0;
     snprintf(up, sizeof(up), "tg/v1/%s/up", identity);
     snprintf(down, sizeof(down), "tg/v1/%s/down", identity);
     sending = received = position = 0;
     packet = 1;
     connected = port->connect(host, number, &credentials);
     if (!connected) return S76_ERR_CONNECT;
+    if (is_http) return S76_OK;  // nothing to say before the first message
 
     static const uint8_t mqtt311[] = {0, 4, 'M', 'Q', 'T', 'T', 4, 0x02};  // clean session
     uint8_t code = 0;
@@ -42,6 +47,7 @@ public:
                       uint32_t timeout) override {
     *answer_length = 0;
     if (!connected) return S76_ERR_CONN_LOST;
+    if (is_http) return post(message, length, answer, size, answer_length, timeout);
     packet = packet == 0xFFFF ? 1 : packet + 1;
     put_header(PUBLISH_QOS1, 2 + strlen(up) + 2 + length);
     put_text(up);
@@ -84,7 +90,7 @@ public:
   }
 
   void close() override {
-    if (connected) {
+    if (connected && !is_http) {
       put_header(0xE0, 0);  // DISCONNECT
       flush();
     }
@@ -96,10 +102,29 @@ private:
   char up[S76_TOPIC_MAX], down[S76_TOPIC_MAX];
   uint8_t out[1024], in[1024];  // gathered, so that a small message is one send()
   uint32_t sending = 0, received = 0, position = 0, start = 0, limit = 0;
-  uint16_t packet = 1;
+  uint16_t packet = 1, number = 0;
+  const char *host = "";
   bool connected = false, failed = false;
 
   s76_result nothing_came() { return connected ? S76_ERR_TIMEOUT : S76_ERR_CONN_LOST; }
+
+  s76_result post(const uint8_t *message, uint32_t length, uint8_t *answer, uint32_t size, size_t *answer_length, uint32_t timeout) {
+    char head[FUOTA_HTTP_HEAD_MAX];
+    size_t head_length = fuota_http_head(head, sizeof(head), host, number, length);
+    if (!head_length) return S76_ERR_CONNECT;
+    put(head, head_length);
+    put(message, length);
+    s76_result r = flush();
+    if (r != S76_OK) return r;
+    start = millis();
+    limit = timeout;
+    int got = fuota_http_answer([](void *self) { return ((PortLink *)self)->next(); }, this, answer, size, answer_length);
+    if (got == 200) return S76_OK;
+    *answer_length = 0;
+    if (got == FUOTA_HTTP_NOTHING) return nothing_came();
+    status = got > 0 ? got : 0;
+    return got == FUOTA_HTTP_TOO_LARGE ? S76_ERR_TOO_LARGE : S76_ERR_BAD_REPLY;
+  }
 
   // --- sending: put...() gathers, flush() tells whether all of it went out ---
 

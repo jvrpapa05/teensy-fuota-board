@@ -47,6 +47,7 @@ if (battery_is_low) tracegale.set_interval_seconds(3600);
 | `TRACEGALE_INTERVAL_SECONDS(600);` | `set_interval_seconds(600)` | `3600` |
 | `TRACEGALE_LOG(Serial);` | `set_log(Serial)` | nothing is shown |
 | `TRACEGALE_LOG_LEVEL(LOG_LEVEL_DBG);` | `set_log_level(LOG_LEVEL_DBG)` | `LOG_LEVEL_INF` |
+| `TRACEGALE_TRANSPORT(TRACEGALE_HTTPS);` | `set_transport(TRACEGALE_HTTPS)` | `TRACEGALE_MQTT` |
 | `TRACEGALE_HARDWARE("pump");` | `set_hardware("pump")` | `"teensy41"` |
 | `TRACEGALE_CONFIRM_WHEN_ONLINE(false);` | `set_confirm_when_online(false)` | `true` |
 | `TRACEGALE_WHILE_WAITING(my_function);` | `set_while_waiting(my_function)` | nothing is called |
@@ -58,6 +59,7 @@ if (battery_is_low) tracegale.set_interval_seconds(3600);
 - **Log:** where to show each step. `set_log(nullptr)` shows nothing any more.
 - **Log level:** which [log messages](../guides/logs-and-crashes.md#what-is-shown-and-sent) are sent: `LOG_LEVEL_ERR`, `_WRN`, `_INF`, `_DBG` or `_NONE`. A tab can have
   [its own](../guides/logs-and-crashes.md#a-name-for-each-tab).
+- **Transport:** HTTPS or MQTT, on all networks and modems. Both can do the same, and both are encrypted. [Which one?](#https-or-mqtt)
 - **Hardware:** must be the release's **Hardware** in the web app. [Another flash layout](../guides/flash-layout.md) has another name. **Upload Using Programmer** only knows
   the name in `TRACEGALE_HARDWARE`.
 - **Confirm when online:** with `false`, you call `FUOTA.confirm()` yourself.
@@ -73,6 +75,28 @@ The lines with a function go **below** that function, because the sketch has to 
 After a failure it tries again in about 1 minute, then 2, 4 and so on, up to half an hour, or the interval if that is shorter. On
 trial it tries about every minute. Each wait is a little shorter or longer, at random, so that many boards do not all come back at
 the same moment after an outage.
+
+## HTTPS or MQTT { #https-or-mqtt }
+
+| | `TRACEGALE_MQTT` | `TRACEGALE_HTTPS` |
+| --- | --- | --- |
+| Port of the server | 8883 | 8443, or 443 behind a proxy |
+| Choose it | If you have no reason for the other one | If a network lets only websites through, as in many companies |
+
+The ports are in `tracegale.conf`, which has both, so this one line is all that you change. The board keeps its identity, and the web app shows no difference.
+
+??? question "Can the board find out by itself which one works?"
+
+    With a few lines in your sketch. This one changes to the other after each check-in that failed:
+
+    ``` cpp
+    static bool use_https = false;
+
+    if (tracegale.due() && !tracegale.check_in()) {
+      use_https = !use_https;
+      tracegale.set_transport(use_https ? TRACEGALE_HTTPS : TRACEGALE_MQTT);
+    }
+    ```
 
 ## Messages
 

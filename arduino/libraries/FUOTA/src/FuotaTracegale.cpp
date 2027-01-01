@@ -198,7 +198,11 @@ static bool older(const uint8_t *a, const uint8_t *b) {
 
 // --- stored state ---
 
-static const uint32_t STATE_AT[2] = {FUOTA_STORAGE, FUOTA_STORAGE + FUOTA_SECTOR};
+// Two places for an identity, each of two sectors in turn. The first is the one that versions before 0.27.0 know. When an update
+// moves the board to another server, its identity there goes into the other place. So the old version still finds its own if it
+// comes back: that stays as it was.
+static uint32_t state_at(int place, uint32_t count) { return FUOTA_STORAGE + (place * 2 + count % 2) * FUOTA_SECTOR; }
+static const uint32_t HOME_MAGIC = 0x31484746;  // "FGH1"
 
 static uint32_t crc32(const void *data, uint32_t len) {
   uint32_t crc = 0xFFFFFFFF;
@@ -210,34 +214,78 @@ static uint32_t crc32(const void *data, uint32_t len) {
 }
 
 bool FuotaTracegale::save() {
+  struct {
+    State state;
+    Home home;
+  } both;
   state.count++;
   state.crc = crc32(&state, offsetof(State, crc));
-  uint32_t at = STATE_AT[state.count % 2];
-  const uint8_t *from = (const uint8_t *)&state;
+  home.crc = crc32(&home, offsetof(Home, crc));
+  both.state = state;
+  both.home = home;
+  uint32_t at = state_at(place, state.count);
+  uint32_t size = home.magic == HOME_MAGIC ? sizeof(both) : sizeof(State);
   if (!fuota_erase(at)) return fail("flash erase failed");
-  for (uint32_t done = 0; done < sizeof(state); done += 256) {
-    uint32_t n = sizeof(state) - done < 256 ? sizeof(state) - done : 256;
-    if (!fuota_program(at + done, from + done, n)) return fail("flash write failed");
+  for (uint32_t done = 0; done < size; done += 256) {
+    uint32_t n = size - done < 256 ? size - done : 256;
+    if (!fuota_program(at + done, (const uint8_t *)&both + done, n)) return fail("flash write failed");
   }
   return true;
+}
+
+const FuotaTracegale::Home *FuotaTracegale::home_of(const State *s) {
+  const Home *h = (const Home *)(s + 1);
+  return h->magic == HOME_MAGIC && h->crc == crc32(h, offsetof(Home, crc)) ? h : nullptr;
+}
+
+const FuotaTracegale::State *FuotaTracegale::newest(int place) {
+  const State *found = nullptr;
+  for (int i = 0; i < 2; i++) {
+    const State *s = (const State *)state_at(place, i);
+    if (s->magic == STATE_MAGIC && s->cert_len <= sizeof(s->cert) && s->crc == crc32(s, offsetof(State, crc)) &&
+        (!place || home_of(s)) && (!found || s->count >= found->count)) found = s;
+  }
+  return found;
+}
+
+// Another name for the same server makes another one. That does no harm: see join().
+void FuotaTracegale::server_id(uint8_t out[32]) {
+  uint32_t n = strlen(host) + 1;
+  memcpy(buffer, host, n);
+  memcpy(buffer + n, ca, ca_len);
+  sha256((uint32_t)(uintptr_t)buffer, n + ca_len, out);
 }
 
 bool FuotaTracegale::start() {
   if (started) return true;
   Entropy.Initialize();  // first: check_in() needs random numbers also when this fails, and would wait for them for ever
   if (!FUOTA.available()) return fail("not started by MCUboot");
-  state = State();
-  for (uint32_t at : STATE_AT) {
-    const State *s = (const State *)at;
-    if (s->magic == STATE_MAGIC && s->cert_len <= sizeof(s->cert) && s->crc == crc32(s, offsetof(State, crc)) &&
-        s->count >= state.count) state = *s;
-  }
-  state.magic = STATE_MAGIC;
   char number[8];
-  port = value("CONFIG_TRACEGALE_SERVER_PORT_MQTT", number, sizeof(number)) ? atoi(number) : 8883;
+  mqtt_port = value("CONFIG_TRACEGALE_SERVER_PORT_MQTT", number, sizeof(number)) ? atoi(number) : 8883;
+  https_port = value("CONFIG_TRACEGALE_SERVER_PORT_HTTPS", number, sizeof(number)) ? atoi(number) : 8443;
   if (!value("CONFIG_TRACEGALE_SERVER_HOST", host, sizeof(host)) ||
       !(ca_len = decoded("CONFIG_TRACEGALE_SERVER_CA", ca, sizeof(ca))))
     return fail("the server is missing in TRACEGALE_CONF");
+  // The place that has an identity for this server, or else the one of the last server that a version was confirmed on.
+  uint8_t server[32];
+  server_id(server);
+  const State *found = nullptr;
+  uint32_t most = 0, last = 0;
+  bool is_here = false;
+  for (int i = 0; i < 2; i++) {
+    const State *s = newest(i);
+    const Home *h = s ? home_of(s) : nullptr;
+    if (h && h->moves > last) last = h->moves;
+    bool matches = h && s->cert_len && !memcmp(h->server, server, sizeof(server));
+    if (!s || (is_here && !matches) || (found && !matches && !(h && h->moves > most))) continue;
+    found = s, place = i, is_here = matches;
+    most = h ? h->moves : 0;
+  }
+  state = found ? *found : State();
+  state.magic = STATE_MAGIC;
+  home = found && home_of(found) ? *home_of(found) : Home();
+  origin = is_here || !state.cert_len ? HERE : home.magic ? ELSEWHERE : UNKNOWN;
+  if (last > most) state.phase = IDLE;  // back on a server after another one: the update that led away is no news
   message_id = Entropy.random();
   boot_number = Entropy.random();
   note_crash();
@@ -361,13 +409,15 @@ bool FuotaTracegale::open(const uint8_t *der, uint32_t der_len, const uint8_t ke
   if (link) {
     s76_result r = S76_ERR_CONNECT;
     link->while_waiting = while_waiting;
+    link->is_http = transport == TRACEGALE_HTTPS;
     for (int i = 0; i < 2; i++) {
-      r = link->open(host, port, identity, {ca, der, pkcs8, ca_len, der_len, sizeof(pkcs8)});
+      r = link->open(host, port(), identity, {ca, der, pkcs8, ca_len, der_len, sizeof(pkcs8)});
       if (r == S76_OK) break;
       link->close();
       if (r == S76_ERR_REFUSED || (!i && !reset_modem("no connection"))) break;
     }
     memset(pkcs8, 0, sizeof(pkcs8));
+    last_result = r;
     return r == S76_OK || fail(explain(r));
   }
 
@@ -380,7 +430,8 @@ bool FuotaTracegale::open(const uint8_t *der, uint32_t der_len, const uint8_t ke
   for (int i = 0; i < 2; i++) {
     s76_config c = {};
     c.host = host;
-    c.port = port;
+    c.port = port();
+    c.http = transport == TRACEGALE_HTTPS;
     c.local_port = 20000 + Entropy.random(40000);
     c.identity = identity;
     c.ca = ca;
@@ -411,6 +462,7 @@ bool FuotaTracegale::open(const uint8_t *der, uint32_t der_len, const uint8_t ke
     if (r == S76_ERR_REFUSED) break;
   }
   memset(pkcs8, 0, sizeof(pkcs8));
+  last_result = r;
   return r == S76_OK || fail(explain(r));
 }
 
@@ -475,6 +527,12 @@ bool FuotaTracegale::exchange(tg_writer &w, tg_message &reply) {
     retry_after = 15;  // the modem needs a few seconds to start; then on at once
     return fail("the modem restarted by itself");
   }
+  int status = link ? link->status : mqtt.http_status;
+  if (r == S76_ERR_BAD_REPLY && status) {  // from a proxy, or a server that is no Tracegale
+    static char text[48];
+    snprintf(text, sizeof(text), "the server answered with HTTP %d", status);
+    return fail(text);
+  }
   if (r != S76_OK) return fail(explain(r));
   if (tg_read_message(buffer, len, &reply) || reply.id != message_id) return fail(explain(S76_ERR_BAD_REPLY));
   if (reply.type == TG_ACK) {
@@ -508,10 +566,66 @@ uint32_t FuotaTracegale::enrollment(uint8_t key[33]) {
   return 0;
 }
 
+// A new board, or one that an update has moved to another server. It joins that with the key that it has, which is why it may always
+// ask: a server that knows the board already gives it the same certificate again, and one that does not takes it as a new board.
+// Before asking, the key is stored for that server. Nothing is changed in the place of the old identity, where the old version looks.
+bool FuotaTracegale::join() {
+  const State before = state;
+  const Home home_before = home;
+  const int place_before = place;
+  error_code = 0;
+  Home asked = {};
+  asked.magic = HOME_MAGIC;
+  server_id(asked.server);
+  if (before.cert_len) {
+    say(origin == ELSEWHERE ? "another server than before: joining %s" : "not known as before: asking %s to join", host);
+    place = 1 - place;
+    const State *there = newest(place);
+    bool is_stored = there && !there->cert_len && !memcmp(home_of(there)->server, asked.server, sizeof(asked.server)) &&
+                     !memcmp(there->key, before.key, sizeof(before.key));
+    uint32_t count = there ? there->count : 0;
+    state = State();
+    state.magic = STATE_MAGIC;
+    state.count = count;
+    memcpy(state.key, before.key, sizeof(state.key));
+    state.have_key = 1;
+    home = asked;
+    if (!is_stored && !save()) return false;
+  }
+  home = asked;
+  bool joined = enroll();
+  if (!before.cert_len) return joined;
+  if (joined && (state.cert_len != before.cert_len || memcmp(state.cert, before.cert, state.cert_len))) {
+    origin = HERE;
+    return true;
+  }
+  // Not now. Or it is the same server after all, perhaps with another name: then it goes on with what it had.
+  state = before;
+  home = home_before;
+  place = place_before;
+  if (joined) origin = HERE;
+  return joined;
+}
+
+// The version is confirmed, so this is the server of this board from now on.
+void FuotaTracegale::stay() {
+  uint8_t server[32];
+  server_id(server);
+  const State *other = newest(1 - place);
+  const Home *other_home = other ? home_of(other) : nullptr;
+  uint32_t other_moves = other_home ? other_home->moves : 0;
+  if (home.magic && !memcmp(home.server, server, sizeof(server)) && home.moves > other_moves) return;
+  home.magic = HOME_MAGIC;
+  memcpy(home.server, server, sizeof(server));
+  home.moves = other_moves + 1;
+  save();
+}
+
 // With the token of an enrollment key, the device gets a certificate for its own key.
 bool FuotaTracegale::enroll() {
   uint8_t claim_key[33], point[65];
   uint32_t cert_len = enrollment(claim_key);
+  has_token = cert_len;
   if (!cert_len) return false;
   if (!state.have_key) {
     if (!uECC_make_key(point + 1, state.key, uECC_secp256r1())) return fail("cannot make a key");
@@ -936,6 +1050,7 @@ bool FuotaTracegale::check_in(uint32_t max_seconds) {
     command("ATE1", reply, sizeof(reply));
     echo = false;
   }
+  if (ok) problem = "";  // of a first try that was not the last
   failed = ok ? 0 : failed + 1;
   if (!ok) failed_since_metrics++;
   uint32_t wait = ok ? interval_seconds : 60u << (failed > 6 ? 5 : failed - 1);
@@ -972,9 +1087,8 @@ bool FuotaTracegale::modem_answers() {
   return true;
 }
 
-bool FuotaTracegale::run(uint32_t max_seconds) {
-  if (!link && !modem_answers()) return false;
-  if (!state.cert_len && !enroll()) return false;
+// Connects as this device, and tells the server about it.
+bool FuotaTracegale::hello() {
   uint32_t from = millis();
   if (!open(state.cert, state.cert_len, state.key)) return false;
   tg_writer w;
@@ -984,11 +1098,44 @@ bool FuotaTracegale::run(uint32_t max_seconds) {
   tg_write_text(&w, 2, hardware);
   tg_write_uint(&w, 3, fuota_restart_reason());
   tg_write_uint(&w, 4, sizeof(buffer));
-  bool ok = acknowledged(w), update_first = reports_lost;
+  bool ok = acknowledged(w);
   hello_ms = millis() - from;
-  if (ok) say("connected as %s, with firmware %s", device_id(), FUOTA.firmware_version());
-  if (ok) fuota_restart_reported();
-  if (ok && confirm_when_online && !FUOTA.confirm()) ok = fail(FUOTA.error());
+  if (!ok) close();
+  return ok;
+}
+
+// The same, but first it joins a server that does not know this board.
+bool FuotaTracegale::introduce() {
+  if (!state.cert_len && !join()) return false;
+  if (origin != ELSEWHERE) {
+    if (hello()) return true;
+    if (origin == HERE) return false;
+    // An identity that an older version has left does not say which server it is from. It was not taken here. That can have
+    // other reasons, too, and then the server gives the same certificate again. But without a network there is no point in asking.
+    if (last_result == S76_ERR_NO_REPLY || last_result == S76_ERR_NOT_REGISTERED || last_result == S76_ERR_DNS) return false;
+  }
+  const char *why = problem;
+  if (join()) return hello();
+  if (origin == UNKNOWN) {
+    if (!error_code) problem = why;  // the server said nothing better
+    return false;
+  }
+  // Without a valid token the old identity may still do: if only the server's name has changed.
+  if (has_token && error_code != TG_WIRE_ERR_NOT_AUTHORIZED) return false;
+  why = problem;
+  if (hello()) return true;
+  problem = why;
+  return false;
+}
+
+bool FuotaTracegale::run(uint32_t max_seconds) {
+  if (!link && !modem_answers()) return false;
+  if (!introduce()) return false;
+  bool ok = true, update_first = reports_lost;
+  say("connected as %s, with firmware %s", device_id(), FUOTA.firmware_version());
+  fuota_restart_reported();
+  if (confirm_when_online && !FUOTA.confirm()) ok = fail(FUOTA.error());
+  if (ok && !FUOTA.on_trial()) stay();
   ok = ok && settle() && (update_first || send_reports());
   if (ok && !pending_update) say("no update");
   if (ok && pending_update && !FUOTA.pending() && !FUOTA.on_trial()) ok = update(max_seconds);

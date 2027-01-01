@@ -27,6 +27,10 @@ nav = [
     "exercises/6-back-up-your-key.md",
     "exercises/7-own-sketch.md",
     "exercises/8-crash.md",
+    "exercises/9-freezes-over-tracegale.md",
+    "exercises/10-crashes-at-start.md",
+    "exercises/11-cannot-connect.md",
+    "exercises/12-freezes-later.md",
   ] },
   { "Guides" = [
     "guides/index.md",
@@ -39,6 +43,8 @@ nav = [
     "guides/logs-and-crashes.md",
     "guides/metrics.md",
     "guides/share-the-modem.md",
+    "guides/own-server.md",
+    "guides/move-server.md",
   ] },
   { "Boards and modems" = [
     "hardware/index.md",

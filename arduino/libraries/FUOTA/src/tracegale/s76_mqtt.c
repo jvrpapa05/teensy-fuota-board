@@ -7,6 +7,7 @@
  *            Engineering
  */
 #include "s76_mqtt.h"
+#include "../fuota_http.h"
 
 #include <stdarg.h>
 #include <stdio.h>
@@ -640,6 +641,10 @@ enum s76_result s76_mqtt_open(struct s76_mqtt *m, const struct s76_config *cfg)
     m->detail          = 0;
     m->rx_len = m->tx_len = 0;
     m->packet_id          = 1;
+    m->http               = cfg->http;
+    m->http_host          = cfg->host;
+    m->http_port          = cfg->port;
+    m->http_status        = 0;
 
     if (!host_ok(cfg->host) || cfg->port == 0 || cfg->local_port == 0 || !identity_ok(cfg->identity) || cfg->keepalive_s == 0) {
         return S76_ERR_CONNECT;
@@ -662,7 +667,8 @@ enum s76_result s76_mqtt_open(struct s76_mqtt *m, const struct s76_config *cfg)
         return r;
     }
 
-    if ((r = tls_start(m)) != S76_OK || (r = tls_connect(m, cfg)) != S76_OK || (r = mqtt_connect(m, cfg)) != S76_OK) {
+    if ((r = tls_start(m)) != S76_OK || (r = tls_connect(m, cfg)) != S76_OK ||
+        (!cfg->http && (r = mqtt_connect(m, cfg)) != S76_OK)) {
         m->connected = false;
         return r;
     }
@@ -681,6 +687,19 @@ enum s76_result s76_mqtt_send(struct s76_mqtt *m, const uint8_t *tx, size_t tx_l
         return S76_ERR_TOO_LARGE;
     }
 
+    if (m->http) {
+        char head[FUOTA_HTTP_HEAD_MAX];
+        size_t len = fuota_http_head(head, sizeof head, m->http_host, m->http_port, tx_len);
+
+        if (len == 0) {
+            return S76_ERR_CONNECT;
+        }
+        if ((r = send_bytes(m, head, len)) != S76_OK || (r = send_bytes(m, tx, tx_len)) != S76_OK) {
+            return r;
+        }
+        return flush(m);
+    }
+
     m->packet_id = m->packet_id == 0xFFFF ? 1 : m->packet_id + 1;
     if ((r = send_header(m, MQTT_PUBLISH | 0x02 /* QoS 1 */, 2 + strlen(m->up) + 2 + tx_len)) != S76_OK ||
         (r = send_string(m, m->up)) != S76_OK || (r = send_u16(m, m->packet_id)) != S76_OK ||
@@ -690,6 +709,33 @@ enum s76_result s76_mqtt_send(struct s76_mqtt *m, const uint8_t *tx, size_t tx_l
     return flush(m);
 }
 
+struct http_source {
+    struct s76_mqtt *m;
+    uint32_t deadline;
+};
+
+static int http_next(void *context)
+{
+    struct http_source *s = context;
+    return mqtt_byte(s->m, s->deadline);
+}
+
+static enum s76_result http_receive(struct s76_mqtt *m, uint8_t *rx, size_t rx_cap, size_t *rx_len, uint32_t deadline)
+{
+    struct http_source source = {m, deadline};
+    int got = fuota_http_answer(http_next, &source, rx, rx_cap, rx_len);
+
+    if (got == 200) {
+        return S76_OK;
+    }
+    *rx_len = 0;
+    if (got == FUOTA_HTTP_NOTHING) {
+        return nothing_came(m);
+    }
+    m->http_status = got > 0 ? got : 0;
+    return got == FUOTA_HTTP_TOO_LARGE ? S76_ERR_TOO_LARGE : S76_ERR_BAD_REPLY;
+}
+
 enum s76_result s76_mqtt_receive(struct s76_mqtt *m, uint8_t *rx, size_t rx_cap, size_t *rx_len, uint32_t timeout_ms)
 {
     uint32_t deadline = now(m) + timeout_ms;
@@ -697,6 +743,9 @@ enum s76_result s76_mqtt_receive(struct s76_mqtt *m, uint8_t *rx, size_t rx_cap,
 
     *rx_len   = 0;
     m->detail = 0;
+    if (m->http) {
+        return http_receive(m, rx, rx_cap, rx_len, deadline);
+    }
 
     /* The acknowledgement and the reply can come in either order, and only the
      * reply matters: the server answers every message it got. */
@@ -779,7 +828,7 @@ void s76_mqtt_close(struct s76_mqtt *m)
 {
     static const uint8_t disconnect[] = {0xE0, 0};
 
-    if (m->connected) {
+    if (m->connected && !m->http) {
         m->tx_len = 0;
         if (send_bytes(m, disconnect, sizeof disconnect) == S76_OK) {
             (void)flush(m);
