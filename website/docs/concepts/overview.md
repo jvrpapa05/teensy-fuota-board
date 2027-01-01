@@ -29,5 +29,5 @@ cut.
 
 !!! info "Official MCUboot"
 
-    The bootloader is built from [MCUboot](https://github.com/mcu-tools/mcuboot)'s own source, unchanged, and works with its
+    The bootloader is built from [MCUboot](https://github.com/mcu-tools/mcuboot)'s own source, with [one fix](../reference/troubleshooting.md), and works with its
     standard tools.

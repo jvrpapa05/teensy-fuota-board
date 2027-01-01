@@ -1,0 +1,23 @@
+MCUboot issue 2991: wrong image header when a swap goes on in its last sector
+
+A power cut while the last sector of an update is swapped: at the next start, MCUboot took the header of the new image
+for that of the old one, because one index counts from 1 and the other from 0. So it kept the last part of the old version
+with the new one's size and encryption, and could not give that version back. The issue speaks of first encrypted updates.
+In our simulator it also happened with later ones, and with signed ones that are smaller than
+the version on the board.
+
+https://github.com/mcu-tools/mcuboot/issues/2991
+The same change as in https://github.com/mcu-tools/mcuboot/pull/3030, which is not merged yet (1 January 2027).
+Leave this out when ZEPHYR_REV names an MCUboot that has it.
+
+--- a/boot/bootutil/src/swap_offset.c
++++ b/boot/bootutil/src/swap_offset.c
+@@ -143,7 +143,7 @@
+                 if (slot == 0) {
+                     if ((bs->idx > BOOT_STATUS_IDX_0 ||
+                          (bs->idx == BOOT_STATUS_IDX_0 && bs->state == BOOT_STATUS_STATE_1)) &&
+-                        bs->idx <= last_idx) {
++                        (bs->idx - BOOT_STATUS_IDX_0) <= last_idx) {
+                         slot = 1;
+                         off = 0;
+                     } else {

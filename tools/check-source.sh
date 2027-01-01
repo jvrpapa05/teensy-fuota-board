@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Show that what bootloader/build.sh compiles is the official source, unchanged. Run
+# Show that what bootloader/build.sh compiles is the official source, plus the patches in bootloader/patches/. Run
 # tools/setup-zephyr.sh first. Needs gh, logged in or with GH_TOKEN.
 #
 # A Git commit's name is a hash of all its files. So a clean checkout of a commit that is in
@@ -17,7 +17,7 @@ official() { # folder repository
 	unchanged "$1"
 	status=$(gh api "repos/$2/compare/$rev...main" -q .status)
 	[[ $status == ahead || $status == identical ]] || die "$2 does not have $rev in main ($status)"
-	echo "| $2 | \`$rev\` | in its main branch, unchanged |"
+	echo "| $2 | \`$rev\` | in its main branch |"
 }
 
 echo "| Source | Commit | |"
@@ -31,4 +31,8 @@ cd "$ws"
 	[[ $sha == "$revision" ]] || die "$path is at $sha, but Zephyr names $revision"
 	unchanged "$path"
 	echo "| ${url#https://github.com/} | \`$sha\` | named by Zephyr, unchanged |"
+done
+# What bootloader/build.sh changes in a copy of it. Each file says why, and links to MCUboot's own discussion of it.
+for patch in "$REPO_DIR"/bootloader/patches/*.patch; do
+	echo "| our change to MCUboot | \`bootloader/patches/$(basename "$patch")\` | $(head -1 "$patch"): +$(grep -c '^+[^+]' "$patch") -$(grep -c '^-[^-]' "$patch") lines |"
 done

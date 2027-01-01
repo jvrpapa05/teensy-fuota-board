@@ -8,6 +8,17 @@ description: What changed in each version of the board package.
 To get a new version, open **Tools > Board > Boards Manager** in the Arduino IDE, search for **FUOTA**, and press **Update**. Boards in the
 field get it with their next update, except where it says **needs an Upload**.
 
+## 0.26.1 – 2 January 2027
+
+- **Important fix in the bootloader. Each board needs an Upload over USB to get it,** because an update does not change the bootloader.
+- What could happen: the power is cut while an update is installed, in the moment when its last piece is moved. The new version then ran, but the board could
+  **not go back** to the old one any more. With a good update you would not notice. A bad one would stay, and the board would need a USB cable.
+- We found it with updates that are not larger than the version on the board, encrypted or not.
+- It is [issue 2991](https://github.com/mcu-tools/mcuboot/issues/2991) of MCUboot. We use the fix that is proposed there, and have cut the power at the same 79 places with
+  the old and the new bootloader in our simulator. With the old one, the way back was lost 13 times. With the new one, never.
+- With Tracegale, the board joins again after that Upload, as a known board with a new key. So **approve it** in the web app, under **Devices > To approve**.
+- **Can't get to a board with a cable?** It goes on working and takes updates as before. Until you can, try each update on a board at your desk first.
+
 ## 0.26.0 – 1 January 2027
 
 - **Each token has its own tab now.** [`tracegale_board.h`](guides/tracegale.md#the-sketch) has the enrollment token, which goes into the board. `tracegale_upload.h` has the API token

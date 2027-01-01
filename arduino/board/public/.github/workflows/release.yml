@@ -1,6 +1,6 @@
 # Makes what the Arduino IDE downloads, from the source in this repository, and commits it here.
 #
-# On every push, two jobs at the same time: MCUboot is built from its official source, and must be the
+# On every push, two jobs at the same time: MCUboot is built from its official source with the fixes in bootloader/patches/, and must be the
 # one in prebuilt/, byte for byte. And the board package is put together with that one. If both are
 # fine and its version (version= in arduino/libraries/FUOTA/library.properties) is new, the zips become a
 # release, and the list for the Boards Manager is committed. Nobody uploads them by hand.
@@ -42,7 +42,7 @@ jobs:
           sudo apt-get install -qy --no-install-recommends cmake ninja-build device-tree-compiler gperf file xz-utils python3-venv
           tools/setup-zephyr.sh
 
-      - name: Is it the official source, unchanged?
+      - name: Is it the official source?
         env:
           GH_TOKEN: ${{ github.token }}
         run: tools/check-source.sh | tee source.md

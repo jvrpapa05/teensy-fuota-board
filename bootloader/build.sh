@@ -50,12 +50,22 @@ if [[ $slot_kb != 2048 ]]; then
 	[[ $(grep -c "DT_SIZE_K($slot_kb)" "$layout") == 2 ]] || die "flash-layout.dtsi has changed"
 fi
 
+# MCUboot's official source, with our few changes to it in bootloader/patches/. In a copy, so that the official one stays clean.
+source="$REPO_DIR/build/bootloader/source"
+rm -rf "$source"; mkdir -p "$source"
+git -C "$ws/bootloader/mcuboot" archive HEAD | tar x -C "$source"
+shopt -s nullglob
+for patch in "$REPO_DIR"/bootloader/patches/*.patch; do
+	(cd "$source" && GIT_CEILING_DIRECTORIES="$(dirname "$source")" git apply "$patch") || die "$(basename "$patch") does not fit this MCUboot"
+	echo "Patched MCUboot with $(basename "$patch")"
+done
+
 export ZEPHYR_TOOLCHAIN_VARIANT=zephyr
 : "${ZEPHYR_SDK_INSTALL_DIR:=$HOME/zephyr-sdk-$ZEPHYR_SDK_VERSION}"
 export ZEPHYR_SDK_INSTALL_DIR
 out="$REPO_DIR/build/bootloader"
 (cd "$ws" && PATH="$ws/.venv/bin:$PATH" west build -p always -b teensy41 --no-sysbuild \
-	-d "$out/$name" bootloader/mcuboot/boot/zephyr -- \
+	-d "$out/$name" "$source/boot/zephyr" -- \
 	"-DEXTRA_CONF_FILE=$REPO_DIR/bootloader/mcuboot.conf$quiet" \
 	"-DEXTRA_DTC_OVERLAY_FILE=$layout" \
 	"-DEXTRA_ZEPHYR_MODULES=$REPO_DIR/bootloader/module" \

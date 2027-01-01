@@ -89,9 +89,10 @@ icon: lucide/life-buoy
     under [Install](../start/install.md).
 
 ??? question "Is this the official MCUboot?"
-    Yes. It is built from an unchanged commit of [mcu-tools/mcuboot](https://github.com/mcu-tools/mcuboot),
-    `c38f7a10c14ae8b95c0296cd10320907c28e02c7`. Ours are the settings, the flash layout, and a few instructions that run
-    before MCUboot and reset a RAM setting of the chip. Upload then puts your public key in, so that the board takes only
+    Yes, with one fix. It is built from the commit `c38f7a10c14ae8b95c0296cd10320907c28e02c7` of [mcu-tools/mcuboot](https://github.com/mcu-tools/mcuboot).
+    The fix is for [its issue 2991](https://github.com/mcu-tools/mcuboot/issues/2991), one line that is proposed there and not in MCUboot yet. You find it in
+    [`bootloader/patches`](https://github.com/jvrpapa05/teensy-fuota-board/tree/main/bootloader/patches). Ours are also the settings, the flash layout, and a few
+    instructions that run before MCUboot and reset a RAM setting of the chip. Upload then puts your public key in, so that the board takes only
     your updates.
 
 ??? question "Why can I not Upload the exercises that fail?"

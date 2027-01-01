@@ -25,7 +25,7 @@ Nobody uploads the zips here by hand. [GitHub makes them](.github/workflows/rele
 the source in this repository, for everybody to see under
 [Actions](https://github.com/jvrpapa05/teensy-fuota-board/actions/workflows/release.yml):
 
-1. It downloads MCUboot, checks that it is the official source, unchanged, and builds
+1. It downloads MCUboot, checks that it is the official source, applies the fixes in `bootloader/patches/`, and builds
    one `mcuboot.hex` for each flash layout. Each must be the known one, byte for byte.
 2. It puts the package together: those `mcuboot.hex` files, the library, the examples, and the Python
    scripts that sign your sketch. On Windows, Python itself comes from python.org.
